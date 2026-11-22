@@ -81,9 +81,9 @@ module hf_assert_valid(half_lap, hole_from_front, hole_d) {
     assert(hf_upper_slat_z0() + t + half_lap / 2 < hf_fin_height() / 2,
            "head_fin: upper slat slot breaks out of the fin's top edge.");
     assert(hf_slat_width() > t + half_lap);
-    assert(hole_d > 0 && 2 * p_eco_screw_pair_offset() + hole_d < hf_slat_width(),
-           "head_fin: M5 hole pair runs off the slat edges.");
-    assert(hole_from_front > hole_d / 2
+    assert(hole_d > 0 && hole_d < hf_slat_width(),
+           "head_fin: M5 hole wider than the slat.");
+    assert(hole_from_front - p_eco_lock_from_clamp() > hole_d / 2
            && hf_slat_front_x() + hole_from_front + hole_d / 2 < 0,
            "head_fin: slat hole must stay in the unjointed portion, behind the bottle base.");
 }
@@ -120,9 +120,10 @@ module head_slat(z0 = 0, half_lap = p_fit_clearance(),
     wood_color([0.55, 0.2, 0.7], colored, p_wood_shade_rear_fin()) difference() {
         translate([hf_slat_front_x(), -hf_slat_width() / 2, z0])
             cube([hf_slat_length(), hf_slat_width(), t]);
-        // M5 pair across the slat width, matching the John clamp pair
-        for (dy = [-p_eco_screw_pair_offset(), p_eco_screw_pair_offset()])
-            translate([hf_slat_front_x() + hff, dy, z0 - eps])
+        // v7.0.0: centred M5 clamp hole + centred collar-lock hole, matching
+        // the Little John (the lock sits p_eco_lock_from_clamp() nearer the core)
+        for (x = [hff, hff - p_eco_lock_from_clamp()])
+            translate([hf_slat_front_x() + x, 0, z0 - eps])
                 cylinder(d = hd, h = t + 2 * eps, $fn = 16);
         translate([hf_joint_meet_x() - half_lap / 2, -(t + half_lap) / 2, z0 - eps])
             cube([hf_slat_rear_x() - hf_joint_meet_x() + half_lap / 2 + eps,

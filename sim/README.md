@@ -137,8 +137,16 @@ an arrow at the bow and a line for the sail), a time slider, a destination
 summary (arrived, or closest approach), and plots of speed, heading and sail
 angle. The overhead view sits beside the 3D view and is always shown: before a
 run it previews the dials (turtle in the middle, bow and starting sail, wind and
-current flowing in toward it); changing a dial after a run drops that run and
-returns to the preview. Each dial's explanation is a tooltip on its title.
+current flowing in toward it, the destination's direction as a dashed amber line);
+each flow arrow's length scales with the square root of its speed, full length at
+the panel's caps of 30 m/s wind and 3 m/s current (the engine accepts up to 30 and 5);
+changing a dial after a run drops that run and returns to the preview. A
+**Conditions** menu above each speed field fills it in: wind from "No wind" to
+"Storm" (mid-range Beaufort speeds), current from "Still water" to "Fast tidal
+race". A typed speed that matches none shows "Your own". The timer dials
+show the chosen time in seconds under the minutes. Strong winds are far outside
+what this model is trusted for: it holds the float pose fixed, so it cannot heel
+or capsize. Each dial's explanation is a tooltip on its title.
 Scenario defaults: bow north, wind from the south, current from the north.
 Touching any dial or field switches the menu to **Custom**, which runs exactly
 what the dials show. The destination card sets the distance, the arrival circle

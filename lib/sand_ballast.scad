@@ -18,7 +18,8 @@
 //  at the open (fin-side) end, +Y toward the bridge; Z = 0 the floor
 //  underside. sb_installed() maps it into the ballast-local frame.
 //
-//  Not built, filled or tested. 0.4 mm walls are a single extrusion line.
+//  Not built, filled or tested. Walls, floor and lid plate 3 mm (v6.7.6 /
+//  v6.7.7; 0.4 mm single extrusion lines before).
 //
 //  Definitions only. Geometry is emitted by the modules below.
 // ==========================================================================
@@ -27,11 +28,11 @@ use <params.scad>
 use <ballast_fin.scad>
 
 // ---- physical inputs ----------------------------------------------------
-function sb_wall_t()          = 0.4;   // side walls (one 0.4 mm extrusion line)
-function sb_floor_t()         = 0.4;   // tray floor (perpendicular, also on both end chamfers)
-function sb_lid_t()           = 0.4;   // lid plate (flat since v6.7.3)
-function sb_front_overhang()  = 60;    // past the bottle's fin-side edge; v6.7.3: was 50, now = back
-function sb_back_overhang()   = 60;    // past the board's back edge (Y = board width); v6.7.1: was 50
+function sb_wall_t()          = 3.0;   // side walls; v6.7.6: 0.4 (one extrusion line) -> 3
+function sb_floor_t()         = 3.0;   // tray floor (perpendicular, also on both end chamfers); v6.7.7: 0.4 -> 3
+function sb_lid_t()           = 3.0;   // lid plate (flat since v6.7.3); v6.7.7: 0.4 -> 3
+function sb_front_overhang()  = 47.5;  // past the bottle's fin-side edge; v6.7.5: 60 -> 47.5 (print-bed fit), = back
+function sb_back_overhang()   = 47.5;  // past the board's back edge (Y = board width); v6.7.5: 60 -> 47.5 (print-bed fit)
 function sb_side_clear()      = 0.5;   // per side, to each green core slat face
 function sb_fin_clear()       = 0.5;   // per side, slot wall to the yellow fin
 function sb_fin_end_clear()   = 1.0;   // slot root past the fin's inner end
@@ -41,12 +42,14 @@ function sb_vert_clear()      = 0.5;   // total, box height below the bottle bas
 // their BOTTOM edge (cut upward from the floor, like a sled), so the top and
 // the lid are flat. (v6.7.1 cut the front TOP edge, which put a sloped panel
 // on the lid.) Each leaves a vertical end face sb_end_face_h() tall.
-function sb_end_face_h()      = 8;
+// v6.7.7: 8 -> 13 so the 3 mm lid + rim + 3 mm floor still fit the end face
+// (assert below); the cuts shrink 17.5 -> 12.5.
+function sb_end_face_h()      = 13;
 
 // snap ("click") seal: a thickened rim band at the tray top with a V groove,
 // and a lid skirt that drops inside the band with a V bead. Depths are
 // measured down from the flat top surface.
-function sb_rim_t()           = 1.2;   // rim band thickness (inward from the outer face)
+function sb_rim_t()           = sb_wall_t() + 0.8;  // rim band thickness (inward from the outer face); 0.8 proud of the wall (1.2 at 0.4 walls)
 function sb_rim_h()           = 5.0;   // rim band depth, below the tray top
 function sb_skirt_t()         = 0.8;   // lid skirt thickness
 function sb_skirt_fit()       = 0.15;  // per side, skirt outer face to rim inner face
@@ -68,8 +71,8 @@ function sb_height()          = sb_bottle_gap() - sb_vert_clear();          // c
 function sb_tray_h()          = sb_height() - sb_lid_t();                   // tray, flat part
 function sb_width()           = p_bottle_d() - 2 * sb_side_clear();         // between slats
 function sb_slot_w()          = p_wood_t() + 2 * sb_fin_clear();
-function sb_front_chamfer()   = sb_height() - sb_end_face_h();              // 17.5
-function sb_back_chamfer()    = sb_height() - sb_end_face_h();              // 17.5
+function sb_front_chamfer()   = sb_height() - sb_end_face_h();              // 12.5
+function sb_back_chamfer()    = sb_height() - sb_end_face_h();              // 12.5
 
 // ballast-local Y of the features the box is sized from
 function sb_bottle_axis_y()   = bl_core_w() / 2;

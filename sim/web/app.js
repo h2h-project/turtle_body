@@ -1659,10 +1659,75 @@ const fmt = (v, d = 1) => (v == null ? "—" : Number(v).toFixed(d));
 // minutes: a 60-minute clock face.
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 const CUSTOM = "__custom";
-// Destination dial temporarily disabled (its card is commented out in
-// index.html). While false, runs send no destination; the engine, banner and
-// track code for destinations stay in place for when it comes back.
-const DESTINATION_ENABLED = false;
+// Destination card on/off. While false, runs send no destination (the card's
+// markup in index.html must then be removed too).
+const DESTINATION_ENABLED = true;
+// Speed caps for the dials (m/s). The preview arrows scale to these
+// (square root), so an arrow at full length means the cap. The engine accepts more
+// (sailing_setup.py), but the panel keeps to a range the arrows can show.
+const SPEED_MAX = { sc_wind_speed: 30, sc_cur_speed: 3 };
+// Named conditions above the speed fields: [name, m/s, tooltip detail].
+// Picking one fills in the m/s;
+// typing a speed that matches none shows "Your own". Wind speeds are
+// mid-range Beaufort values; current speeds are rounded typical values.
+const SPEED_PRESETS = {
+  sc_wind_speed: {
+    menu: "sc_wind_preset",
+    items: [
+      ["No wind", 0, "Beaufort 0"],
+      ["Light breeze", 2.5, "Beaufort 2"],
+      ["Moderate breeze", 7, "Beaufort 4"],
+      ["Windy day", 9.5, "Beaufort 5, fresh breeze"],
+      ["Strong breeze", 12, "Beaufort 6"],
+      ["Minor gale", 15.5, "Beaufort 7, near gale"],
+      ["Gale", 19, "Beaufort 8"],
+      ["Strong gale", 22.5, "Beaufort 9"],
+      ["Storm", 26.5, "Beaufort 10"],
+    ],
+  },
+  sc_cur_speed: {
+    menu: "sc_cur_preset",
+    items: [
+      ["Still water", 0, "no current"],
+      ["Barely drifting", 0.05, "~0.1 knot"],
+      ["Slow current", 0.2, "~0.4 knot"],
+      ["Moderate current", 0.5, "~1 knot"],
+      ["Strong current", 1, "~2 knots"],
+      ["Tidal stream", 1.5, "~3 knots"],
+      ["Fast tidal race", 2.5, "~5 knots"],
+    ],
+  },
+};
+// Show the preset matching a speed field's value, or "Your own".
+function syncPreset(id) {
+  const p = SPEED_PRESETS[id];
+  const menu = $(p.menu),
+    v = Number($(id).value);
+  const hit = p.items.findIndex(
+    ([, s]) => $(id).value !== "" && Math.abs(s - v) < 1e-9,
+  );
+  menu.value = hit < 0 ? "" : String(hit);
+}
+for (const [id, p] of Object.entries(SPEED_PRESETS)) {
+  const menu = $(p.menu);
+  menu.replaceChildren(
+    ...p.items.map(([name, v, detail], i) => {
+      const o = text("option", name);
+      o.value = String(i);
+      o.title = `${v} m/s · ${detail}`;
+      return o;
+    }),
+  );
+  const own = text("option", "Your own");
+  own.value = "";
+  own.disabled = true;
+  menu.append(own);
+  menu.addEventListener("change", () => {
+    if (menu.value === "") return;
+    $(id).value = p.items[Number(menu.value)][1];
+  });
+  $(id).addEventListener("input", () => syncPreset(id));
+}
 // What Custom starts with: a 5 m/s breeze and a weak 0.05 m/s current, both
 // from the south, bow north, sail square (change timer at 15 min, also
 // square), 30-minute trip, 100 m destination due north.
@@ -1869,6 +1934,12 @@ function makeKnob(el, { label, kind, colour, min = 1, max = 60, onChange }) {
     svg.setAttribute("aria-valuenow", String(v));
     svg.setAttribute("aria-valuetext", describe(v));
     readout.textContent = describe(v);
+    if (kind === "minutes" && v > 0) {
+      const secs = document.createElement("small");
+      secs.className = "knobsecs";
+      secs.textContent = `${(v * 60).toLocaleString("en")} s`;
+      readout.append(secs);
+    }
   };
   knob.set = (v) => {
     knob.value = clampValue(v);
@@ -1986,6 +2057,8 @@ function scenarioToForm(sc) {
   $("sc_wind_speed").value = sc.wind_speed_mps;
   knobs.current.set(sc.current_from_deg);
   $("sc_cur_speed").value = sc.current_speed_mps;
+  syncPreset("sc_wind_speed");
+  syncPreset("sc_cur_speed");
   knobs.dest.set(sc.destination_bearing_deg ?? 0);
   if (DESTINATION_ENABLED) {
     $("sc_dest_dist").value = sc.destination_distance_m ?? 0;
@@ -2011,6 +2084,8 @@ function formToScenario() {
     const v = Number($(id).value);
     if ($(id).value === "" || !Number.isFinite(v))
       throw new Error(name + " must be a number");
+    if (id in SPEED_MAX && (v < 0 || v > SPEED_MAX[id]))
+      throw new Error(`${name} must be 0 to ${SPEED_MAX[id]} m/s`);
     return v;
   };
   const duration = knobs.duration.value * 60,
@@ -2095,6 +2170,14 @@ $("sailing").addEventListener("input", (e) => {
 });
 $("sailing").addEventListener("change", (e) => {
   if (!e.target.closest(".knobs")) return;
+  // Pull an out-of-range speed back to the nearest end of 0..cap.
+  const cap = SPEED_MAX[e.target.id];
+  if (cap !== undefined && e.target.value !== "") {
+    const v = Number(e.target.value);
+    if (Number.isFinite(v) && (v < 0 || v > cap))
+      e.target.value = Math.min(cap, Math.max(0, v));
+    syncPreset(e.target.id);
+  }
   markCustom();
   dropSailRun();
 });
@@ -2496,41 +2579,50 @@ function drawPreview() {
   const wind = { from: knobs.wind.value, v: speed("sc_wind_speed") },
     cur = { from: knobs.current.value, v: speed("sc_cur_speed") };
   const reach = Math.min(W, H) / 2 - 14;
-  // Big arrow from the upwind (up-current) side toward the turtle.
-  const inflow = (from, colour, side, tailFrac, label) => {
+  // Arrow from the upwind (up-current) side toward the turtle. Its length
+  // grows with the square root of speed (so light winds stay visible under
+  // the 30 m/s cap): full length (to the edge of the view) at the cap.
+  const inflow = (from, colour, side, frac, label) => {
     const b = from * deg,
       ux = Math.sin(b),
       uy = -Math.cos(b),
       px = -uy * side,
       py = ux * side;
-    const tail = [
-        cx + ux * reach * tailFrac + px,
-        cy + uy * reach * tailFrac + py,
-      ],
-      head = [cx + ux * r * 2.4 + px, cy + uy * r * 2.4 + py];
+    const start = r * 2.4,
+      // Full length stops short of the view's edge, leaving room for the
+      // label and the caption line at the bottom.
+      len = Math.max(16, Math.min(1, frac) * (reach - 22 - start));
+    const tail = [cx + ux * (start + len) + px, cy + uy * (start + len) + py],
+      head = [cx + ux * start + px, cy + uy * start + py];
+    // Same weight and head as the old corner key arrows: 2 px line, head
+    // 8 px long and 10 px wide.
     g.strokeStyle = g.fillStyle = colour;
-    g.globalAlpha = 0.85;
-    g.lineWidth = 4;
-    g.lineCap = "round";
+    g.lineWidth = 2;
     g.beginPath();
     g.moveTo(...tail);
-    g.lineTo(head[0] + ux * 10, head[1] + uy * 10);
+    g.lineTo(head[0] + ux * 8, head[1] + uy * 8);
     g.stroke();
     g.beginPath();
     g.moveTo(...head);
-    g.lineTo(head[0] + ux * 16 - uy * 8, head[1] + uy * 16 + ux * 8);
-    g.lineTo(head[0] + ux * 16 + uy * 8, head[1] + uy * 16 - ux * 8);
+    g.lineTo(head[0] + ux * 8 - uy * 5, head[1] + uy * 8 + ux * 5);
+    g.lineTo(head[0] + ux * 8 + uy * 5, head[1] + uy * 8 - ux * 5);
     g.closePath();
     g.fill();
-    g.globalAlpha = 1;
-    g.lineCap = "butt";
     g.font = "600 11px Mulish, sans-serif";
     // Label just beyond the tail, kept inside the canvas and clear of the
     // caption line at the bottom.
     const half = g.measureText(label).width / 2 + 4;
     let lx = tail[0] + ux * 14,
       ly = tail[1] + uy * 14;
-    if (ly > H - 30 || ly < 14) {
+    if (side) {
+      // Side by side with the other arrow: beside the tail, on this arrow's
+      // outer side, so neither label crosses the other arrow.
+      const ox = px / Math.abs(side),
+        oy = py / Math.abs(side);
+      lx = tail[0] + ox * (Math.abs(ox) * half + Math.abs(oy) * 8 + 4);
+      ly = tail[1] + oy * (Math.abs(ox) * 8 + Math.abs(oy) * 10 + 2);
+      ly = Math.min(H - 30, Math.max(14, ly));
+    } else if (ly > H - 30 || ly < 14) {
       // No room beyond the tail: beside it, on the arrow's outer side.
       const out = px > 0 ? 1 : px < 0 ? -1 : 1;
       lx = tail[0] + out * (half + 6);
@@ -2546,29 +2638,64 @@ function drawPreview() {
   // Side-by-side when wind and current come from about the same way.
   const close = Math.abs(((wind.from - cur.from + 540) % 360) - 180) < 25;
   if (wind.v > 0)
-    inflow(wind.from, "#2f5f8a", close && cur.v > 0 ? -12 : 0, 0.95, "wind");
+    inflow(
+      wind.from,
+      "#2f5f8a",
+      close && cur.v > 0 ? -8 : 0,
+      Math.sqrt(wind.v / SPEED_MAX.sc_wind_speed),
+      `wind ${wind.v} m/s`,
+    );
   if (cur.v > 0)
-    inflow(cur.from, "#2b7a6a", close && wind.v > 0 ? 12 : 0, 0.8, "current");
+    inflow(
+      cur.from,
+      "#2b7a6a",
+      close && wind.v > 0 ? 8 : 0,
+      Math.sqrt(cur.v / SPEED_MAX.sc_cur_speed),
+      `current ${cur.v} m/s`,
+    );
+  // Destination: dashed amber line toward it, ring near the edge of the view
+  // (the preview has no distance scale, so the label gives the distance).
+  const destDist = speed("sc_dest_dist");
+  if (DESTINATION_ENABLED && destDist > 0) {
+    const b = knobs.dest.value * deg,
+      ux = Math.sin(b),
+      uy = -Math.cos(b),
+      d = reach - 24,
+      [tx, ty] = [cx + ux * d, cy + uy * d];
+    g.strokeStyle = g.fillStyle = "#b07a12";
+    g.lineWidth = 2;
+    g.setLineDash([5, 4]);
+    g.beginPath();
+    g.moveTo(cx + ux * r * 2.4, cy + uy * r * 2.4);
+    g.lineTo(tx - ux * 9, ty - uy * 9);
+    g.stroke();
+    g.beginPath();
+    g.arc(tx, ty, 9, 0, 2 * Math.PI);
+    g.stroke();
+    g.setLineDash([]);
+    g.beginPath();
+    g.arc(tx, ty, 3, 0, 2 * Math.PI);
+    g.fill();
+    g.font = "600 11px Mulish, sans-serif";
+    const label = `destination ${destDist} m`,
+      half = g.measureText(label).width / 2 + 4;
+    // Label on the far side of the ring from the dashed line: beside it when
+    // the line runs mostly sideways, above or below it otherwise.
+    const beside = Math.abs(ux) > 0.3;
+    const lx = beside ? tx + Math.sign(ux) * (half + 10) : tx,
+      ly = beside ? ty : ty + (uy > 0 ? 22 : -16);
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(
+      label,
+      Math.min(W - half, Math.max(half, lx)),
+      Math.min(H - 30, Math.max(14, ly)),
+    );
+    g.textAlign = "left";
+    g.textBaseline = "alphabetic";
+  }
   drawTurtleSprite(g, cx, cy, r, knobs.heading.value, knobs.sail0.value, 2.5);
   drawCompassRose(g, W - 42, 32);
-  if (wind.v > 0)
-    drawFlowArrow(
-      g,
-      26,
-      26,
-      wind.from + 180,
-      "#2f5f8a",
-      `wind ${wind.v} m/s from ${wind.from}° (${compassName(wind.from)})`,
-    );
-  if (cur.v > 0)
-    drawFlowArrow(
-      g,
-      26,
-      62,
-      cur.from + 180,
-      "#2b7a6a",
-      `current ${cur.v} m/s from ${cur.from}° (${compassName(cur.from)})`,
-    );
   g.font = "11px Mulish, sans-serif";
   g.fillStyle = "#4d6f73";
   g.fillText(

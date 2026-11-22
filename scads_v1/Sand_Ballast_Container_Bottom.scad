@@ -1,7 +1,7 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/Sand_Ballast_Container_Bottom.scad
-//  Turtle Body version 6.7.4
+//  Turtle Body version 7.0.0
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
@@ -42,7 +42,8 @@ part = "print"; // [print,closed]  -- print = this piece alone in its print pose
 //  at the open (fin-side) end, +Y toward the bridge; Z = 0 the floor
 //  underside. sb_installed() maps it into the ballast-local frame.
 //
-//  Not built, filled or tested. 0.4 mm walls are a single extrusion line.
+//  Not built, filled or tested. Walls, floor and lid plate 3 mm (v6.7.6 /
+//  v6.7.7; 0.4 mm single extrusion lines before).
 //
 //  Definitions only. Geometry is emitted by the modules below.
 // ==========================================================================
@@ -140,18 +141,47 @@ function p_m6_bolt_head_t()  = 4;
 // here, and likely to vary with species, moisture and drill quality.
 function p_m5_hole_d()           = 5.2;
 function p_m5_bolt_d()           = 5;     // visual shank (plain cylinder)
-function p_m5_bolt_len()         = 30;    // shank length under the head
+function p_m5_bolt_len()         = 25;    // clamp screw shank under the head (v7.0.0: was 30 -- one
+                                          // centred screw reaches 12 mm, not the pair's 16.05)
 function p_m5_head_d()           = 8.5;   // ISO 4762 socket head
 function p_m5_head_h()           = 5;
 function p_m5_acorn_af()         = 8;
 function p_m5_acorn_h()          = 10;    // overall, hex base to dome tip
 function p_m5_acorn_thread_depth() = 7;   // usable thread before the bolt bottoms
-// Pair layout, shared by the John holes and every board bolted through them
-// (rear-fin shafts, ballast core slats): each bolt sits this far in from a
-// John long edge, i.e. +-p_eco_screw_pair_offset() from the John centreline.
+// v7.0.0: ONE clamp screw per John port end, centred across the John height
+// (was a pair at +-18 mm). The collar lock below now stops pull-out, so the
+// clamp only has to snug the bottle. Every board bolted through a John
+// (rear-fin shafts, ballast core slats, head-fin slats) follows: one centred
+// clamp hole + one centred lock hole.
+//
+// LEGACY pair layout -- used ONLY by the experimental lib/pressor.scad until
+// the pressor is moved to the single centred screw (deferred, user decision
+// 2026-11-22). Nothing else may use it.
 function p_eco_screw_edge_inset()  = 12;   // was 10 until v5.2.0
 function p_eco_screw_pair_offset() =
     (p_port_height() - 2 * p_wood_t()) / 2 - p_eco_screw_edge_inset();   // 18
+
+// ---- Ecojoiner collar lock (v7.0.0) ----------------------------------------
+//  A second M5, centred across each Little/Master John, bites through the
+//  John at the bottle's NECK (between the top dome and the Ø34 support ring).
+//  Its bare shank stands in front of the ring on both sides of the bottle, so
+//  the ring cannot pass back out: a positive stop, not friction. No acorn --
+//  an 8 mm acorn cannot enter the 5 mm neck gap, and the bare shank is the pin.
+//  Datum: the support ring rests on the outer face of the CROSSING Little John
+//  (the next rectangle's board whose Ø34 hole the neck enters). That face is
+//  exactly p_port_length() in from this John's outer end (L/2 - rect_y/2 - t/2
+//  = PL; asserted in lib/ecojoiner.scad), so the ring's underside is
+//  p_port_length() - p_bottle_collar_h() in and the lock axis is centred on
+//  the neck below it. NOTE src/Full_Turtle.scad still seats its bottle mock-ups
+//  one p_port_height() deep -- equal to p_port_length() only at an 82 mm
+//  bottle (2 mm deeper at the 84 default). NOMINAL: p_bottle_neck_h() (5) equals
+//  the M5 diameter, so there is no axial margin -- measure a real bottle's gap
+//  between ring underside and where the shoulder exceeds the ring diameter.
+function p_eco_lock_x() = p_port_length() - p_bottle_collar_h()
+                        - p_bottle_neck_h() / 2;                          // 78.5 from the John's outer end
+function p_eco_lock_from_clamp() = p_eco_lock_x() - p_screw_side_offset(); // 61.5 inboard of the clamp screw
+function p_eco_lock_bolt_len()   = 55;   // M5 x 55: John 12 + reach to the neck, head ~4.5 mm off the face
+function p_eco_lock_tip_gap()    = 0.5;  // tip stops this short of the neck -- a pin, not a clamp on the PET
 
 // ---- pressor (EXPERIMENTAL, v6.6.1; lib/pressor.scad, CLAUDE.md s13a) ----
 //  A board block in the port gap between a Little John and the bottle,
@@ -523,6 +553,10 @@ function bl_lower_neck_start()  = bl_lower_full_return() + bl_shoulder_step();
 function bl_mount_hole_from_top() = p_port_length() + bl_t() - p_screw_side_offset();  // 77
 function bl_mount_hole_x()  = bl_core_w() / 2;
 function bl_mount_hole_y()  = bl_core_h() - bl_mount_hole_from_top();
+// v7.0.0 collar-lock hole: centred, p_eco_lock_from_clamp() nearer the slat
+// top (= the core) than the clamp hole -- 15.5 mm from the top at defaults.
+function bl_lock_hole_from_top() = bl_mount_hole_from_top() - p_eco_lock_from_clamp();
+function bl_lock_hole_y()   = bl_core_h() - bl_lock_hole_from_top();
 
 function bl_board_len()    = p_ballast_board_len();                              // 318
 function bl_board_w()      = p_fin_board_w();                                    // 93
@@ -569,9 +603,10 @@ module bl_assert_valid() {
     t = bl_t();
     assert(p_bottle_h() > p_bottle_cap_h() && t > 0 && p_bottle_d() > 3 * t);
     assert(bl_core_h() - p_bottle_d() - t > 6 * t, "ballast: slat shoulders overlap.");
-    assert(p_m5_hole_d() > 0
-           && p_eco_screw_pair_offset() + p_m5_hole_d() / 2 < bl_core_w() / 2,
-           "ballast: M5 hole pair runs off the core slat edges.");
+    assert(p_m5_hole_d() > 0 && p_m5_hole_d() < bl_core_w(),
+           "ballast: M5 hole wider than the core slat.");
+    assert(bl_lock_hole_from_top() > p_m5_hole_d() / 2,
+           "ballast: collar-lock hole breaks out of the slat top.");
     assert(bl_mount_hole_from_top() > p_m5_hole_d() / 2
            && bl_mount_hole_from_top() < p_bottle_d() - p_m5_hole_d() / 2,
            "ballast: mount holes miss the upper slat end.");
@@ -609,9 +644,9 @@ module ballast_core_slat_part(colored = true)
     wood_color([0.12, 0.38, 0.20], colored, p_wood_shade_ballast())
         linear_extrude(height = bl_t()) difference() {
             bl_core_profile_2d();
-            // M5 pair, matching the Little John's clamp pair (v5.0.0)
-            for (dx = [-p_eco_screw_pair_offset(), p_eco_screw_pair_offset()])
-                translate([bl_mount_hole_x() + dx, bl_mount_hole_y()])
+            // v7.0.0: centred M5 clamp hole + collar-lock hole, matching the Little John
+            for (y = [bl_mount_hole_y(), bl_lock_hole_y()])
+                translate([bl_mount_hole_x(), y])
                     circle(d = p_m5_hole_d(), $fn = 16);
         }
 
@@ -711,11 +746,11 @@ module local_ballast_assembly(inspection_pullout = 0, colored = true) {
 // [bundle] end   <ballast_fin.scad>
 
 // ---- physical inputs ----------------------------------------------------
-function sb_wall_t()          = 0.4;   // side walls (one 0.4 mm extrusion line)
-function sb_floor_t()         = 0.4;   // tray floor (perpendicular, also on both end chamfers)
-function sb_lid_t()           = 0.4;   // lid plate (flat since v6.7.3)
-function sb_front_overhang()  = 60;    // past the bottle's fin-side edge; v6.7.3: was 50, now = back
-function sb_back_overhang()   = 60;    // past the board's back edge (Y = board width); v6.7.1: was 50
+function sb_wall_t()          = 3.0;   // side walls; v6.7.6: 0.4 (one extrusion line) -> 3
+function sb_floor_t()         = 3.0;   // tray floor (perpendicular, also on both end chamfers); v6.7.7: 0.4 -> 3
+function sb_lid_t()           = 3.0;   // lid plate (flat since v6.7.3); v6.7.7: 0.4 -> 3
+function sb_front_overhang()  = 47.5;  // past the bottle's fin-side edge; v6.7.5: 60 -> 47.5 (print-bed fit), = back
+function sb_back_overhang()   = 47.5;  // past the board's back edge (Y = board width); v6.7.5: 60 -> 47.5 (print-bed fit)
 function sb_side_clear()      = 0.5;   // per side, to each green core slat face
 function sb_fin_clear()       = 0.5;   // per side, slot wall to the yellow fin
 function sb_fin_end_clear()   = 1.0;   // slot root past the fin's inner end
@@ -725,12 +760,14 @@ function sb_vert_clear()      = 0.5;   // total, box height below the bottle bas
 // their BOTTOM edge (cut upward from the floor, like a sled), so the top and
 // the lid are flat. (v6.7.1 cut the front TOP edge, which put a sloped panel
 // on the lid.) Each leaves a vertical end face sb_end_face_h() tall.
-function sb_end_face_h()      = 8;
+// v6.7.7: 8 -> 13 so the 3 mm lid + rim + 3 mm floor still fit the end face
+// (assert below); the cuts shrink 17.5 -> 12.5.
+function sb_end_face_h()      = 13;
 
 // snap ("click") seal: a thickened rim band at the tray top with a V groove,
 // and a lid skirt that drops inside the band with a V bead. Depths are
 // measured down from the flat top surface.
-function sb_rim_t()           = 1.2;   // rim band thickness (inward from the outer face)
+function sb_rim_t()           = sb_wall_t() + 0.8;  // rim band thickness (inward from the outer face); 0.8 proud of the wall (1.2 at 0.4 walls)
 function sb_rim_h()           = 5.0;   // rim band depth, below the tray top
 function sb_skirt_t()         = 0.8;   // lid skirt thickness
 function sb_skirt_fit()       = 0.15;  // per side, skirt outer face to rim inner face
@@ -752,8 +789,8 @@ function sb_height()          = sb_bottle_gap() - sb_vert_clear();          // c
 function sb_tray_h()          = sb_height() - sb_lid_t();                   // tray, flat part
 function sb_width()           = p_bottle_d() - 2 * sb_side_clear();         // between slats
 function sb_slot_w()          = p_wood_t() + 2 * sb_fin_clear();
-function sb_front_chamfer()   = sb_height() - sb_end_face_h();              // 17.5
-function sb_back_chamfer()    = sb_height() - sb_end_face_h();              // 17.5
+function sb_front_chamfer()   = sb_height() - sb_end_face_h();              // 12.5
+function sb_back_chamfer()    = sb_height() - sb_end_face_h();              // 12.5
 
 // ballast-local Y of the features the box is sized from
 function sb_bottle_axis_y()   = bl_core_w() / 2;

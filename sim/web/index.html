@@ -196,11 +196,15 @@
               >
               <div class="knob" id="k_wind"></div>
               <label class="mini"
-                >Speed · m/s<input
+                >Conditions<select id="sc_wind_preset"></select
+              ></label>
+              <label class="mini"
+                >Speed · m/s (max 30)<input
                   id="sc_wind_speed"
                   type="number"
                   step="any"
                   min="0"
+                  max="30"
               /></label>
             </div>
             <div class="knobcard">
@@ -212,18 +216,25 @@
               >
               <div class="knob" id="k_current"></div>
               <label class="mini"
-                >Speed · m/s<input
+                >Conditions<select id="sc_cur_preset"></select
+              ></label>
+              <label class="mini"
+                >Speed · m/s (max 3)<input
                   id="sc_cur_speed"
                   type="number"
                   step="any"
                   min="0"
+                  max="3"
               /></label>
             </div>
-            <!-- Destination dial: disabled for now (not needed for the current
-                 scenario run-throughs). Restore this card and set
-                 DESTINATION_ENABLED = true in app.js to bring it back.
             <div class="knobcard">
-              <span class="knobtitle">Destination</span>
+              <span class="knobtitle" tabindex="0"
+                >Destination<span class="knobtip" role="tooltip"
+                  >The dial sets the direction from the start. Without the box
+                  ticked the turtle sails on past it until the trip
+                  ends.</span
+                ></span
+              >
               <div class="knob" id="k_dest"></div>
               <label class="mini"
                 >Distance from start · m (0 = none)<input
@@ -243,12 +254,7 @@
                 ><input id="sc_dest_stop" type="checkbox" /> End the trip when
                 it arrives</label
               >
-              <small id="dest_hint"
-                >The dial sets the direction from the start. Without the box
-                ticked the turtle sails on past it until the trip ends.</small
-              >
             </div>
-            -->
 
             <div class="knobcard">
               <span class="knobtitle" tabindex="0"

@@ -56,12 +56,11 @@ module rf_assert_valid(half_lap, solar_clear, hole_from_front, hole_d) {
     assert(solar_clear < t && rf_solar_notch_x0() > solar_clear / 2);
     assert(2 * rf_solar_chamfer() + t + solar_clear < rf_solar_holder_len(),
            "rear_fin: panel width leaves too little red-board material beside the slot.");
-    assert(hole_d > 0
-           && 2 * p_eco_screw_pair_offset() + hole_d < rf_shaft_width(),
-           "rear_fin: M5 hole pair runs off the shaft edges.");
-    assert(hole_from_front > hole_d / 2
+    assert(hole_d > 0 && hole_d < rf_shaft_width(),
+           "rear_fin: M5 hole wider than the shaft.");
+    assert(hole_from_front - p_eco_lock_from_clamp() > hole_d / 2
            && rf_shaft_front_x() + hole_from_front + hole_d / 2 < 0,
-           "rear_fin: shaft hole must stay in the forward, unjointed portion.");
+           "rear_fin: shaft clamp + collar-lock holes must stay in the forward, unjointed portion.");
 }
 
 module rear_fin_blank(half_lap = p_fit_clearance(), solar_clear = p_fit_clearance(),
@@ -103,9 +102,10 @@ module bottle_holder_shaft(z0 = 0, half_lap = p_fit_clearance(),
     wood_color([0.2, 0.38, 0.05], colored, p_wood_shade_rear_fin()) difference() {
         translate([rf_shaft_front_x(), -rf_shaft_width() / 2, z0])
             cube([rf_shaft_length(), rf_shaft_width(), t]);
-        // M5 pair across the shaft width, matching the John clamp pair (v5.0.0)
-        for (dy = [-p_eco_screw_pair_offset(), p_eco_screw_pair_offset()])
-            translate([rf_shaft_front_x() + hff, dy, z0 - eps])
+        // v7.0.0: centred M5 clamp hole + centred collar-lock hole, matching
+        // the Little John (the lock sits p_eco_lock_from_clamp() nearer the core)
+        for (x = [hff, hff - p_eco_lock_from_clamp()])
+            translate([rf_shaft_front_x() + x, 0, z0 - eps])
                 cylinder(d = hd, h = t + 2 * eps, $fn = 16);
         translate([rf_joint_meet_x() - half_lap / 2, -(t + half_lap) / 2, z0 - eps])
             cube([rf_shaft_rear_x() - rf_joint_meet_x() + half_lap / 2 + eps,

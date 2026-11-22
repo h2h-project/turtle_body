@@ -42,6 +42,7 @@ class Hydrodynamics(Strict):
     sail_lift_factor: Coef
     fin_lift_factor: Coef
     hull_cd_water: Coef
+    hull_cd_water_beam: Coef
     hull_cd_air: Coef
     added_mass_translation_k: Coef
     added_mass_yaw_k: Coef
@@ -54,7 +55,7 @@ class Hydrodynamics(Strict):
     def ranges(self):
         limits = {'air_density_kg_m3': (0.5, 2), 'plate_stall_deg': (2, 45), 'plate_stall_width_deg': (0.5, 15),
                   'plate_cd0': (0, 0.5), 'plate_cn_max': (0.3, 2.5), 'sail_lift_factor': (0, 2),
-                  'fin_lift_factor': (0, 2), 'hull_cd_water': (0, 3), 'hull_cd_air': (0, 3),
+                  'fin_lift_factor': (0, 2), 'hull_cd_water': (0, 3), 'hull_cd_water_beam': (0, 3), 'hull_cd_air': (0, 3),
                   'added_mass_translation_k': (0, 3), 'added_mass_yaw_k': (0, 3),
                   'servo_travel_deg': (10, 360), 'servo_zero_pos': (0, 180), 'servo_rate_deg_s': (1, 3000)}
         for name, (lo, hi) in limits.items():
@@ -140,7 +141,8 @@ def coefficients(h: Hydrodynamics, water_density):
         air_density=h.air_density_kg_m3.value, water_density=water_density,
         stall_deg=h.plate_stall_deg.value, stall_width_deg=h.plate_stall_width_deg.value,
         plate_cd0=h.plate_cd0.value, plate_cn_max=h.plate_cn_max.value,
-        hull_cd_water=h.hull_cd_water.value, hull_cd_air=h.hull_cd_air.value,
+        hull_cd_water=h.hull_cd_water.value, hull_cd_water_beam=h.hull_cd_water_beam.value,
+        hull_cd_air=h.hull_cd_air.value,
         servo_travel_deg=h.servo_travel_deg.value, servo_zero_pos=h.servo_zero_pos.value,
         servo_rate_deg_s=h.servo_rate_deg_s.value)
 

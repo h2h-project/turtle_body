@@ -66,7 +66,8 @@ class Coefficients:
     stall_width_deg: float = 4.0
     plate_cd0: float = 0.02
     plate_cn_max: float = 1.2
-    hull_cd_water: float = 1.0
+    hull_cd_water: float = 1.0          # underwater bluff drag, flow along the bow (head-on)
+    hull_cd_water_beam: float = 1.0     # underwater bluff drag, flow across the hull (side-on)
     hull_cd_air: float = 1.0
     servo_travel_deg: float = 270.0
     servo_zero_pos: float = 90.0
@@ -76,8 +77,14 @@ class Coefficients:
     def density(self, medium):
         return self.air_density if medium == 'air' else self.water_density
 
-    def hull_cd(self, medium):
-        return self.hull_cd_air if medium == 'air' else self.hull_cd_water
+    def hull_cd(self, medium, flow_deg=90.0):
+        """Bluff drag coefficient. Underwater it blends from head-on (flow along
+        the bow, 0/180 deg) to side-on (90/270 deg) as cos^2/sin^2 of the flow
+        direction in the level frame; the air value is the same all round."""
+        if medium == 'air':
+            return self.hull_cd_air
+        s2 = math.sin(math.radians(flow_deg)) ** 2
+        return self.hull_cd_water * (1 - s2) + self.hull_cd_water_beam * s2
 
     def sail_angle(self, servo_pos):
         """Servo command (contract `servo_pos`, 0..180 over the full travel) -> sail degrees."""
@@ -181,15 +188,16 @@ def forces(vessel, co, psi, vel_world, yaw_rate, sail_deg, wind_world, current_w
     for medium, table in vessel.tables.items():
         w = local_flow(medium, vessel.cg)
         speed = float(np.linalg.norm(w))
-        rho, cd = co.density(medium), co.hull_cd(medium)
+        rho = co.density(medium)
         if speed > 1e-9:
             angle = math.degrees(math.atan2(w[1], w[0]))
             area, lateral, height = table.at(angle)
+            cd = co.hull_cd(medium, angle)
             a = math.radians(angle)
             point = vessel.cg + np.array([-math.sin(a) * lateral, math.cos(a) * lateral, height])
             apply(0.5 * rho * cd * area * speed * w, point)
         # Pure-rotation cross-flow drag of the side silhouette (strip theory).
-        yaw -= 0.5 * rho * cd * table.yaw_moment_m5 * yaw_rate * abs(yaw_rate)
+        yaw -= 0.5 * rho * co.hull_cd(medium, 90.0) * table.yaw_moment_m5 * yaw_rate * abs(yaw_rate)
     rel_air = fluid['air'] - V
     diag['apparent_wind_mps'] = float(np.linalg.norm(rel_air))
     # Direction the apparent wind comes FROM, relative to the bow: 0 ahead, +90 port.

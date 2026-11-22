@@ -1084,6 +1084,10 @@ ul.warnings {
   font-variant-numeric: tabular-nums;
   color: #173d3c;
 }
+.knobvalue .knobsecs {
+  display: block;
+  text-align: center;
+}
 .knobcard small {
   font-size: 10px;
   line-height: 1.4;

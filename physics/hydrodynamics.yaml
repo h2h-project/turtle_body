@@ -38,13 +38,17 @@ fin_lift_factor:
   source: placeholder
   note: Same multiplier for the front and rear fins (below the waterline only).
 hull_cd_water:
+  value: 0.25
+  source: user
+  note: Bluff-body drag on the projected underwater area (bottles, frame, ballast incl. its fin) for flow along the bow (head-on). Blends to hull_cd_water_beam as cos^2/sin^2 of the flow direction. Set (2026-11-21) so that, with the beam value and the static fins broadside, pushing the turtle sideways takes 6x the force of pushing it forward at the same speed (designer's water tests).
+hull_cd_water_beam:
   value: 1.0
   source: placeholder
-  note: Bluff-body drag on the projected underwater area (bottles, frame, ballast incl. its fin). Cylinders in cross-flow are ~1.0-1.2.
+  note: The same drag for flow across the hull (side-on). Cylinders in cross-flow are ~1.0-1.2. hull_cd_water is tied to it through the 6x ratio, so change both together.
 hull_cd_air:
-  value: 1.0
-  source: placeholder
-  note: Windage of everything above the water except the sails.
+  value: 0.47
+  source: user
+  note: Windage of everything above the water except the sails, same in every direction. Set (2026-11-21) so the two sails broadside to the wind catch 3x the force of the turtle's above-water side profile (designer's estimate).
 added_mass_translation_k:
   value: 0.5
   source: placeholder

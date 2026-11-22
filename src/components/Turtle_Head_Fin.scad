@@ -3,7 +3,7 @@
  EXPERIMENTAL -- not built, fitted or tested.
  Three wooden pieces: one blue raked fin and two purple bottle-holder
  slats (above and below the front bottle). The slats bolt to the front-port
- Little John M5 pairs like the rear-fin shafts; the fin half-laps into their
+ Little John M5 clamp + collar-lock holes like the rear-fin shafts; the fin half-laps into their
  outer ends and abuts the bottle base. Slot openings 12.2 mm (0.2 mm TOTAL,
  centred). Bottle is F5 reference only, excluded from F6/STL.
 

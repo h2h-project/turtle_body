@@ -47,6 +47,10 @@ function bl_lower_neck_start()  = bl_lower_full_return() + bl_shoulder_step();
 function bl_mount_hole_from_top() = p_port_length() + bl_t() - p_screw_side_offset();  // 77
 function bl_mount_hole_x()  = bl_core_w() / 2;
 function bl_mount_hole_y()  = bl_core_h() - bl_mount_hole_from_top();
+// v7.0.0 collar-lock hole: centred, p_eco_lock_from_clamp() nearer the slat
+// top (= the core) than the clamp hole -- 15.5 mm from the top at defaults.
+function bl_lock_hole_from_top() = bl_mount_hole_from_top() - p_eco_lock_from_clamp();
+function bl_lock_hole_y()   = bl_core_h() - bl_lock_hole_from_top();
 
 function bl_board_len()    = p_ballast_board_len();                              // 318
 function bl_board_w()      = p_fin_board_w();                                    // 93
@@ -93,9 +97,10 @@ module bl_assert_valid() {
     t = bl_t();
     assert(p_bottle_h() > p_bottle_cap_h() && t > 0 && p_bottle_d() > 3 * t);
     assert(bl_core_h() - p_bottle_d() - t > 6 * t, "ballast: slat shoulders overlap.");
-    assert(p_m5_hole_d() > 0
-           && p_eco_screw_pair_offset() + p_m5_hole_d() / 2 < bl_core_w() / 2,
-           "ballast: M5 hole pair runs off the core slat edges.");
+    assert(p_m5_hole_d() > 0 && p_m5_hole_d() < bl_core_w(),
+           "ballast: M5 hole wider than the core slat.");
+    assert(bl_lock_hole_from_top() > p_m5_hole_d() / 2,
+           "ballast: collar-lock hole breaks out of the slat top.");
     assert(bl_mount_hole_from_top() > p_m5_hole_d() / 2
            && bl_mount_hole_from_top() < p_bottle_d() - p_m5_hole_d() / 2,
            "ballast: mount holes miss the upper slat end.");
@@ -133,9 +138,9 @@ module ballast_core_slat_part(colored = true)
     wood_color([0.12, 0.38, 0.20], colored, p_wood_shade_ballast())
         linear_extrude(height = bl_t()) difference() {
             bl_core_profile_2d();
-            // M5 pair, matching the Little John's clamp pair (v5.0.0)
-            for (dx = [-p_eco_screw_pair_offset(), p_eco_screw_pair_offset()])
-                translate([bl_mount_hole_x() + dx, bl_mount_hole_y()])
+            // v7.0.0: centred M5 clamp hole + collar-lock hole, matching the Little John
+            for (y = [bl_mount_hole_y(), bl_lock_hole_y()])
+                translate([bl_mount_hole_x(), y])
                     circle(d = p_m5_hole_d(), $fn = 16);
         }
 

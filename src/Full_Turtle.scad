@@ -280,9 +280,10 @@ port_length = 82.000;
 port_height = bottle_diameter;
 ecojoiner_bottle_height = bottle_height;
 ecojoiner_cap_diameter = cap_diameter;
-// v5.0.0: the Ecojoiner John / rear-fin shaft / ballast slat holes are an M5
-// bite-fit pair (p_m5_hole_d(), p_eco_screw_pair_offset()); this alias
-// only feeds the alignment asserts + echoes below.
+// v7.0.0: the Ecojoiner John / rear-fin shaft / ballast slat / head slat holes
+// are M5 bite holes (p_m5_hole_d()): one centred clamp hole + one centred
+// collar-lock hole per John end; this alias only feeds the alignment asserts
+// + echoes below.
 screw_diameter = p_m5_hole_d();
 m6_clearance_diameter = p_m6_clearance_d();   // sail-batten <-> cage bolts (unchanged)
 fit_clearance = 0.200;
@@ -405,8 +406,9 @@ assert(collar_diameter < john_height,
 // ============================================================================
 //
 // The 12 mm presser disk + M6 bolt is gone. Each Little / Master John port
-// end now carries two black M5 cap screws (biting into the wood) + acorn nuts -- all in
-// lib/ecojoiner.scad (eco_m5_clamp()).
+// end now carries one centred black M5 clamp screw (biting into the wood) + acorn
+// nut, and since v7.0.0 one centred M5 collar-lock screw at the bottle neck --
+// all in lib/ecojoiner.scad (eco_m5_clamp(), eco_m5_collar_lock()).
 
 
 // ============================================================================
@@ -612,7 +614,7 @@ echo("Frame step spin = ", frame_step_spin, " deg");
 echo("Rectangle count = 3");
 echo("Final Key count = 4");
 echo("Little John count across 3 rectangles = 6");
-echo("M5 clamp bolts = 24 (2 per Little/Master John port end); acorn-capped except where a fin/ballast slat fills the port");
+echo("M5 clamp bolts = 12 (1 centred per Little/Master John port end); acorn-capped except where a fin/ballast slat fills the port | M5 collar-lock bolts = 12 (bare)");
 eco_echo_clamp();
 echo("Final Key length = ", final_key_length, " mm");
 echo("Final Key width = ", final_key_width, " mm");
@@ -705,6 +707,20 @@ assert(
     abs(bottle_insertion - cap_height) < 0.001,
     "Bottle insertion must equal cap_height exactly."
 );
+
+// v7.0.0 collar lock: lib/ecojoiner.scad places the lock screw p_eco_lock_x()
+// in from each John's outer end, on the neck of a bottle whose support ring
+// rests on the crossing Little John (p_port_length() in). The mock-up bottles
+// here are seated one port_height deep instead -- the same only when
+// port_height == port_length (82 mm bottle). Report the difference; at a
+// nonzero value the rendered shank and mock-up neck do not line up. OPEN
+// DESIGN QUESTION (v7.0.0): seat the mock-ups on the ring stop instead.
+collar_lock_local_z =
+    bottle_origin_offset - (port_outer_offset - p_eco_lock_x());
+collar_lock_seating_offset = port_height - port_length;
+echo("Collar lock axis, bottle-local Z = ", collar_lock_local_z,
+     " | mock-up neck = ", neck_z0, "..", collar_z0,
+     " | mock-up seated deeper than the ring stop by ", collar_lock_seating_offset, " mm");
 
 
 // ============================================================================
@@ -814,7 +830,8 @@ echo("Verified ballast bottle insertion relative to outer face = ",
 //   cap dimensions  = canonical bottle values
 //
 // The ballast is rotated so its two long green slats run along the +Y bottle.
-// The two +Y-port clamp pairs run through these slats (no acorn nuts).
+// The two +Y-port clamp screws run through these slats (no acorn nuts); so do
+// the two collar-lock screws.
 
 ballast_fin_board_width = fin_board_width;
 
@@ -908,7 +925,8 @@ ballast_lower_neck_start =
     ballast_lower_full_return + ballast_shoulder_step;
 
 
-// M5 mounting-hole pair (centre of the pair; holes at +-p_eco_screw_pair_offset()).
+// M5 clamp hole (centred on the slat width since v7.0.0; the collar-lock hole
+// sits p_eco_lock_from_clamp() nearer the slat top -- lib/ballast_fin.scad).
 //
 // The adjacent Little John hole is `screw_side_offset` from the OUTER end
 // of the John. The seated ballast-slat top is farther inward by:
@@ -1250,7 +1268,7 @@ module installed_ballast_on_positive_y_port() {
 
 echo("Ballast added around +Y bottle");
 echo("Ballast spin around bottle/port axis = ", ballast_port_spin, " deg");
-echo("Through-bolted (no acorn) clamp pairs on +Y port = 2");
+echo("Through-bolted (no acorn) clamp screws on +Y port = 2");
 echo("Ballast wood thickness = ", slat_thickness, " mm");
 echo("Ballast shared port_height basis = ", port_height, " mm");
 echo("Ballast green slat centre spacing = ",

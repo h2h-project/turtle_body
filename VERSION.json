@@ -1,6 +1,6 @@
 {
-  "version": "6.7.4",
-  "updated": "2026-11-20",
+  "version": "7.0.0",
+  "updated": "2026-11-22",
   "source_commit": "015a162f2bcac592a70c50a740c1671a10352732",
   "bump_rules": {
     "patch": "+0.0.1  component-scoped change (one lib/<subsystem>.scad or one src/components/*.scad)",
@@ -8,6 +8,30 @@
     "major": "+1.0.0  bottle / board / hardware interface break (existing builds no longer fit)"
   },
   "changelog": [
+    {
+      "version": "7.0.0",
+      "date": "2026-11-22",
+      "files": ["lib/params.scad", "lib/ecojoiner.scad", "lib/rear_fin.scad", "lib/ballast_fin.scad", "lib/head_fin.scad", "src/Full_Turtle.scad", "src/components/Turtle_Core_Ecojoiner.scad", "src/components/Turtle_Head_Fin.scad", "Full_Turtle_v1.scad", "scads_v1/*.scad", "build/params.json", "CLAUDE.md"],
+      "note": "Hardware interface break -- bottle collar lock. Each Little/Master John port end: the +-18 mm M5 clamp pair becomes ONE centred M5 x 25 clamp screw (acorn on open ports, flush through fin/ballast slats), plus ONE centred bare M5 x 55 collar-lock screw at p_eco_lock_x() = p_port_length() - collar_h - neck_h/2 (78.5) from the John end, whose shank stands in front of the support ring so the bottle cannot pull out. Rear shafts, ballast core slats and head slats get the matching centred clamp + lock holes (lock p_eco_lock_from_clamp() = 61.5 nearer the core). p_eco_screw_pair_offset() kept for the experimental pressor only (follows later). Asserts: shank fits the neck gap (zero margin at nominal 5 mm neck), ring overlap, reach, slot clearance, ring-stop datum. Full turtle reports that its bottle mock-ups are seated port_height - port_length (2 mm at the 84 default) deeper than the ring stop -- open question. build/lint clean; mesh regression not run."
+    },
+    {
+      "version": "6.7.7",
+      "date": "2026-11-21",
+      "files": ["lib/sand_ballast.scad", "scads_v1/Sand_Ballast_Container_Bottom.scad", "scads_v1/Sand_Ballast_Container_Lid.scad", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "note": "Sand ballast container floor and lid plate 0.4 -> 3 mm (sb_floor_t(), sb_lid_t()), matching the 3 mm walls. End faces 8 -> 13 (sb_end_face_h()) so lid + rim + floor still fit them (assert); 45 deg end cuts 17.5 -> 12.5. Outer box unchanged; sand space 280 -> 223 cm3, PLA ~89 -> ~174 g. Component-scoped; build/lint clean."
+    },
+    {
+      "version": "6.7.6",
+      "date": "2026-11-21",
+      "files": ["lib/sand_ballast.scad", "scads_v1/Sand_Ballast_Container_Bottom.scad", "scads_v1/Sand_Ballast_Container_Lid.scad", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "note": "Sand ballast container side walls 0.4 -> 3 mm (sb_wall_t()); snap rim band now sb_wall_t() + 0.8 (1.2 -> 3.8) so it stays proud of the wall, lid skirt moves inward with it. Outer box unchanged; sand space 326 -> 280 cm3, PLA ~32 -> ~89 g. Floor and lid stay 0.4. Component-scoped; build/lint clean."
+    },
+    {
+      "version": "6.7.5",
+      "date": "2026-11-21",
+      "files": ["lib/sand_ballast.scad", "scads_v1/Sand_Ballast_Container_Bottom.scad", "scads_v1/Sand_Ballast_Container_Lid.scad", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "note": "Sand ballast container shortened 12.5 mm at each end to fit the print bed: sb_front_overhang() and sb_back_overhang() 60 -> 47.5, box length 225 -> 200, fin slot 157 -> 144.5. End cuts (17.5) still sit inside the overhangs. Component-scoped; build/lint clean."
+    },
     {
       "version": "6.7.4",
       "date": "2026-11-20",

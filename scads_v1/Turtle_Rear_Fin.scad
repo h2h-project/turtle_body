@@ -1,7 +1,7 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/Turtle_Rear_Fin.scad
-//  Turtle Body version 6.7.4
+//  Turtle Body version 7.0.0
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
@@ -143,18 +143,47 @@ function p_m6_bolt_head_t()  = 4;
 // here, and likely to vary with species, moisture and drill quality.
 function p_m5_hole_d()           = 5.2;
 function p_m5_bolt_d()           = 5;     // visual shank (plain cylinder)
-function p_m5_bolt_len()         = 30;    // shank length under the head
+function p_m5_bolt_len()         = 25;    // clamp screw shank under the head (v7.0.0: was 30 -- one
+                                          // centred screw reaches 12 mm, not the pair's 16.05)
 function p_m5_head_d()           = 8.5;   // ISO 4762 socket head
 function p_m5_head_h()           = 5;
 function p_m5_acorn_af()         = 8;
 function p_m5_acorn_h()          = 10;    // overall, hex base to dome tip
 function p_m5_acorn_thread_depth() = 7;   // usable thread before the bolt bottoms
-// Pair layout, shared by the John holes and every board bolted through them
-// (rear-fin shafts, ballast core slats): each bolt sits this far in from a
-// John long edge, i.e. +-p_eco_screw_pair_offset() from the John centreline.
+// v7.0.0: ONE clamp screw per John port end, centred across the John height
+// (was a pair at +-18 mm). The collar lock below now stops pull-out, so the
+// clamp only has to snug the bottle. Every board bolted through a John
+// (rear-fin shafts, ballast core slats, head-fin slats) follows: one centred
+// clamp hole + one centred lock hole.
+//
+// LEGACY pair layout -- used ONLY by the experimental lib/pressor.scad until
+// the pressor is moved to the single centred screw (deferred, user decision
+// 2026-11-22). Nothing else may use it.
 function p_eco_screw_edge_inset()  = 12;   // was 10 until v5.2.0
 function p_eco_screw_pair_offset() =
     (p_port_height() - 2 * p_wood_t()) / 2 - p_eco_screw_edge_inset();   // 18
+
+// ---- Ecojoiner collar lock (v7.0.0) ----------------------------------------
+//  A second M5, centred across each Little/Master John, bites through the
+//  John at the bottle's NECK (between the top dome and the Ø34 support ring).
+//  Its bare shank stands in front of the ring on both sides of the bottle, so
+//  the ring cannot pass back out: a positive stop, not friction. No acorn --
+//  an 8 mm acorn cannot enter the 5 mm neck gap, and the bare shank is the pin.
+//  Datum: the support ring rests on the outer face of the CROSSING Little John
+//  (the next rectangle's board whose Ø34 hole the neck enters). That face is
+//  exactly p_port_length() in from this John's outer end (L/2 - rect_y/2 - t/2
+//  = PL; asserted in lib/ecojoiner.scad), so the ring's underside is
+//  p_port_length() - p_bottle_collar_h() in and the lock axis is centred on
+//  the neck below it. NOTE src/Full_Turtle.scad still seats its bottle mock-ups
+//  one p_port_height() deep -- equal to p_port_length() only at an 82 mm
+//  bottle (2 mm deeper at the 84 default). NOMINAL: p_bottle_neck_h() (5) equals
+//  the M5 diameter, so there is no axial margin -- measure a real bottle's gap
+//  between ring underside and where the shoulder exceeds the ring diameter.
+function p_eco_lock_x() = p_port_length() - p_bottle_collar_h()
+                        - p_bottle_neck_h() / 2;                          // 78.5 from the John's outer end
+function p_eco_lock_from_clamp() = p_eco_lock_x() - p_screw_side_offset(); // 61.5 inboard of the clamp screw
+function p_eco_lock_bolt_len()   = 55;   // M5 x 55: John 12 + reach to the neck, head ~4.5 mm off the face
+function p_eco_lock_tip_gap()    = 0.5;  // tip stops this short of the neck -- a pin, not a clamp on the PET
 
 // ---- pressor (EXPERIMENTAL, v6.6.1; lib/pressor.scad, CLAUDE.md s13a) ----
 //  A board block in the port gap between a Little John and the bottle,
@@ -621,12 +650,11 @@ module rf_assert_valid(half_lap, solar_clear, hole_from_front, hole_d) {
     assert(solar_clear < t && rf_solar_notch_x0() > solar_clear / 2);
     assert(2 * rf_solar_chamfer() + t + solar_clear < rf_solar_holder_len(),
            "rear_fin: panel width leaves too little red-board material beside the slot.");
-    assert(hole_d > 0
-           && 2 * p_eco_screw_pair_offset() + hole_d < rf_shaft_width(),
-           "rear_fin: M5 hole pair runs off the shaft edges.");
-    assert(hole_from_front > hole_d / 2
+    assert(hole_d > 0 && hole_d < rf_shaft_width(),
+           "rear_fin: M5 hole wider than the shaft.");
+    assert(hole_from_front - p_eco_lock_from_clamp() > hole_d / 2
            && rf_shaft_front_x() + hole_from_front + hole_d / 2 < 0,
-           "rear_fin: shaft hole must stay in the forward, unjointed portion.");
+           "rear_fin: shaft clamp + collar-lock holes must stay in the forward, unjointed portion.");
 }
 
 module rear_fin_blank(half_lap = p_fit_clearance(), solar_clear = p_fit_clearance(),
@@ -668,9 +696,10 @@ module bottle_holder_shaft(z0 = 0, half_lap = p_fit_clearance(),
     wood_color([0.2, 0.38, 0.05], colored, p_wood_shade_rear_fin()) difference() {
         translate([rf_shaft_front_x(), -rf_shaft_width() / 2, z0])
             cube([rf_shaft_length(), rf_shaft_width(), t]);
-        // M5 pair across the shaft width, matching the John clamp pair (v5.0.0)
-        for (dy = [-p_eco_screw_pair_offset(), p_eco_screw_pair_offset()])
-            translate([rf_shaft_front_x() + hff, dy, z0 - eps])
+        // v7.0.0: centred M5 clamp hole + centred collar-lock hole, matching
+        // the Little John (the lock sits p_eco_lock_from_clamp() nearer the core)
+        for (x = [hff, hff - p_eco_lock_from_clamp()])
+            translate([rf_shaft_front_x() + x, 0, z0 - eps])
                 cylinder(d = hd, h = t + 2 * eps, $fn = 16);
         translate([rf_joint_meet_x() - half_lap / 2, -(t + half_lap) / 2, z0 - eps])
             cube([rf_shaft_rear_x() - rf_joint_meet_x() + half_lap / 2 + eps,

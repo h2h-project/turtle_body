@@ -2,11 +2,14 @@
 //  Turtle Body -- Ecojoiner core frame  (lib module)
 // --------------------------------------------------------------------------
 //  Three interlocked rectangles of Long + Little Johns, four Final Keys and
-//  the M5 bottle clamps: two black socket-head cap screws at each Little/
-//  Master John port end (24 in all), stacked across the John height, each
-//  biting into its 5.2 mm hole and poking through to the port side where a
-//  black acorn nut bears on the bottle (v5.0.0 replaced the M6 bolt + 12 mm
-//  presser disk; v5.1.0 dropped the jam nut and wing head). One of the six Little Johns is
+//  the M5 bottle hardware. v7.0.0: at each Little/Master John port end, ONE
+//  black M5 x 25 clamp screw centred across the John height (was a pair),
+//  biting into its 5.2 mm hole, with a black acorn nut on the tip bearing on
+//  the bottle; plus ONE M5 x 55 COLLAR-LOCK screw, also centred, further in
+//  at the bottle's neck. Its bare shank stands in front of the Ø34 support
+//  ring, so with a lock on each side of the bottle the ring cannot pass back
+//  out (12 clamp + 12 lock screws in all). v5.0.0 replaced the M6 bolt +
+//  12 mm presser disk; v5.1.0 dropped the jam nut and wing head. One of the six Little Johns is
 //  a "Master John": identical outline, but its two top slots are cut deeper so
 //  it can be dropped in last, past the already-seated Johns of the almost-
 //  closed frame. Bottle dimensions are sizing inputs only -- this module never
@@ -14,8 +17,10 @@
 //
 //  Standalone output clamps all six ports. Where the rear-fin shafts and
 //  ballast core slats fill the port gap, the full Turtle passes the suppress
-//  flags through eco_centered_rectangle(): those screw pairs then bite through
-//  John + slat, backed out so the bare tip just meets the bottle; no acorn.
+//  flags through eco_centered_rectangle(): those clamp screws then bite through
+//  John + slat with the bare tip flush at the slat face (on the centreline the
+//  slat already meets the bottle); no acorn. The lock screw is the same on
+//  every port -- it passes through the slat as well.
 //  The suppress_* argument names are kept from the presser era.
 //
 //  Definitions only. Geometry is emitted by eco_ecojoiner_only() or, for the
@@ -56,17 +61,17 @@ function eco_frame_center()    = [eco_john_length() / 2, eco_rectangle_y() / 2,
 function eco_final_key_x_offset() = eco_john_height() / 2 + eco_final_key_width() / 2;
 function eco_final_key_z_offset() = eco_john_height() / 2 + eco_slat_t() / 2;
 
-// ---- M5 clamp stack (see p_m5_*() / p_eco_screw_*() in params) ----------
-// Bolt heights on the John: centreline +- the pair offset.
-function eco_screw_ys() = [eco_screw_y_center() - p_eco_screw_pair_offset(),
-                           eco_screw_y_center() + p_eco_screw_pair_offset()];
+// ---- M5 clamp + collar-lock stack (see p_m5_*() / p_eco_lock_*()) -------
+// Both screws sit on the John centreline (v7.0.0), aimed at the bottle axis.
+// Hole positions along the John, measured from its outer (port) ends.
+function eco_clamp_xs() = [p_screw_side_offset(), eco_john_length() - p_screw_side_offset()];
+function eco_lock_xs()  = [p_eco_lock_x(), eco_john_length() - p_eco_lock_x()];
 // Clear gap between a Little John's port-side face and the bottle at its
 // closest point (the bottle is centred between the two Little Johns).
 function eco_port_gap() = (eco_rectangle_y() - eco_slat_t() - p_bottle_d()) / 2;   // 12
-// The pair sits off the centreline, where the round bottle has curved away:
-// distance along the bolt from the John's port face to the bottle surface.
-function eco_clamp_reach() = let(r = p_bottle_d() / 2, v = p_eco_screw_pair_offset())
-    eco_port_gap() + r - sqrt(r * r - v * v);                                   // 16.05
+// Centred screw: distance along the bolt from the John's port face to the
+// bottle surface is just the port gap (v7.0.0; the off-centre pair was 16.05).
+function eco_clamp_reach() = eco_port_gap();                                    // 12
 // Open port, acorn run fully down the thread, dome tip touching the bottle:
 // shank tip measured inward from the John's port face, and how far the cap
 // screw head then stands off the John's outer face (the adjustable part --
@@ -75,13 +80,30 @@ function eco_clamp_tip()  = eco_clamp_reach() - p_m5_acorn_h() + p_m5_acorn_thre
 function eco_clamp_head_standoff() = p_m5_bolt_len() - eco_slat_t() - eco_clamp_tip();
 // Through port (John + rear-fin / ballast slat, no acorn): the bare tip is set
 // to just meet the bottle, so the head stands off by whatever is left over.
-function eco_through_room() = let(r = p_bottle_d() / 2, v = p_eco_screw_pair_offset())
-    r - sqrt(r * r - v * v);                                                     // 4.05
+// On the centreline the slat fills the whole port gap (12 = 12), so the tip
+// sits flush with the slat face -- the screw only fastens slat to John there.
+function eco_through_room() = eco_port_gap() - eco_slat_t();                   // 0
 function eco_through_tip() = min(p_m5_bolt_len() - 2 * eco_slat_t(), eco_through_room());
 function eco_through_head_standoff() = p_m5_bolt_len() - 2 * eco_slat_t() - eco_through_tip();
 // Footprint that must fit on a John face: the larger of the screw head and
 // the acorn's across-corners hex.
 function eco_clamp_footprint_d() = max(p_m5_head_d(), p_m5_acorn_af() / cos(30));
+// Collar lock: John port face -> neck surface on the centreline, the shank
+// tip (stopped p_eco_lock_tip_gap() short), and the head stand-off. The
+// fin/ballast slat sits in the gap but does not change the stack: the screw
+// passes through it.
+function eco_lock_reach() = eco_port_gap() + (p_bottle_d() - p_bottle_neck_d()) / 2;   // 39
+function eco_lock_tip()   = eco_lock_reach() - p_eco_lock_tip_gap();                   // 38.5
+function eco_lock_head_standoff() = p_eco_lock_bolt_len() - eco_slat_t() - eco_lock_tip();  // 4.5
+// Outer face of the crossing Little John (next rectangle), measured from this
+// John's outer end: the support ring rests on it. Derived from the frame
+// layout, independently of p_eco_lock_x(), which assumes it equals PL.
+function eco_ring_stop_x() = eco_john_length() / 2 - eco_rectangle_y() / 2 - eco_slat_t() / 2;  // 82
+// Neck span along the John, from its outer end (ring underside = neck end).
+function eco_neck_x1() = eco_ring_stop_x() - p_bottle_collar_h();                    // 81
+function eco_neck_x0() = eco_neck_x1() - p_bottle_neck_h();                           // 76
+// Radial overlap of the lock shank over the support ring.
+function eco_lock_ring_overlap() = (p_collar_d() - p_bottle_neck_d()) / 2 - p_eco_lock_tip_gap();  // 2.5
 
 module eco_assert_valid() {
     assert(eco_john_height() > 0,
@@ -94,21 +116,35 @@ module eco_assert_valid() {
            "Ecojoiner: Master John slot must be at least as deep as a standard slot.");
     assert(eco_master_slot_depth() < eco_john_height(),
            "Ecojoiner: Master John slot would cut through the slat.");
-    // M5 clamp pair
-    assert(p_eco_screw_pair_offset() + eco_clamp_footprint_d() / 2 <= eco_john_height() / 2,
-           "Ecojoiner: M5 screw head / acorn overhangs the John edge -- raise p_eco_screw_edge_inset().");
-    assert(2 * p_eco_screw_pair_offset() >= eco_clamp_footprint_d(),
-           "Ecojoiner: the two M5 screws of a pair are too close for their heads.");
+    // M5 clamp screw (centred, one per John end)
+    assert(eco_clamp_footprint_d() <= eco_john_height(),
+           "Ecojoiner: M5 screw head / acorn is wider than the John.");
     assert(p_screw_side_offset() >= eco_clamp_footprint_d() / 2,
            "Ecojoiner: M5 screw head overhangs the John end.");
-    assert(p_eco_screw_pair_offset() < p_bottle_d() / 2,
-           "Ecojoiner: M5 pair sits outside the bottle silhouette -- acorns cannot reach it.");
     assert(eco_clamp_reach() - p_m5_acorn_h() >= 0,
            "Ecojoiner: acorn nut would sit inside the John -- no room in the port gap.");
     assert(eco_clamp_head_standoff() >= 0,
            "Ecojoiner: M5 screw too short to reach the bottle through the John.");
+    assert(eco_through_room() >= 0,
+           "Ecojoiner: a fin/ballast slat is thicker than the port gap -- it would press into the bottle.");
     assert(eco_through_tip() >= 0,
            "Ecojoiner: M5 screw too short to pass through John + fin/ballast slat.");
+    // M5 collar lock (centred, one per John end, at the bottle neck)
+    assert(abs(eco_ring_stop_x() - eco_port_length()) < 0.001,
+           "Ecojoiner: crossing Little John face is not at p_port_length() -- p_eco_lock_x() datum is wrong.");
+    assert(p_collar_d() > p_bottle_neck_d(),
+           "Ecojoiner: support ring is no wider than the neck -- nothing for the lock to catch.");
+    assert(p_eco_lock_x() - p_m5_bolt_d() / 2 >= eco_neck_x0() - 0.001
+           && p_eco_lock_x() + p_m5_bolt_d() / 2 <= eco_neck_x1() + 0.001,
+           "Ecojoiner: collar-lock shank does not fit the neck gap between dome and support ring.");
+    assert(eco_lock_ring_overlap() > 0,
+           "Ecojoiner: collar-lock tip does not overlap the support ring -- it cannot stop the bottle.");
+    assert(eco_lock_head_standoff() >= 0,
+           "Ecojoiner: collar-lock screw too short to reach the neck.");
+    assert(p_eco_lock_x() + p_m5_head_d() / 2 < eco_little_end_span(),
+           "Ecojoiner: collar-lock screw runs into the Little John's top slot.");
+    assert(p_eco_lock_from_clamp() >= eco_clamp_footprint_d() / 2 + p_m5_head_d() / 2,
+           "Ecojoiner: collar-lock and clamp screws are too close for their heads.");
 }
 
 // ---- 2D profiles ------------------------------------------------------
@@ -119,11 +155,11 @@ module eco_top_slot(center_x, depth)
 module eco_center_hole(diameter)
     translate([eco_john_length() / 2, eco_john_height() / 2]) circle(d = diameter);
 
-// Two M5 clearance holes at each end: 4 per Little / Master John.
+// v7.0.0: at each end one centred M5 clamp hole + one centred collar-lock
+// hole, all Ø p_m5_hole_d() bite holes: 4 per Little / Master John.
 module eco_screw_holes_2d()
-    for (x = [p_screw_side_offset(), eco_john_length() - p_screw_side_offset()])
-        for (y = eco_screw_ys())
-            translate([x, y]) circle(d = p_m5_hole_d(), $fn = 16);
+    for (x = concat(eco_clamp_xs(), eco_lock_xs()))
+        translate([x, eco_screw_y_center()]) circle(d = p_m5_hole_d(), $fn = 16);
 
 module eco_long_john_2d()
     difference() {
@@ -180,9 +216,10 @@ module eco_m5_hex(af, h) cylinder(d = af / cos(30), h = h, $fn = 6);
 // Black socket-head cap screw, kept deliberately plain for fast renders:
 // one cylinder for the shank, one for the head. tip_z is the shank tip; the
 // head sits below tip_z - bolt_len.
-module eco_m5_cap_screw(tip_z) color(eco_m5_black()) {
-    z0 = tip_z - p_m5_bolt_len();                // underside of the head
-    translate([0, 0, z0]) cylinder(d = p_m5_bolt_d(), h = p_m5_bolt_len(), $fn = 12);
+module eco_m5_cap_screw(tip_z, len = undef) color(eco_m5_black()) {
+    L  = len == undef ? p_m5_bolt_len() : len;
+    z0 = tip_z - L;                              // underside of the head
+    translate([0, 0, z0]) cylinder(d = p_m5_bolt_d(), h = L, $fn = 12);
     translate([0, 0, z0 - p_m5_head_h()]) cylinder(d = p_m5_head_d(), h = p_m5_head_h(), $fn = 16);
 }
 
@@ -208,6 +245,11 @@ module eco_m5_clamp(through = false) {
     }
 }
 
+// Collar lock: bare M5 x 55, tip just short of the neck, same on every port
+// (a fin/ballast slat in the gap is simply passed through).
+module eco_m5_collar_lock()
+    eco_m5_cap_screw(tip_z = eco_lock_tip(), len = p_eco_lock_bolt_len());
+
 // ---- vertical Johns + rectangle -----------------------------------
 module eco_standing_little_john(target_y = 0, inside_sign = 1,
                                suppress_far_hole_presser = false,
@@ -222,16 +264,19 @@ module eco_standing_little_john(target_y = 0, inside_sign = 1,
         else eco_little_john(colored);
 
     // "suppressed" ports are the ones a rear-fin / ballast slat fills: the
-    // screw pair there bites through John + slat (see eco_m5_clamp()).
+    // clamp screw there bites through John + slat (see eco_m5_clamp()).
     inner_face_y = target_y + inside_sign * eco_slat_t() / 2;
-    for (hole_x = [p_screw_side_offset(), eco_john_length() - p_screw_side_offset()]) {
+    for (hole_x = eco_clamp_xs()) {
         through = (suppress_far_hole_presser  && hole_x > eco_john_length() / 2)
                || (suppress_near_hole_presser && hole_x < eco_john_length() / 2);
-        for (hole_z = eco_screw_ys())
-            translate([hole_x, inner_face_y, hole_z])
-                rotate([inside_sign > 0 ? -90 : 90, 0, 0])
-                    eco_m5_clamp(through);
+        translate([hole_x, inner_face_y, eco_screw_y_center()])
+            rotate([inside_sign > 0 ? -90 : 90, 0, 0])
+                eco_m5_clamp(through);
     }
+    for (hole_x = eco_lock_xs())
+        translate([hole_x, inner_face_y, eco_screw_y_center()])
+            rotate([inside_sign > 0 ? -90 : 90, 0, 0])
+                eco_m5_collar_lock();
 }
 
 module eco_standing_flipped_long_john(target_x = 0, colored = true)
@@ -300,10 +345,15 @@ module eco_ecojoiner_only(colored = true) {
 }
 
 module eco_echo_clamp() {
-    echo("ECOJOINER M5 clamp: black M5x", p_m5_bolt_len(), " cap screws, 2 per John end at +-",
-         p_eco_screw_pair_offset(), " | bite hole d = ", p_m5_hole_d(),
+    echo("ECOJOINER M5 clamp: black M5x", p_m5_bolt_len(), " cap screw, 1 per John end, centred",
+         " | bite hole d = ", p_m5_hole_d(),
          " | port gap = ", eco_port_gap(), " | acorn reach = ", eco_clamp_reach(),
          " | head stand-off = ", eco_clamp_head_standoff(),
          " | fin/ballast ports: tip past slat = ", eco_through_tip(),
          ", head stand-off = ", eco_through_head_standoff());
+    echo("ECOJOINER M5 collar lock: black M5x", p_eco_lock_bolt_len(), " cap screw, 1 per John end, centred, ",
+         p_eco_lock_x(), " mm from the John end (neck ", eco_neck_x0(), "..", eco_neck_x1(), ")",
+         " | reach to neck = ", eco_lock_reach(), " | tip = ", eco_lock_tip(),
+         " | ring overlap = ", eco_lock_ring_overlap(),
+         " | head stand-off = ", eco_lock_head_standoff());
 }

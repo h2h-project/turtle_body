@@ -73,7 +73,7 @@ def test_sailing_endpoints(tmp_path,monkeypatch):
         scenarios=client.get('/api/scenarios').json()
         assert {s['id'] for s in scenarios}>={'still_water','sail_45_fixed'}
         hydro=client.get('/api/hydrodynamics').json()
-        assert 'hull_cd_water' in hydro['placeholders']
+        assert 'hull_cd_water_beam' in hydro['placeholders']
         body={'configuration':config.model_dump(mode='json'),'scenario':scenarios[0]}
         bad={**body,'scenario':{**scenarios[0],'servo_schedule':[]}}
         assert client.post('/api/sail/run',json=bad).status_code==422
