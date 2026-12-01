@@ -11,13 +11,14 @@ Repository snapshot inspected: `main`, commit `015a162f2bcac592a70c50a740c1671a1
 See `issues_to_fix.md` for the accompanying prioritized repair and verification backlog. It separates confirmed source drift from design decisions and unverified physical risks.
 
 > **2026-12-01 — Turtle v1.1 started (two design generations).** Turtle **v1** is
-> frozen at git tag **`turtle-v1`** (commit `7fe0d65`, VERSION 7.3.0) and stays on
-> `main`. Turtle **v1.1** is developed on branch **`turtle-v1.1`**, where the
+> frozen at git tag **`turtle-v1`** (commit `7fe0d65`, VERSION 7.3.0) — the only
+> place v1 lives. Turtle **v1.1** is developed on **`main`** (branch `turtle-v1.1`
+> merged in PR #1), where the
 > generated outputs are `Full_Turtle_v1.1.scad`, `scads_v1.1/` and `stls_v1.1/`.
 > The editable `lib/` + `src/` layout and the build workflow (section 15) are
 > unchanged; only the output names carry the generation. `VERSION.json`
 > `turtle_version` names the generation, and `version` keeps counting per the bump
-> rules. Output paths in this file use the v1.1 names; on `main` / `turtle-v1`
+> rules. Output paths in this file use the v1.1 names; at tag `turtle-v1`
 > they are `Full_Turtle_v1.scad`, `scads_v1/`, `stls_v1/`. **The HopeTurtles.org sync
 > (`generator/sync_from_turtle_body.py`, `BUNDLE_SRC_DIR = "scads_v1"`) only reads a
 > v1 checkout.** Don't point it at a v1.1 tree until the website is meant to serve
@@ -300,9 +301,23 @@ rotating shaft, and silicone durometer all need a real test.
 - **Full-turtle datum:** the plug mouth replaces the bottle mouth, so its tip stays at the old cap tip and `control_assembly_z = bottle_height − cc_overall_len()` (18; was the cut plane − roof, 25). The cap, cage, shaft and sails sit 7 mm higher than with the bottle.
 - **Open conflict (user decisions 2026-11-27: keep the 6 mm leg slide, and let the boards follow it into the wall):** with the 6 mm slide the boards' outer corners reach r 42.7, 2.2 mm into the pipe wall. This is echoed as a WARNING, not an assert. (The USB-C hole moved with the spacer in v7.2.1, so it no longer breaks out of the spacer.) Everything fits with |offset| ≤ ~1.55.
 - **Preview:** the translucent pipe must be drawn **last** in `control_container()`. OpenSCAD's preview hides anything drawn after a transparent part behind it, which is how the boards vanished in v7.1.0. In the full turtle, the sand-ballast box is drawn as its envelope (v7.1.1): its stepped snap rings alone pushed preview CSG normalization past 100000 elements. Since v7.2.0 the full turtle's display resolution is `$fn` 48, `printed_part_fn` 48 (cap, cage, container), `sail_curve_segments` 90 and `cage_wave_segments` 120. Fabrication files come from the component bundles, at their own resolution.
-- The master cap's legs, buttons, USB-C hole and band groove are now `p_cap_*()` values in `lib/params.scad`. `src/components/Bottle_Control_Cap.scad` keeps its customizer copy (change both together). The full turtle's cage still uses `p_button_radius()` (25) for its button openings, not the cap's 23.2 / 6 mm offset positions; this mismatch predates v7.1.0. `lib/sail_frame.scad`'s inert `control_reference_native()` still draws the cut bottle and the plain `control_cap()`.
+- The master cap's legs, buttons, USB-C hole and pipe-seal O-ring grooves (v7.4.0; a band groove before) are now `p_cap_*()` values in `lib/params.scad`. `src/components/Bottle_Control_Cap.scad` keeps its customizer copy (change both together). The full turtle's cage still uses `p_button_radius()` (25) for its button openings, not the cap's 23.2 / 6 mm offset positions; this mismatch predates v7.1.0. `lib/sail_frame.scad`'s inert `control_reference_native()` still draws the cut bottle and the plain `control_cap()`.
 
 ## 8. Silicone grooves, rings and mold
+
+> **v7.4.0 (turtle v1.1): the master cap now seals with two standard O-rings.**
+> In the cylindrical PVC pipe, `control_cap_master()` has two O-ring grooves
+> instead of the single 10 × 2 mm silicone band groove. The O-ring is a bought-in
+> **74 ID × 3 CS** (80 OD), NBR/EPDM 70 Shore A. Each groove is 4 mm wide
+> (`p_cap_seal_groove_w()`), centred 12 and 25 mm below the insert shoulder.
+> The root is Ø76.2: `p_cap_seal_groove_root_d()` = pipe ID − 2 × CS × (1 − 0.20
+> squeeze), so the **pipe bore**, not the insert, sets it. In the Ø79 insert that is
+> 1.4 mm deep, leaving 2.6 mm of wall. The ring is stretched 3 % onto the root.
+> Asserts in `control_cap_master()` keep the squeeze at 10–30 %, the stretch at 0–6 %
+> and the width ≥ 1.2 × CS. The control plug keeps its wide band groove
+> (`p_cap_band_*()`). The flat-ring part of the mold below belongs to the
+> plain `control_cap()` / v1 and does not serve the master cap. Nominal pipe ID,
+> not calipered. Not built or tested. The text below describes the v1 silicone system.
 
 Two grooves are required on the insert body:
 

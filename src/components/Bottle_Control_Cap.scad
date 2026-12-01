@@ -70,17 +70,18 @@ oring_gland_od = 8.5;       // groove bottom diameter in the bore (p_cap_oring_g
 oring_gland_width = 2.6;    // groove axial width
 oring_gland_from_face = 2.5; // groove centre, below the cap outer face (mid-roof now there is no boss; was 3.5)
 
-/* [Silicone band channels] */
-// One groove (was two): moved up flush with the insert shoulder -- where
-// the insert meets the underside of the disk -- and extended to run 10 mm
-// down from there (centre = half the height, so the groove spans
-// [0, band_channel_w] from the shoulder).
+/* [Pipe seal O-ring grooves] */
+// Two grooves for bought-in O-rings, 74 ID x 3 CS (80 OD), NBR/EPDM 70A
+// (v7.4.0, turtle v1.1 -- replaced the single 10 mm wide silicone band
+// groove). Root Ø76.2 = pipe bore 81 - 2 x 3 x (1 - 20 % squeeze); in the
+// Ø79 insert that is 1.4 mm deep. Defaults mirror p_cap_seal_*() in
+// lib/params.scad -- change both together. Not built or tested.
 band_channels_enable = true;
-band_count = 1;
-band_center_z_local = 5;   // groove centre, from the insert shoulder (half of band_channel_w,
-                            // so the groove spans shoulder .. shoulder + band_channel_w)
-band_channel_w = 10;       // groove axial height -- 1 cm, starting flush at the shoulder
-band_channel_depth = 2;    // groove radial depth
+band_count = 2;
+band_center_z_local = 12;   // groove 1 centre, from the insert shoulder
+band_center_z2_local = 25;  // groove 2 centre, from the insert shoulder
+band_channel_w = 4;         // groove axial width (~1.33 x the 3 mm CS)
+band_channel_depth = 1.4;   // groove radial depth -> root Ø76.2 in the Ø79 insert
 
 /* [Side tabs] */
 // Two internal ribs on the hollow insert cavity's inner wall, on the button
@@ -147,6 +148,7 @@ control_cap_master(roof_t          = top_disk_thickness,
                    band_enable     = band_channels_enable,
                    band_count      = band_count,
                    band_z1         = band_center_z_local,
+                   band_z2         = band_center_z2_local,
                    band_w          = band_channel_w,
                    band_depth      = band_channel_depth,
                    oring_gland     = oring_gland_enable,

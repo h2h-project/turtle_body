@@ -1,7 +1,7 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/control_container.scad
-//  Turtle Body version 7.3.0
+//  Turtle Body version 7.4.0
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
@@ -286,10 +286,34 @@ function p_cap_button_d()         = 16.5;
 function p_cap_button_center_r()  = 23.2; // true cap centre -> button centre
 function p_cap_button_offset()    = 6;    // both buttons slid off the axis line
 function p_cap_usbc_d()           = 11;
+// Wide silicone band groove -- since v7.4.0 (turtle v1.1) used ONLY by the
+// control plug (lib/control_container.scad). The master cap seals with two
+// off-the-shelf O-rings instead (p_cap_seal_*() below).
 function p_cap_band_count()       = 1;
 function p_cap_band_z()           = 5;    // groove centre from the insert shoulder
 function p_cap_band_w()           = 10;
 function p_cap_band_depth()       = 2;
+
+// ---- master cap pipe seal: two standard O-rings (v7.4.0, turtle v1.1) ----
+// The control container is a true cylinder (PVC pipe, bore p_ctrl_pipe_id()),
+// so the cap insert seals with two bought-in O-rings, 74 ID x 3 CS (80 OD),
+// NBR/EPDM 70 Shore A, in rectangular grooves -- a static radial (piston)
+// seal. The groove ROOT is set by the pipe bore and the squeeze, NOT by the
+// insert diameter: root = bore - 2 x CS x (1 - squeeze). The insert OD only
+// sets how deep the groove is cut (1.4 mm at Ø79). Rule-of-thumb sizing
+// (15-25 % static squeeze, 1-5 % ID stretch, width ~1.3 x CS); the pipe ID
+// is nominal, not calipered, and the seal is NOT built or tested.
+function p_cap_seal_oring_id()      = 74;   // bought-in O-ring inside diameter
+function p_cap_seal_oring_cs()      = 3;    // bought-in O-ring cross-section
+function p_cap_seal_squeeze()       = 0.20; // radial squeeze fraction in the pipe bore
+function p_cap_seal_groove_count()  = 2;
+function p_cap_seal_groove_w()      = 4;    // axial groove width (~1.33 x CS)
+function p_cap_seal_groove1_z()     = 12;   // groove centre from the insert shoulder
+function p_cap_seal_groove2_z()     = 25;   // groove centre from the insert shoulder
+function p_cap_seal_groove_root_d() = p_ctrl_pipe_id()
+                                    - 2 * p_cap_seal_oring_cs() * (1 - p_cap_seal_squeeze()); // 76.2
+function p_cap_seal_groove_depth()  = (p_insert_shaft_d() - p_cap_seal_groove_root_d()) / 2;  // 1.4
+function p_cap_seal_oring_stretch() = p_cap_seal_groove_root_d() / p_cap_seal_oring_id() - 1; // 0.030
 
 // buttons (through both cap and cage)
 function p_button_upper_d()  = 17;    // clearance hole in the cap
@@ -1185,8 +1209,8 @@ module control_cap(disk_od       = p_cap_disk_d(),
 }
 
 // The MASTER control cap: the production cap with its side tabs ("legs"),
-// wire channels, offset buttons, USB-C hole, etch line and single band
-// groove, all from the p_cap_*() contract in params.scad. Used by the
+// wire channels, offset buttons, USB-C hole, etch line and two O-ring
+// pipe-seal grooves (v7.4.0; a single wide silicone band groove before), all from the p_cap_*() contract in params.scad. Used by the
 // standalone cap wrapper (which overrides from its customizer), the full
 // turtle (control container top end) and anything else that needs "the"
 // cap. Same local frame as control_cap(): outer face on Z = 0, insert +Z.
@@ -1204,11 +1228,12 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                           button_axis      = p_button_axis(),
                           button_center_r  = p_cap_button_center_r(),
                           button_offset    = p_cap_button_offset(),
-                          band_enable      = true,
-                          band_count       = p_cap_band_count(),
-                          band_z1          = p_cap_band_z(),
-                          band_w           = p_cap_band_w(),
-                          band_depth       = p_cap_band_depth(),
+                          band_enable      = true,  // the two O-ring grooves (v7.4.0)
+                          band_count       = p_cap_seal_groove_count(),
+                          band_z1          = p_cap_seal_groove1_z(),
+                          band_z2          = p_cap_seal_groove2_z(),
+                          band_w           = p_cap_seal_groove_w(),
+                          band_depth       = p_cap_seal_groove_depth(),
                           oring_gland      = true,
                           oring_gland_od   = p_cap_oring_gland_od(),
                           oring_gland_w    = p_cap_oring_gland_w(),
@@ -1233,6 +1258,33 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
     // on-axis component of the button position, so the TRUE radius stays
     // button_center_r whatever the offset (23.2 / 6 -> 22.41)
     axis_r = sqrt(button_center_r * button_center_r - button_offset * button_offset);
+
+    // ---- pipe seal: two bought-in O-rings in the insert grooves (v7.4.0) ----
+    // Checks the DEFAULT O-ring (p_cap_seal_*()) against the grooves actually
+    // being cut, so a customizer override that breaks the fit is flagged.
+    seal_root_d  = insert_od - 2 * band_depth;
+    seal_cs      = p_cap_seal_oring_cs();
+    seal_squeeze = 1 - (p_ctrl_pipe_id() - seal_root_d) / (2 * seal_cs);
+    seal_stretch = seal_root_d / p_cap_seal_oring_id() - 1;
+    if (band_enable && band_count > 0) {
+        assert(band_depth > 0 && band_depth < seal_cs,
+               "control_cap_master: O-ring groove must be shallower than the O-ring cross-section, or the ring sits below the insert surface.");
+        assert(seal_squeeze >= 0.10 && seal_squeeze <= 0.30,
+               str("control_cap_master: O-ring squeeze in the pipe bore is ", seal_squeeze * 100,
+                   " % -- keep 10-30 % (static seal target 15-25 %)."));
+        assert(seal_stretch >= 0 && seal_stretch <= 0.06,
+               str("control_cap_master: O-ring ID stretch onto the groove root is ", seal_stretch * 100,
+                   " % -- keep 0-6 % (target 1-5 %)."));
+        assert(band_w >= 1.2 * seal_cs,
+               "control_cap_master: O-ring groove is too narrow for the squeezed ring to spread (keep >= 1.2 x CS).");
+        echo(str("CAP: pipe seal -- ", band_count, " x O-ring ", p_cap_seal_oring_id(), " ID x ", seal_cs,
+                 " CS in ", band_w, " mm-wide grooves, root Ø", seal_root_d, " (", band_depth,
+                 " mm deep in the Ø", insert_od, " insert), centred ", band_z1,
+                 band_count >= 2 ? str(" and ", band_z2) : "", " mm below the shoulder; squeeze ",
+                 seal_squeeze * 100, " % in the Ø", p_ctrl_pipe_id(), " bore, ID stretch ",
+                 seal_stretch * 100, " %."));
+    }
+
     control_cap(disk_od = disk_od, roof_t = roof_t,
                 boss_d = boss_d, boss_depth = boss_depth,
                 insert_len = insert_len, insert_od = insert_od,
@@ -1242,7 +1294,8 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                 button_d = button_d, button_axis = button_axis,
                 button_radius = axis_r, button_offset = button_offset,
                 band_enable = band_enable, band_count = band_count,
-                band_z1 = band_z1, band_w = band_w, band_depth = band_depth,
+                band_z1 = band_z1, band_z2 = band_z2,
+                band_w = band_w, band_depth = band_depth,
                 oring_gland = oring_gland, oring_gland_od = oring_gland_od,
                 oring_gland_w = oring_gland_w, oring_gland_z = oring_gland_z,
                 side_tabs = side_tabs, tab_width_p = tab_width,

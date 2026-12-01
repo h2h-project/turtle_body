@@ -1,8 +1,8 @@
 {
-  "version": "7.3.0",
+  "version": "7.4.0",
   "turtle_version": "1.1",
-  "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, branch main); v1.1 is developed on branch turtle-v1.1 with outputs in Full_Turtle_v1.1.scad, scads_v1.1/, stls_v1.1/. The set-level version above keeps counting per the bump rules.",
-  "updated": "2026-11-28",
+  "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, commit 7fe0d65); v1.1 is developed on main (merged from branch turtle-v1.1, PR #1) with outputs in Full_Turtle_v1.1.scad, scads_v1.1/, stls_v1.1/. The set-level version above keeps counting per the bump rules.",
+  "updated": "2026-12-01",
   "source_commit": "015a162f2bcac592a70c50a740c1671a10352732",
   "bump_rules": {
     "patch": "+0.0.1  component-scoped change (one lib/<subsystem>.scad or one src/components/*.scad)",
@@ -10,6 +10,16 @@
     "major": "+1.0.0  bottle / board / hardware interface break (existing builds no longer fit)"
   },
   "changelog": [
+    {
+      "version": "7.4.0",
+      "date": "2026-12-01",
+      "files": [
+        "lib/params.scad",
+        "lib/control_cap.scad",
+        "src/components/Bottle_Control_Cap.scad"
+      ],
+      "note": "Turtle v1.1: master control cap seals the PVC pipe with two off-the-shelf O-rings (74 ID x 3 CS) in 4 mm-wide grooves, root Ø76.2 (1.4 deep in the Ø79 insert), centred 12 and 25 mm below the shoulder -- replaces the single 10 x 2 mm silicone band groove. New p_cap_seal_*(); the control plug keeps its band groove (p_cap_band_*()). Not built or tested."
+    },
     {
       "version": "7.3.0",
       "date": "2026-11-28",

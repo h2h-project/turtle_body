@@ -1,7 +1,7 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/Bottle_Sail_Shaft.scad
-//  Turtle Body version 7.3.0
+//  Turtle Body version 7.4.0
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
@@ -254,10 +254,34 @@ function p_cap_button_d()         = 16.5;
 function p_cap_button_center_r()  = 23.2; // true cap centre -> button centre
 function p_cap_button_offset()    = 6;    // both buttons slid off the axis line
 function p_cap_usbc_d()           = 11;
+// Wide silicone band groove -- since v7.4.0 (turtle v1.1) used ONLY by the
+// control plug (lib/control_container.scad). The master cap seals with two
+// off-the-shelf O-rings instead (p_cap_seal_*() below).
 function p_cap_band_count()       = 1;
 function p_cap_band_z()           = 5;    // groove centre from the insert shoulder
 function p_cap_band_w()           = 10;
 function p_cap_band_depth()       = 2;
+
+// ---- master cap pipe seal: two standard O-rings (v7.4.0, turtle v1.1) ----
+// The control container is a true cylinder (PVC pipe, bore p_ctrl_pipe_id()),
+// so the cap insert seals with two bought-in O-rings, 74 ID x 3 CS (80 OD),
+// NBR/EPDM 70 Shore A, in rectangular grooves -- a static radial (piston)
+// seal. The groove ROOT is set by the pipe bore and the squeeze, NOT by the
+// insert diameter: root = bore - 2 x CS x (1 - squeeze). The insert OD only
+// sets how deep the groove is cut (1.4 mm at Ø79). Rule-of-thumb sizing
+// (15-25 % static squeeze, 1-5 % ID stretch, width ~1.3 x CS); the pipe ID
+// is nominal, not calipered, and the seal is NOT built or tested.
+function p_cap_seal_oring_id()      = 74;   // bought-in O-ring inside diameter
+function p_cap_seal_oring_cs()      = 3;    // bought-in O-ring cross-section
+function p_cap_seal_squeeze()       = 0.20; // radial squeeze fraction in the pipe bore
+function p_cap_seal_groove_count()  = 2;
+function p_cap_seal_groove_w()      = 4;    // axial groove width (~1.33 x CS)
+function p_cap_seal_groove1_z()     = 12;   // groove centre from the insert shoulder
+function p_cap_seal_groove2_z()     = 25;   // groove centre from the insert shoulder
+function p_cap_seal_groove_root_d() = p_ctrl_pipe_id()
+                                    - 2 * p_cap_seal_oring_cs() * (1 - p_cap_seal_squeeze()); // 76.2
+function p_cap_seal_groove_depth()  = (p_insert_shaft_d() - p_cap_seal_groove_root_d()) / 2;  // 1.4
+function p_cap_seal_oring_stretch() = p_cap_seal_groove_root_d() / p_cap_seal_oring_id() - 1; // 0.030
 
 // buttons (through both cap and cage)
 function p_button_upper_d()  = 17;    // clearance hole in the cap

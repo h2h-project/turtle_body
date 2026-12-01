@@ -86,6 +86,16 @@
   "p_cap_band_z": 5,
   "p_cap_band_w": 10,
   "p_cap_band_depth": 2,
+  "p_cap_seal_oring_id": 74,
+  "p_cap_seal_oring_cs": 3,
+  "p_cap_seal_squeeze": 0.2,
+  "p_cap_seal_groove_count": 2,
+  "p_cap_seal_groove_w": 4,
+  "p_cap_seal_groove1_z": 12,
+  "p_cap_seal_groove2_z": 25,
+  "p_cap_seal_groove_root_d": 76.2,
+  "p_cap_seal_groove_depth": 1.4,
+  "p_cap_seal_oring_stretch": 0.0297297,
   "p_button_upper_d": 17,
   "p_button_axis": "y",
   "p_button_radius": 25,
@@ -225,5 +235,5 @@
     0.26,
     0.17
   ],
-  "version": "7.3.0"
+  "version": "7.4.0"
 }
