@@ -181,3 +181,18 @@ def test_destination_closest_approach_and_arrival():
     assert stop['samples']['t_s'][-1] == stop['destination']['arrival_t_s'] < 300
     assert len(stop['samples']['x_m']) == len(stop['destination']['distance_m'])
     assert stop['destination']['final_m'] <= 5
+
+
+def test_silhouette_union_falls_back_to_a_precision_grid(monkeypatch):
+    # The exact union can fail on big CAD meshes (GEOS "Ring edge missing").
+    # Simulate that failure: the result must come from the 1 um grid instead.
+    import shapely
+    from turtle_sim.core import sail_geometry
+    real = shapely.union_all
+    def flaky(polys, grid_size=None, **kw):
+        if grid_size is None:
+            raise shapely.errors.GEOSException('TopologyException: Ring edge missing')
+        return real(polys, grid_size=grid_size, **kw)
+    exact = sail_geometry.silhouette(box_tri([2, 1, 1]), 90).area
+    monkeypatch.setattr(sail_geometry.shapely, 'union_all', flaky)
+    assert sail_geometry.silhouette(box_tri([2, 1, 1]), 90).area == pytest.approx(exact, rel=1e-6)

@@ -1,12 +1,12 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/Turtle_Head_Fin.scad
-//  Turtle Body version 7.0.0
+//  Turtle Body version 7.3.0
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
  Hope Turtle head fin (front fin, v6.3.1 profile). Units: mm. License: CERN-OHL-S-2.0.
- EXPERIMENTAL -- not built, fitted or tested.
+ Built and tested; kept since v7.3.0 (no longer experimental).
  Three wooden pieces: one blue raked fin and two purple bottle-holder
  slats (above and below the front bottle). The slats bolt to the front-port
  Little John M5 clamp + collar-lock holes like the rear-fin shafts; the fin half-laps into their
@@ -31,7 +31,7 @@ fn = 96;
 
 // [bundle] begin use <../../lib/head_fin.scad>
 // ==========================================================================
-//  Turtle Body -- head fin: front fin  (lib module, EXPERIMENTAL)
+//  Turtle Body -- head fin: front fin  (lib module)
 // --------------------------------------------------------------------------
 //  The rear fin's counterpart on the front (-X) port. Three wooden pieces:
 //  one vertical triangular fin and two flat bottle-holder slats, one above
@@ -58,7 +58,7 @@ fn = 96;
 //  Half-laps split the X = 0..overlap common zone at overlap/2: fin slots
 //  open from its rear edge, slat slots open from their outer ends. Clearance
 //  is 0.2 mm TOTAL, centred on the 12 mm board (opening 12.2), as the rear
-//  fin. Not built, fitted or tested.
+//  fin. Built and tested by the maintainer; kept (v7.3.0).
 //
 //  Definitions only. Geometry is emitted by head_fin_assembly() or the
 //  individual part modules.
@@ -114,10 +114,21 @@ function p_bottle_profile_steps() = 16;
 function p_bottle_cut_extra()  = 5;
 function p_bottle_cut_height() = p_bottom_dome_h() + p_bottle_cut_extra();   // 30
 
-// nominal bottle interior and the cap insert that enters it
-function p_bottle_socket_d() = p_bottle_d() - 2 * p_bottle_wall_t();          // 81
+// nominal bottle interior (still used by the cut-bottle mock-up)
+function p_bottle_socket_d() = p_bottle_d() - 2 * p_bottle_wall_t();          // 83 at Ø84
+
+// ---- control container (v7.1.0; CLAUDE.md s7b) ------------------------
+// The control unit is a length of transparent PVC pipe (bought-in, nominal,
+// not calipered), not a cut bottle. The control cap closes its top end, the
+// control plug its bottom end. Independent of the bottle size.
+function p_ctrl_pipe_od()  = 85;
+function p_ctrl_pipe_id()  = 81;
+function p_ctrl_pipe_len() = 254;   // 10 in cut length; the cap and plug disks add to it
+
+// the cap / plug insert that enters the pipe (was the cut bottle's socket
+// until v7.1.0 -- 81 at the Ø84 bottle, 79 at Ø82)
 function p_insert_shaft_radial_clearance() = 1;
-function p_insert_shaft_d()  = p_bottle_socket_d()
+function p_insert_shaft_d()  = p_ctrl_pipe_id()
                              - 2 * p_insert_shaft_radial_clearance();          // 79
 
 // ---- wooden stock -----------------------------------------------------
@@ -233,6 +244,28 @@ function p_cap_axle_bore_d() = 6;     // loose: 0.5 mm radial clearance to the �
 function p_cap_cage_radial_clearance() = 1;   // cap disk -> cage inner wall (radial)
 function p_cap_total_h()     = p_cap_roof_t() + p_cap_insert_len();           // 40
 function p_cap_bearing_len() = p_cap_roof_t() + p_cap_boss_depth();           // 5 (was 6.5, 7)
+
+// master control cap -- the side tabs ("legs"), buttons, USB-C hole and
+// band groove of the production cap (src/components/Bottle_Control_Cap.scad),
+// lifted here in v7.1.0 so the cap, the control container's circuit boards
+// and the full turtle read one definition. See control_cap_master().
+function p_cap_tab_width()        = 22;   // tangential; the circuit boards sandwich it
+function p_cap_tab_wall_inset()   = 6;
+function p_cap_tab_overhang()     = 28;   // past the insert lip
+function p_cap_tab_fillet()       = 4;
+function p_cap_tab_taper_gain()   = 6;
+function p_cap_tab_taper_start()  = 10;
+function p_cap_tab_side_offset()  = 6;    // both legs slid sideways (boards need ~0 -- see s7b)
+function p_cap_tab_wire_hole_d()  = 5;
+function p_cap_tab_wire_exit()    = 15;
+function p_cap_button_d()         = 16.5;
+function p_cap_button_center_r()  = 23.2; // true cap centre -> button centre
+function p_cap_button_offset()    = 6;    // both buttons slid off the axis line
+function p_cap_usbc_d()           = 11;
+function p_cap_band_count()       = 1;
+function p_cap_band_z()           = 5;    // groove centre from the insert shoulder
+function p_cap_band_w()           = 10;
+function p_cap_band_depth()       = 2;
 
 // buttons (through both cap and cage)
 function p_button_upper_d()  = 17;    // clearance hole in the cap
@@ -418,7 +451,27 @@ function p_rear_shaft_hole_from_front() =
     p_rear_shaft_len() - p_rear_shaft_rear_x() - p_screw_side_offset()
     - p_bottle_h() + p_bottle_cap_h() + p_port_height();
 
-// ---- head fin: front fin (v5.8.0, EXPERIMENTAL; triangle since v6.3.0) ---------
+// ---- front solar holder (v7.3.0) ------------------------------------------
+// A second 3t-tall board under the panel's FRONT edge (the red crossbar
+// carries the rear edge). A notch in its bottom straddles the upper green
+// shaft; the panel's front corners screw into its top (M3, like the rear
+// corners), and two M3 screws run DOWN through its bridge into the shaft's
+// broad face, heads sunk in a counterbore so the panel still sits flat.
+// Not built or tested: M3 bite in 12 mm wood and edge-drilling a 12 mm
+// board are unverified.
+function p_solar_m3_clear_d()      = p_cage_mount_hole_d();   // 3.2 through the holder
+function p_solar_m3_pilot_d()      = p_sail_m3_pilot_d();     // 2.8 in the green shaft
+function p_solar_m3_cbore_d()      = 6.5;   // pan head 6 + 0.5
+function p_solar_m3_cbore_depth()  = 3;     // head 2 + 1 below the panel
+// M3 length: through the bridge below the counterbore (2t - counterbore,
+// ignoring the 0.1 notch clearance) + 3/4 of the shaft, rounded UP to 5 mm.
+// = 30 at t = 12 (21 through, 9 into the shaft); 40 at t = 15.
+function p_solar_front_screw_len() =
+    ceil((2.75 * p_wood_t() - p_solar_m3_cbore_depth()) / 5) * 5;
+function p_solar_front_hole_y()    = p_rear_shaft_width() / 4;   // +-15 across the shaft
+function p_solar_panel_m3_inset()  = 8;     // panel corner screw centre in from the panel side
+
+// ---- head fin: front fin (v5.8.0; triangle since v6.3.0; tested + kept v7.3.0) ---
 // The rear fin's mirror on the front (-X / physical 9 o'clock) port: two
 // flat slats above and below the front bottle bolt to the same Little John
 // M5 pairs and run the length of the bottle; a vertical triangular fin

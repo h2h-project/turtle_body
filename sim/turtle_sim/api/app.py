@@ -15,8 +15,9 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from turtle_sim.geometry import ROOT, GENERATED, COMPONENTS, SAND_BALLAST, manifest, load_mesh
-from turtle_sim.config import Configuration, missing, calculate
+from turtle_sim.config import Configuration, missing, calculate, self_righting
 from turtle_sim.sailing_setup import Scenario, run_sailing, list_scenarios, load_coefficients
+from turtle_sim.core import geography
 from pydantic import BaseModel, ConfigDict
 
 
@@ -147,9 +148,9 @@ async def run_job(job_id, function, *args):
     try:
         result=await asyncio.get_running_loop().run_in_executor(app.state.pool,function,*args)
         JOBS[job_id]={'status':'complete','result':result}
-        if function is calculate or function is run_sailing:
+        if function in (calculate,run_sailing,self_righting):
             (DATA/'runs').mkdir(exist_ok=True)
-            prefix='sail_' if function is run_sailing else ''
+            prefix={run_sailing:'sail_',self_righting:'righting_'}.get(function,'')
             (DATA/'runs'/f'{prefix}{job_id}.json').write_text(json.dumps(result,indent=2,allow_nan=False))
     except MemoryError:
         JOBS[job_id]={'status':'failed','message':MEMORY_MESSAGE}
@@ -192,10 +193,30 @@ async def solve(config:Configuration):
     return submit(calculate,config.model_dump(mode='json'),m)
 
 
+@app.post('/api/righting')
+async def righting(config:Configuration):
+    try: m=manifest()
+    except ValueError as e: raise HTTPException(409,str(e)) from e
+    errors=missing(config,m)
+    if errors: raise HTTPException(422,errors)
+    return submit(self_righting,config.model_dump(mode='json'),m)
+
+
 @app.get('/api/scenarios')
 def scenarios():
     try: return list_scenarios()
     except Exception as e: raise HTTPException(500,f'A scenario file is invalid: {e}') from e
+
+
+@app.get('/api/geography')
+def geography_view(name:str='eastern_med',lat:float=geography.DEFAULT_START[0],lon:float=geography.DEFAULT_START[1]):
+    """Coastline, places and largest view, projected to metres about the start."""
+    if name not in geography.GEOGRAPHIES: raise HTTPException(404,f'Unknown geography {name!r}')
+    if not (-80<=lat<=80 and -180<=lon<=180): raise HTTPException(422,'Start latitude/longitude out of range')
+    c=geography.coast(name,lat,lon)
+    return {**c.to_json(),'start_on_land':c.is_land(0.0,0.0),
+            'default_start':{'lat':geography.DEFAULT_START[0],'lon':geography.DEFAULT_START[1],
+                             'label':'100 km off Gaza'}}
 
 
 @app.get('/api/hydrodynamics')

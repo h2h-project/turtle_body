@@ -2,7 +2,7 @@
 
 Use the browser survey at http://127.0.0.1:8765 after running `./run_sim.sh`.
 Unknown physical values are deliberately blank. The CAD centre plane is NOT a
-predicted water surface. Export CAD before checking geometry or calculating.
+predicted water surface. Press Generate Model before checking geometry or calculating.
 
 ## 1. Identify the exact build
 

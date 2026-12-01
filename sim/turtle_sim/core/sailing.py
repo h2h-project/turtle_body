@@ -51,11 +51,18 @@ class BluffTable:
     yaw_moment_m5: float = 0.0   # integral h(x) |x|^3 dx of the side silhouette
 
     def at(self, angle_deg):
+        # Closed (wrapped) copies are built once; this runs in every force call.
+        closed = self.__dict__.get('_closed')
+        if closed is None:
+            xs = np.r_[self.angles_deg, 360.0]
+            ys = np.array([np.r_[v, v[0]] for v in (self.area_m2, self.lateral_m, self.height_m)])
+            closed = self.__dict__['_closed'] = (xs, ys)
+        xs, ys = closed
         a = angle_deg % 360.0
-        xs = np.r_[self.angles_deg, 360.0]
-        def interp(v):
-            return float(np.interp(a, xs, np.r_[v, v[0]]))
-        return interp(self.area_m2), interp(self.lateral_m), interp(self.height_m)
+        i = min(int(np.searchsorted(xs, a, side='right')) - 1, len(xs) - 2)
+        f = (a - xs[i]) / (xs[i + 1] - xs[i])
+        v = ys[:, i] + f * (ys[:, i + 1] - ys[:, i])
+        return float(v[0]), float(v[1]), float(v[2])
 
 
 @dataclass
@@ -218,25 +225,75 @@ def compass_vector(bearing_deg, speed):
     return np.array([math.sin(b), math.cos(b)]) * speed
 
 
-def simulate(vessel, co, scenario):
+class UniformEnvironment:
+    """Wind and current the same everywhere and at all times.
+
+    The environment seam: `simulate()` asks for wind and current at a position
+    (x, y metres from the start) and time t. Later environments (climatology,
+    reanalysis replays) implement the same two methods. Vectors are world
+    x east / y north, m/s, the direction the air or water moves TOWARD.
+    """
+
+    def __init__(self, wind, current):
+        self._wind = np.asarray(wind, float)
+        self._current = np.asarray(current, float)
+        self.uniform = True
+
+    def wind(self, x, y, t):
+        return self._wind
+
+    def current(self, x, y, t):
+        return self._current
+
+
+# Longest trip: 30 days. Output keeps at most this many samples; the output
+# step grows on long voyages so the record stays a manageable size.
+MAX_DURATION_S = 30 * 86400.0
+MAX_SAMPLES = 20000
+# Integration is done in pieces no longer than this, so landfall is found
+# without integrating a long way inland first.
+CHUNK_S = 3600.0
+# A long voyage under a constant sail in a uniform environment settles to a
+# steady state. Once every acceleration is below this (SI units), the solver
+# may step at the output step instead of the physics step.
+STEADY_TOL = 1e-4
+
+
+def effective_duration(scenario):
+    return MAX_DURATION_S if scenario.get('until_landfall') else float(scenario['duration_s'])
+
+
+def output_step(scenario):
+    return max(float(scenario['dt_s']), effective_duration(scenario) / MAX_SAMPLES)
+
+
+def simulate(vessel, co, scenario, coast=None, environment=None):
     """Integrate a scenario. `scenario` is a dict (validated upstream).
 
     State: [x, y, psi, vx, vy, r, sail_deg]. Sail commands go through a
     rate-limited servo model; they change forces, never the heading directly.
+    `coast` (core.geography.Coast, projected about the start) ends the trip at
+    the first landfall. `environment` defaults to the scenario's uniform wind
+    and current.
     """
     # Both are given as the direction they come FROM (weather-report style).
-    wind = -compass_vector(scenario['wind_from_deg'], scenario['wind_speed_mps'])
-    current = -compass_vector(scenario['current_from_deg'], scenario['current_speed_mps'])
+    if environment is None:
+        environment = UniformEnvironment(
+            -compass_vector(scenario['wind_from_deg'], scenario['wind_speed_mps']),
+            -compass_vector(scenario['current_from_deg'], scenario['current_speed_mps']))
+    env = environment
     psi0 = psi_from_heading(scenario['heading_deg'])
-    v0 = current + scenario.get('initial_speed_mps', 0.0) * np.array([math.cos(psi0), math.sin(psi0)])
+    v0 = env.current(0.0, 0.0, 0.0) + scenario.get('initial_speed_mps', 0.0) * np.array([math.cos(psi0), math.sin(psi0)])
     schedule = sorted(scenario['servo_schedule'], key=lambda s: s['t_s'])
     lo, hi = co.sail_limits()
     m = vessel.mass + vessel.added_mass
     I = vessel.izz + vessel.added_izz
-    duration, dt = float(scenario['duration_s']), float(scenario['dt_s'])
+    duration, dt = effective_duration(scenario), float(scenario['dt_s'])
+    out_dt = output_step(scenario)
 
     def rhs(t, s, target):
-        F, N, _, _ = forces(vessel, co, s[2], s[3:5], s[5], s[6], wind, current)
+        F, N, _, _ = forces(vessel, co, s[2], s[3:5], s[5], s[6],
+                            env.wind(s[0], s[1], t), env.current(s[0], s[1], t))
         Fw = rot_z(s[2])[:2, :2] @ F[:2]
         rate = max(-co.servo_rate_deg_s, min(co.servo_rate_deg_s, co.servo_gain_per_s * (target - s[6])))
         return [s[3], s[4], s[5], Fw[0] / m, Fw[1] / m, N / I, rate]
@@ -244,28 +301,70 @@ def simulate(vessel, co, scenario):
     state = np.array([0., 0., psi0, v0[0], v0[1], 0., co.sail_angle(schedule[0]['servo_pos'])])
     times = [0.0]; states = [state.copy()]; commands = [schedule[0]['servo_pos']]
     status, message = 'complete', ''
-    edges = [s['t_s'] for s in schedule if 0 < s['t_s'] < duration] + [duration]
+    landfall = None
+    if coast is not None and coast.is_land(0.0, 0.0):
+        raise ValueError('The start point is on land.')
+    edges = sorted({s['t_s'] for s in schedule if 0 < s['t_s'] < duration} | {duration})
+    pieces = []
     start = 0.0
     for end in edges:
+        a = start
+        while a < end - 1e-9:
+            b = min(end, a + CHUNK_S)
+            pieces.append((a, b))
+            a = b
+        start = end
+    for start, end in pieces:
         cmd = [s for s in schedule if s['t_s'] <= start + 1e-9][-1]['servo_pos']
         target = min(max(co.sail_angle(cmd), lo), hi)
-        k0 = math.floor(start / dt + 1e-9) + 1
-        t_eval = [k * dt for k in range(k0, math.floor(end / dt + 1e-9) + 1)]
+        k0 = math.floor(start / out_dt + 1e-9) + 1
+        t_eval = [k * out_dt for k in range(k0, math.floor(end / out_dt + 1e-9) + 1)]
         if not t_eval or abs(t_eval[-1] - end) > 1e-9:
             t_eval.append(end)
-        sol = solve_ivp(rhs, (start, end), state, t_eval=t_eval, args=(target,),
-                        method='RK45', rtol=1e-6, atol=1e-8, max_step=max(dt, 0.05))
+        # Once the motion has settled under a fixed sail in a uniform
+        # environment, the physics step need not be small.
+        d = rhs(start, state, target)
+        settled = (getattr(env, 'uniform', False) and start > 0
+                   and max(abs(v) for v in d[3:]) < STEADY_TOL)
+        # Settled: LSODA (stiffness-switching) takes steps up to the output
+        # step; explicit RK45 would stay limited by the fast yaw/surge decay.
+        if settled:
+            sol = solve_ivp(rhs, (start, end), state, t_eval=t_eval, args=(target,),
+                            method='LSODA', rtol=1e-6, atol=1e-8, max_step=out_dt)
+        else:
+            sol = solve_ivp(rhs, (start, end), state, t_eval=t_eval, args=(target,),
+                            method='RK45', rtol=1e-6, atol=1e-8, max_step=max(dt, 0.05))
         if not sol.success or not np.isfinite(sol.y).all():
             status, message = 'diverged', sol.message or 'non-finite state'
             break
+        first_new = len(times)
         for j, t in enumerate(sol.t):
             times.append(float(t)); states.append(sol.y[:, j].copy()); commands.append(cmd)
         state = sol.y[:, -1].copy()
+        if coast is not None:
+            hit = coast.first_landfall([s[0] for s in states], [s[1] for s in states], first_new - 1)
+            if hit:
+                i, hx, hy = hit
+                a_, b_ = states[i - 1], states[i]
+                seg = math.hypot(b_[0] - a_[0], b_[1] - a_[1])
+                f = 0.0 if seg < 1e-12 else min(1.0, math.hypot(hx - a_[0], hy - a_[1]) / seg)
+                st = a_ + f * (b_ - a_)
+                st[0], st[1] = hx, hy
+                t_hit = times[i - 1] + f * (times[i] - times[i - 1])
+                del times[i:], states[i:], commands[i:]
+                times.append(t_hit); states.append(st); commands.append(cmd)
+                status, message = 'landfall', 'The turtle reached the coast and stopped there.'
+                landfall = {'t_s': t_hit, 'x_m': float(hx), 'y_m': float(hy)}
+                break
         if np.hypot(state[3], state[4]) > 50 or abs(state[5]) > 50:
             status, message = 'diverged', 'speed or yaw rate became unphysical'
             break
-        start = end
-    run = samples(vessel, co, times, states, commands, wind, current, status, message)
+    run = samples(vessel, co, times, states, commands, env, status, message, coast)
+    if landfall:
+        lat, lon = coast.projection.to_latlon(landfall['x_m'], landfall['y_m'])
+        landfall.update(lat=lat, lon=lon, near=coast.nearest_place(lat, lon))
+    run['landfall'] = landfall
+    run['output_step_s'] = out_dt
     run['destination'] = destination_report(run['samples'], scenario)
     dest = run['destination']
     if dest and dest['arrived'] and scenario.get('stop_at_destination'):
@@ -276,6 +375,8 @@ def simulate(vessel, co, scenario):
         dest['distance_m'] = dest['distance_m'][:n]
         dest['final_m'] = dest['distance_m'][-1]
         run['stopped_at_destination'] = True
+        if run['status'] == 'landfall':
+            run['status'], run['message'], run['landfall'] = 'complete', '', None
     return run
 
 
@@ -299,7 +400,7 @@ def destination_report(samples, scenario):
             'distance_m': d.tolist()}
 
 
-def samples(vessel, co, times, states, commands, wind, current, status, message):
+def samples(vessel, co, times, states, commands, env, status, message, coast=None):
     # Drop duplicate times produced at schedule edges, keeping the later sample.
     keep = {}
     for i, t in enumerate(times):
@@ -307,9 +408,12 @@ def samples(vessel, co, times, states, commands, wind, current, status, message)
     order = [keep[k] for k in sorted(keep)]
     out = {k: [] for k in ('t_s', 'x_m', 'y_m', 'heading_deg', 'cog_deg', 'sog_mps', 'stw_mps',
                            'yaw_rate_dps', 'sail_deg', 'servo_cmd', 'apparent_wind_mps',
-                           'apparent_wind_from_deg', 'sail_alpha_deg', 'heel_estimate_deg')}
+                           'apparent_wind_from_deg', 'sail_alpha_deg', 'heel_estimate_deg',
+                           'lat', 'lon')}
     for i in order:
         s = states[i]
+        wind = env.wind(s[0], s[1], times[i])
+        current = env.current(s[0], s[1], times[i])
         F, N, roll, diag = forces(vessel, co, s[2], s[3:5], s[5], s[6], wind, current)
         through_water = s[3:5] - current
         out['t_s'].append(times[i])
@@ -327,4 +431,6 @@ def samples(vessel, co, times, states, commands, wind, current, status, message)
         out['sail_alpha_deg'].append(float(np.mean(diag['sail_alpha_deg'])) if diag['sail_alpha_deg'] else None)
         slope = vessel.roll_slope_nm_per_rad
         out['heel_estimate_deg'].append(float(math.degrees(roll / -slope)) if slope and slope < 0 else None)
+        lat, lon = coast.projection.to_latlon(s[0], s[1]) if coast is not None else (None, None)
+        out['lat'].append(lat); out['lon'].append(lon)
     return {'status': status, 'message': message, 'samples': out}

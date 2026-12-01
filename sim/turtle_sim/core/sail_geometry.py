@@ -93,7 +93,33 @@ def silhouette(tri, flow_deg):
     ring = np.concatenate([pts, pts[:, :1]], axis=1)
     polys = shapely.polygons(ring)
     polys = polys[shapely.area(polys) > 1e-12]
-    return shapely.union_all(polys) if len(polys) else shapely.Polygon()
+    return union_robust(polys) if len(polys) else shapely.Polygon()
+
+
+# Fallback precision grids (metres) for the silhouette union.
+UNION_GRIDS_M = (1e-6, 1e-5)
+
+
+def union_robust(polys):
+    """Union of many projected triangles.
+
+    Large CAD meshes project to near-coincident edges, and the exact
+    floating-point union can then fail with a GEOS TopologyException
+    ("Ring edge missing"). The exact union is tried first, so results that
+    already worked are unchanged. On failure the union is redone on a 1 µm
+    grid, then a 10 µm grid. Snapping to these grids changes a silhouette's
+    area by about a millionth, far below the drag model's uncertainty.
+    """
+    try:
+        return shapely.union_all(polys)
+    except shapely.errors.GEOSException as exc:
+        error = exc
+    for grid in UNION_GRIDS_M:
+        try:
+            return shapely.union_all(polys, grid_size=grid)
+        except shapely.errors.GEOSException as exc:
+            error = exc
+    raise error
 
 
 def bluff_table(medium, tri, cg, step_deg=10):

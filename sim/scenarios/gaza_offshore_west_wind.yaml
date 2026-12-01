@@ -1,0 +1,13 @@
+schema_version: 1
+name: Off Gaza, west wind until landfall
+description: Starts 100 km off Gaza (the default start). A steady 7 m/s wind from the west and the sail square across the hull push the turtle east until it reaches the coast, where the trip ends. Wind and current are uniform everywhere; this lays out the geography and is not a forecast.
+duration_s: 86400
+until_landfall: true
+dt_s: 1
+heading_deg: 90
+wind_from_deg: 270
+wind_speed_mps: 7
+current_from_deg: 0
+current_speed_mps: 0
+servo_schedule:
+- {t_s: 0, servo_pos: 90}

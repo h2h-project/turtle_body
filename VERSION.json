@@ -1,6 +1,6 @@
 {
-  "version": "7.0.0",
-  "updated": "2026-11-22",
+  "version": "7.3.0",
+  "updated": "2026-11-28",
   "source_commit": "015a162f2bcac592a70c50a740c1671a10352732",
   "bump_rules": {
     "patch": "+0.0.1  component-scoped change (one lib/<subsystem>.scad or one src/components/*.scad)",
@@ -9,111 +9,391 @@
   },
   "changelog": [
     {
+      "version": "7.3.0",
+      "date": "2026-11-28",
+      "files": [
+        "lib/params.scad",
+        "lib/rear_fin.scad",
+        "src/components/Turtle_Rear_Fin.scad",
+        "src/Full_Turtle.scad",
+        "build/manifest.json",
+        "build/export_inventory.py",
+        "build/params.json",
+        "Full_Turtle_v1.scad",
+        "scads_v1/*.scad",
+        "CLAUDE.md",
+        "lib/head_fin.scad",
+        "src/components/Turtle_Head_Fin.scad"
+      ],
+      "note": "New wooden part: front solar holder (front_solar_panel_holder(), wrapper part front_solar_holder, inventory RF-FSOL). Same 148 x 3t x t board as the red crossbar, flush under the panel's FRONT edge (rear-local X -142..-130); a 60.2 x 12.1 bottom notch straddles the upper green shaft. Panel front corners get M3s into its legs (four panel corner screws now); two counterbored (6.5 x 3) Ø3.2 holes at Y +-15 take M3 x p_solar_front_screw_len() (30 at t 12, rounded up to 5 mm) down through the 2t bridge into Ø2.8 pilots drilled through both green shafts, 198 mm from the shaft front. New p_solar_m3_*/p_solar_front_*/p_solar_panel_m3_inset() values. Not built or tested. Head fin: 'EXPERIMENTAL' wording removed from lib/head_fin.scad, the wrapper and params comments (user: built, tested and kept). Comments only."
+    },
+    {
+      "version": "7.2.1",
+      "date": "2026-11-27",
+      "files": [
+        "lib/control_container.scad",
+        "src/components/control_container.scad",
+        "scads_v1/control_container.scad",
+        "Full_Turtle_v1.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Control plug: the USB-C hole slides 6 mm with the board spacer (usbc_x = spacer_x), so it no longer breaks 0.5 mm out of the spacer side; it runs the full 59 mm through mouth, disk, insert and spacer, leaving 2.5 mm of neck wall (asserted >= 1). The plug no longer asks control_cap() for its own centred roof hole. build/lint clean."
+    },
+    {
+      "version": "7.2.0",
+      "date": "2026-11-27",
+      "files": [
+        "src/Full_Turtle.scad",
+        "lib/control_container.scad",
+        "src/components/control_container.scad",
+        "Full_Turtle_v1.scad",
+        "scads_v1/control_container.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Full-turtle display resolution halved: $fn 96 -> 48, sail_curve_segments 180 -> 90 (the sail frame's $fn), cage_wave_segments 240 -> 120 and now actually passed to the cage; cap, cage and control container get printed_part_fn = 48 (were 120). Component bundles keep their own resolution. Control container: the translucent pipe is drawn last so the boards and plug show in preview (they were hidden behind it since v7.1.0); the circuit boards and the plug's board spacer now follow the cap legs' 6 mm slide (cc_board_x() = p_cap_tab_side_offset()), sandwiching the legs again -- the boards' corners run 2.2 mm into the pipe wall and the centred USB-C hole breaks 0.5 mm out of the spacer side (both echoed as WARNINGs; the boards-fit assert became that warning). The plug's spacer moved 6 mm, so Control_Plug_v7.0.7.stl is out of date. build/lint clean; full turtle previews at 382 CSG elements."
+    },
+    {
+      "version": "7.1.1",
+      "date": "2026-11-27",
+      "files": [
+        "src/Full_Turtle.scad",
+        "Full_Turtle_v1.scad"
+      ],
+      "note": "Full turtle previews again: the sand-ballast container is drawn as its closed outer envelope (sand_ballast_envelope(), one solid) instead of tray + lid. Their stepped snap-ring slices pushed OpenSCAD's preview CSG normalization past 100000 elements (the rest of the turtle is ~381). Printable box files unchanged; outer bounds unchanged. build/lint clean."
+    },
+    {
+      "version": "7.1.0",
+      "date": "2026-11-27",
+      "files": [
+        "lib/params.scad",
+        "lib/control_cap.scad",
+        "lib/control_container.scad",
+        "src/Full_Turtle.scad",
+        "src/components/Bottle_Control_Cap.scad",
+        "src/components/control_container.scad",
+        "build/manifest.json",
+        "build/params.json",
+        "Full_Turtle_v1.scad",
+        "scads_v1/*.scad",
+        "CLAUDE.md"
+      ],
+      "note": "The PVC control container replaces the cut control bottle in the full turtle. Control container made official: control_container_beta -> control_container (src + bundle), cap no longer drawn in it (pipe + plug + boards only); layout, asserts and board/plug settings moved into lib/control_container.scad (control_container(), control_container_plug(), cc_*()). New shared contract: p_ctrl_pipe_od/id/len (85/81/254) and the master cap's p_cap_tab_*/button/usbc/band values; new control_cap_master() is the production cap (Bottle_Control_Cap wrapper now calls it). p_insert_shaft_d() follows the pipe ID (81 -> 79 at the Ø84 bottle), so p_seal_groove_root_d() 77 -> 75 (cap + silicone mold). Full turtle: control_assembly_z = bottle_height - cc_overall_len() (25 -> 18), so the cap, cage, shaft and sails rise 7 mm; master cap (with legs) on top; button previews follow it. Master cap legs keep their 6 mm offset (user decision), so one leg cuts 6 mm into a circuit board -- echoed as a WARNING. build/lint clean; full_turtle and top_sail rendered; mesh regression not run (baseline Z-max moves +7)."
+    },
+    {
+      "version": "7.0.7",
+      "date": "2026-11-27",
+      "files": [
+        "lib/control_container.scad",
+        "src/components/control_container_beta.scad",
+        "scads_v1/control_container_beta.scad"
+      ],
+      "note": "Control container beta: v7.0.6's 76 mm shaft removed. Plug disk 90 -> 85, flush with the pipe, so the whole container slides into an Ecojoiner port (filed open by hand) like a bottle; bottle-exact mouth directly under the disk: neck Ø28 x 5, ring Ø34 x 1, cap Ø31 x 17 (23 mm). build/lint clean."
+    },
+    {
+      "version": "7.0.6",
+      "date": "2026-11-27",
+      "files": [
+        "lib/control_container.scad",
+        "src/components/control_container_beta.scad",
+        "scads_v1/control_container_beta.scad"
+      ],
+      "note": "Control container beta: the Ø33 x 24 plug stub becomes a 99 mm bottle-mouth spigot that reaches the Ecojoiner's M5 collar lock -- Ø40 shaft 76 mm (45 deg taper), neck groove Ø28 x 5 on p_eco_lock_x() = 78.5, ring Ø34 x 1, cap Ø31 x 17, all from the bottle p_*(). Asserts mirror the Ecojoiner's lock checks. build/lint clean."
+    },
+    {
+      "version": "7.0.5",
+      "date": "2026-11-27",
+      "files": [
+        "lib/control_container.scad",
+        "src/components/control_container_beta.scad",
+        "scads_v1/control_container_beta.scad"
+      ],
+      "note": "Control container beta: board spacer 20 -> 14 mm; plug gains a Ø33 x 24 bottle-mouth stub under the disk (USB-C hole through it) so the container plugs into an Ecojoiner port centre hole. Ø33 clears the Little John's Ø34 collar hole but not the Long John's Ø31 cap hole (echo warns). build/lint clean."
+    },
+    {
+      "version": "7.0.4",
+      "date": "2026-11-27",
+      "files": [
+        "lib/control_container.scad",
+        "src/components/control_container_beta.scad",
+        "scads_v1/control_container_beta.scad"
+      ],
+      "note": "Control container beta: control plug insert filled solid, plus a 22 x 72 x 20 board spacer rising into the circuit-board sandwich with two Ø3.2 M3 bores on the boards' bottom M3 holes (board + spacer + board, 22 mm gap held). USB-C Ø11 hole runs through disk, insert and spacer. build/lint clean."
+    },
+    {
+      "version": "7.0.3",
+      "date": "2026-11-26",
+      "files": [
+        "lib/control_container.scad",
+        "src/components/control_container_beta.scad",
+        "scads_v1/control_container_beta.scad"
+      ],
+      "note": "Control container beta: adds the two Turtle Board v2.3 circuit boards (72 x 200, 6 mm envelope, inner faces 22 apart) sandwiching the cap legs, top edge 1 mm below the cap insert lip. Plug insert height now derived from the space below the boards (25 -> 17; 22 overall). Cap legs centred in the container (tab_side_offset 6 -> 0) -- with the offset the boards cut through the pipe bore. build/lint clean."
+    },
+    {
+      "version": "7.0.2",
+      "date": "2026-11-26",
+      "files": [
+        "src/components/control_container_beta.scad",
+        "scads_v1/control_container_beta.scad"
+      ],
+      "note": "Control container beta: pipe 150 -> 254 mm (10 in; the two 5 mm disks make it 264 closed); control plug 40 -> 30 mm overall (insert 35 -> 25) and its disk 102 -> 90 (2.5 mm lip past the Ø85 pipe). Top cap unchanged. build/lint clean."
+    },
+    {
+      "version": "7.0.1",
+      "date": "2026-11-26",
+      "files": [
+        "lib/control_cap.scad",
+        "lib/control_container.scad",
+        "src/components/control_container_beta.scad",
+        "build/manifest.json",
+        "scads_v1/control_container_beta.scad",
+        "scads_v1/Bottle_Control_Cap.scad",
+        "scads_v1/Turtle_Sail_Apparatus.scad",
+        "Full_Turtle_v1.scad"
+      ],
+      "note": "EXPERIMENTAL control container beta: transparent PVC pipe (85 OD / 81 ID, 150 mm placeholder length) replaces the cut control bottle; the current control cap goes in the top, and a new control_plug() closes the bottom (cap body without side tabs or button holes; shaft bore + O-ring gland replaced by the USB-C hole on the axis). control_cap() gains button_holes / axle_bore / usbc_center flags whose defaults keep the production cap unchanged. Standalone only, not in the full turtle. build/lint clean; plug and section views rendered; mesh regression not run."
+    },
+    {
       "version": "7.0.0",
       "date": "2026-11-22",
-      "files": ["lib/params.scad", "lib/ecojoiner.scad", "lib/rear_fin.scad", "lib/ballast_fin.scad", "lib/head_fin.scad", "src/Full_Turtle.scad", "src/components/Turtle_Core_Ecojoiner.scad", "src/components/Turtle_Head_Fin.scad", "Full_Turtle_v1.scad", "scads_v1/*.scad", "build/params.json", "CLAUDE.md"],
+      "files": [
+        "lib/params.scad",
+        "lib/ecojoiner.scad",
+        "lib/rear_fin.scad",
+        "lib/ballast_fin.scad",
+        "lib/head_fin.scad",
+        "src/Full_Turtle.scad",
+        "src/components/Turtle_Core_Ecojoiner.scad",
+        "src/components/Turtle_Head_Fin.scad",
+        "Full_Turtle_v1.scad",
+        "scads_v1/*.scad",
+        "build/params.json",
+        "CLAUDE.md"
+      ],
       "note": "Hardware interface break -- bottle collar lock. Each Little/Master John port end: the +-18 mm M5 clamp pair becomes ONE centred M5 x 25 clamp screw (acorn on open ports, flush through fin/ballast slats), plus ONE centred bare M5 x 55 collar-lock screw at p_eco_lock_x() = p_port_length() - collar_h - neck_h/2 (78.5) from the John end, whose shank stands in front of the support ring so the bottle cannot pull out. Rear shafts, ballast core slats and head slats get the matching centred clamp + lock holes (lock p_eco_lock_from_clamp() = 61.5 nearer the core). p_eco_screw_pair_offset() kept for the experimental pressor only (follows later). Asserts: shank fits the neck gap (zero margin at nominal 5 mm neck), ring overlap, reach, slot clearance, ring-stop datum. Full turtle reports that its bottle mock-ups are seated port_height - port_length (2 mm at the 84 default) deeper than the ring stop -- open question. build/lint clean; mesh regression not run."
     },
     {
       "version": "6.7.7",
       "date": "2026-11-21",
-      "files": ["lib/sand_ballast.scad", "scads_v1/Sand_Ballast_Container_Bottom.scad", "scads_v1/Sand_Ballast_Container_Lid.scad", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "files": [
+        "lib/sand_ballast.scad",
+        "scads_v1/Sand_Ballast_Container_Bottom.scad",
+        "scads_v1/Sand_Ballast_Container_Lid.scad",
+        "Full_Turtle_v1.scad",
+        "CLAUDE.md"
+      ],
       "note": "Sand ballast container floor and lid plate 0.4 -> 3 mm (sb_floor_t(), sb_lid_t()), matching the 3 mm walls. End faces 8 -> 13 (sb_end_face_h()) so lid + rim + floor still fit them (assert); 45 deg end cuts 17.5 -> 12.5. Outer box unchanged; sand space 280 -> 223 cm3, PLA ~89 -> ~174 g. Component-scoped; build/lint clean."
     },
     {
       "version": "6.7.6",
       "date": "2026-11-21",
-      "files": ["lib/sand_ballast.scad", "scads_v1/Sand_Ballast_Container_Bottom.scad", "scads_v1/Sand_Ballast_Container_Lid.scad", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "files": [
+        "lib/sand_ballast.scad",
+        "scads_v1/Sand_Ballast_Container_Bottom.scad",
+        "scads_v1/Sand_Ballast_Container_Lid.scad",
+        "Full_Turtle_v1.scad",
+        "CLAUDE.md"
+      ],
       "note": "Sand ballast container side walls 0.4 -> 3 mm (sb_wall_t()); snap rim band now sb_wall_t() + 0.8 (1.2 -> 3.8) so it stays proud of the wall, lid skirt moves inward with it. Outer box unchanged; sand space 326 -> 280 cm3, PLA ~32 -> ~89 g. Floor and lid stay 0.4. Component-scoped; build/lint clean."
     },
     {
       "version": "6.7.5",
       "date": "2026-11-21",
-      "files": ["lib/sand_ballast.scad", "scads_v1/Sand_Ballast_Container_Bottom.scad", "scads_v1/Sand_Ballast_Container_Lid.scad", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "files": [
+        "lib/sand_ballast.scad",
+        "scads_v1/Sand_Ballast_Container_Bottom.scad",
+        "scads_v1/Sand_Ballast_Container_Lid.scad",
+        "Full_Turtle_v1.scad",
+        "CLAUDE.md"
+      ],
       "note": "Sand ballast container shortened 12.5 mm at each end to fit the print bed: sb_front_overhang() and sb_back_overhang() 60 -> 47.5, box length 225 -> 200, fin slot 157 -> 144.5. End cuts (17.5) still sit inside the overhangs. Component-scoped; build/lint clean."
     },
     {
       "version": "6.7.4",
       "date": "2026-11-20",
-      "files": ["lib/pressor.scad", "lib/params.scad", "src/components/Turtle_Pressor.scad", "scads_v1/Turtle_Pressor.scad", "build/params.json", "CLAUDE.md"],
+      "files": [
+        "lib/pressor.scad",
+        "lib/params.scad",
+        "src/components/Turtle_Pressor.scad",
+        "scads_v1/Turtle_Pressor.scad",
+        "build/params.json",
+        "CLAUDE.md"
+      ],
       "note": "Pressor: own 15 mm board thickness (new p_pressor_t(); Johns stay on 12 mm p_wood_t()); the two 5.3 x 25.3 pill slots replaced by plain 6 mm clearance holes for the John's M5 screws on the +-18 screw lines, 8 deep (p_pressor_hole_d() 5.3 -> 6, p_pressor_slot_ext() removed). Head standoff now uses the John's thickness. Component-scoped; build/lint clean."
     },
     {
       "version": "6.7.3",
       "date": "2026-11-18",
-      "files": ["lib/sand_ballast.scad", "scads_v1/Sand_Ballast_Container_Bottom.scad", "scads_v1/Sand_Ballast_Container_Lid.scad", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "files": [
+        "lib/sand_ballast.scad",
+        "scads_v1/Sand_Ballast_Container_Bottom.scad",
+        "scads_v1/Sand_Ballast_Container_Lid.scad",
+        "Full_Turtle_v1.scad",
+        "CLAUDE.md"
+      ],
       "note": "Sand ballast container: front overhang 50 -> 60 (same as the back), and both ends now cut 45 deg upward from the floor (the front top cut is gone), so the top and the lid are flat. Box 215 -> 225 long, fin slot 147 -> 157, sand space 355 -> 372 cm3."
     },
     {
       "version": "6.7.2",
       "date": "2026-11-17",
-      "files": ["lib/sand_ballast.scad", "src/Full_Turtle.scad", "Full_Turtle_v1.scad", "scads_v1/Sand_Ballast_Container_*.scad", "build/export_sim.py", "sim/turtle_sim/geometry.py", "sim/turtle_sim/config.py", "sim/turtle_sim/api/app.py", "sim/web/*", "sim/tests/test_measurements.py", "physics/components.yaml", "sim/README.md", "CLAUDE.md"],
+      "files": [
+        "lib/sand_ballast.scad",
+        "src/Full_Turtle.scad",
+        "Full_Turtle_v1.scad",
+        "scads_v1/Sand_Ballast_Container_*.scad",
+        "build/export_sim.py",
+        "sim/turtle_sim/geometry.py",
+        "sim/turtle_sim/config.py",
+        "sim/turtle_sim/api/app.py",
+        "sim/web/*",
+        "sim/tests/test_measurements.py",
+        "physics/components.yaml",
+        "sim/README.md",
+        "CLAUDE.md"
+      ],
       "note": "Workbench section 05: sand ballast container choice (not attached / attached empty / attached filled with sand) with a 0-100% fill slider, 100% = 0.75 kg saturated sand. export_sim.py renders the box's closed envelope (displacement) and fill space (sand settles as a level layer); empty box mass is measured or estimated from CAD PLA volume; optional flooded lid. New sand_ballast_envelope() / sb_installed(what=). Full-turtle display unchanged."
     },
     {
       "version": "6.7.1",
       "date": "2026-11-17",
-      "files": ["lib/sand_ballast.scad", "scads_v1/Sand_Ballast_Container_Bottom.scad", "scads_v1/Sand_Ballast_Container_Lid.scad", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "files": [
+        "lib/sand_ballast.scad",
+        "scads_v1/Sand_Ballast_Container_Bottom.scad",
+        "scads_v1/Sand_Ballast_Container_Lid.scad",
+        "Full_Turtle_v1.scad",
+        "CLAUDE.md"
+      ],
       "note": "Sand ballast container streamlined: front (fin-side) top edge cut off at 45 deg, back end extended 10 mm (60 past the board edge, L 205 -> 215) and its bottom edge cut at 45 deg; both cuts 17.5 mm, leaving 8 mm end faces (sb_end_face_h()). The lid now carries the sloped front panel; rim band, groove, skirt and bead follow the top surface. Sand space 355 cm3 (mesh-measured); tray 17.7 + lid 10.2 cm3 PLA. Component-scoped."
     },
     {
       "version": "6.7.0",
       "date": "2026-11-17",
-      "files": ["lib/sand_ballast.scad", "src/components/Sand_Ballast_Container_Bottom.scad", "src/components/Sand_Ballast_Container_Lid.scad", "scads_v1/Sand_Ballast_Container_Bottom.scad", "scads_v1/Sand_Ballast_Container_Lid.scad", "src/Full_Turtle.scad", "Full_Turtle_v1.scad", "build/manifest.json", "CLAUDE.md"],
+      "files": [
+        "lib/sand_ballast.scad",
+        "src/components/Sand_Ballast_Container_Bottom.scad",
+        "src/components/Sand_Ballast_Container_Lid.scad",
+        "scads_v1/Sand_Ballast_Container_Bottom.scad",
+        "scads_v1/Sand_Ballast_Container_Lid.scad",
+        "src/Full_Turtle.scad",
+        "Full_Turtle_v1.scad",
+        "build/manifest.json",
+        "CLAUDE.md"
+      ],
       "note": "EXPERIMENTAL printed sand ballast container: U-shaped tray + snap-on lid (0.4 mm walls) that slides into the 26 mm gap between the bottom bottle's base and the ballast's orange board, arms either side of the yellow fin; 50 mm past the bottle on the fin side, 50 mm past the board's back edge. 205 x 83 x 25.5 mm, ~364 cm3. Shown in the full turtle (show_sand_ballast); not in the sim. Full turtle asserts the placed gap equals lib sb_bottle_gap()."
     },
     {
       "version": "6.6.9",
       "date": "2026-11-17",
-      "files": ["lib/fin_ruler.scad", "scads_v1/Turtle_Rear_Fin.scad", "scads_v1/Turtle_Head_Fin.scad", "Full_Turtle_v1.scad", "scads_v1/fin_ruler_scale_v6.6.9.svg", "CLAUDE.md"],
+      "files": [
+        "lib/fin_ruler.scad",
+        "scads_v1/Turtle_Rear_Fin.scad",
+        "scads_v1/Turtle_Head_Fin.scad",
+        "Full_Turtle_v1.scad",
+        "scads_v1/fin_ruler_scale_v6.6.9.svg",
+        "CLAUDE.md"
+      ],
       "note": "Fin rulers now run PAST the bottle radius: +-(radius + 10 mm + a 5 mm margin), rounded up to the next 5 mm mark (+-60 at Ø84 and Ø90; was +-35). New fr_range_beyond() = 15 replaces fr_range_margin(). The buoyancy workbench predicted a stern waterline of about +45 mm, above the bottle top, which the old scale could not show. Both fins fit the full span. Mirrored in hopeTurtles.org generator/fin_rulers.py. Component-scoped; build/lint clean."
     },
     {
       "version": "6.6.8",
       "date": "2026-11-17",
-      "files": ["lib/fin_ruler.scad", "build/export_ruler_svg.py", "build/fonts/Mulish-Regular.ttf", "build/fonts/OFL.txt", "scads_v1/*.scad", "scads_v1/fin_ruler_scale_v6.6.8.svg", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "files": [
+        "lib/fin_ruler.scad",
+        "build/export_ruler_svg.py",
+        "build/fonts/Mulish-Regular.ttf",
+        "build/fonts/OFL.txt",
+        "scads_v1/*.scad",
+        "scads_v1/fin_ruler_scale_v6.6.8.svg",
+        "Full_Turtle_v1.scad",
+        "CLAUDE.md"
+      ],
       "note": "Fin rulers: scale rounded up to the next 5 mm mark (+-35 at Ø84, was +-32) so it ends on a half-centimetre tick; the unit moves beside the zero as one label '0 mm' (was 'mm' above the 0), so it reads right on the mirrored face B too. Printed paper scale only: numbers in Mulish Regular (vendored OFL TTF, outlined by OpenSCAD); engraved fins keep the font-free stroke digits. Range and label mirrored in hopeTurtles.org generator/fin_rulers.py."
     },
     {
       "version": "6.6.7",
       "date": "2026-11-17",
-      "files": ["lib/fin_ruler.scad", "scads_v1/*.scad", "scads_v1/fin_ruler_scale_v6.6.7.svg", "Full_Turtle_v1.scad"],
+      "files": [
+        "lib/fin_ruler.scad",
+        "scads_v1/*.scad",
+        "scads_v1/fin_ruler_scale_v6.6.7.svg",
+        "Full_Turtle_v1.scad"
+      ],
       "note": "Fin ruler 'm' glyph fixed: one top bar over three legs. It was three posts each with its own unjoined flag, so the 'mm' unit label read as 'rrrrrr' on the engraved fins and the printed scale. Mirrored in hopeTurtles.org generator/fin_rulers.py."
     },
     {
       "version": "6.6.6",
       "date": "2026-11-17",
-      "files": ["lib/fin_ruler.scad", "build/export_ruler_svg.py", "scads_v1/fin_ruler_scale_v6.6.6.svg", "scads_v1/*.scad", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "files": [
+        "lib/fin_ruler.scad",
+        "build/export_ruler_svg.py",
+        "scads_v1/fin_ruler_scale_v6.6.6.svg",
+        "scads_v1/*.scad",
+        "Full_Turtle_v1.scad",
+        "CLAUDE.md"
+      ],
       "note": "New fin_ruler_scale_2d() (the engraved scale without fin-fit rules) and build/export_ruler_svg.py, which writes a printable 1:1 SVG of it to scads_v1/ -- one print serves both the head and rear fin. Fin geometry unchanged."
     },
     {
       "version": "6.6.5",
       "date": "2026-11-17",
-      "files": ["lib/fin_ruler.scad", "scads_v1/*.scad", "Full_Turtle_v1.scad", "CLAUDE.md"],
+      "files": [
+        "lib/fin_ruler.scad",
+        "scads_v1/*.scad",
+        "Full_Turtle_v1.scad",
+        "CLAUDE.md"
+      ],
       "note": "Fin calibration rulers limited to +-floor(bottle radius - 10 mm) (+-32 at the 84 mm reference; new fr_range_margin() / fr_half_range()) -- the waterline cannot move further than one bottle radius from the axis. Was every mark that fit the fin (down to about -150 on the rear fin). Mirrored in hopeTurtles.org generator/fin_rulers.py. Component-scoped; build/lint clean."
     },
     {
       "version": "6.6.4",
       "date": "2026-11-17",
-      "files": ["lib/pressor.scad", "lib/params.scad", "src/components/Turtle_Pressor.scad", "scads_v1/Turtle_Pressor.scad", "build/params.json", "CLAUDE.md"],
+      "files": [
+        "lib/pressor.scad",
+        "lib/params.scad",
+        "src/components/Turtle_Pressor.scad",
+        "scads_v1/Turtle_Pressor.scad",
+        "build/params.json",
+        "CLAUDE.md"
+      ],
       "note": "Pressor, after the first printed prototype: height trimmed 1.5 mm off each end (83.8 -> 80.8, new p_pressor_end_trim()) because the print was 3 mm too long for the port; each M5 hole stretched +-10 mm along the back edge into a 5.3 mm pill slot (new p_pressor_slot_ext()) so the John's screws locate easily; slot depth 10 -> 8 so the slot's inner end (where the bottle is closest) keeps the 3 mm min wall (11.34 mm of wood there). Screws now push on the slot floor rather than bite. Component-scoped; build/lint clean."
     },
     {
       "version": "6.6.3",
       "date": "2026-11-12",
-      "files": ["lib/pressor.scad", "src/components/Turtle_Pressor.scad", "scads_v1/Turtle_Pressor.scad", "CLAUDE.md"],
+      "files": [
+        "lib/pressor.scad",
+        "src/components/Turtle_Pressor.scad",
+        "scads_v1/Turtle_Pressor.scad",
+        "CLAUDE.md"
+      ],
       "note": "Pressor file outputs a single piece: wrapper default part 'assembly' -> 'pressor' (flat, print pose), and the assembly view now shows one pressor in its port instead of the mirrored pair. Pressor geometry unchanged. Component-scoped; build/lint clean."
     },
     {
       "version": "6.6.2",
       "date": "2026-11-12",
-      "files": ["lib/pressor.scad", "lib/params.scad", "src/components/Turtle_Pressor.scad", "build/manifest.json", "build/params.json", "scads_v1/*.scad", "CLAUDE.md"],
+      "files": [
+        "lib/pressor.scad",
+        "lib/params.scad",
+        "src/components/Turtle_Pressor.scad",
+        "build/manifest.json",
+        "build/params.json",
+        "scads_v1/*.scad",
+        "CLAUDE.md"
+      ],
       "note": "Pressor: M5 hole 5.2 -> 5.3 mm via its own p_pressor_hole_d() (the Johns and slats keep p_m5_hole_d() 5.2); hole $fn 16 -> 32 for printing. The assembly view no longer models the M5 screws. Pressor render flagged export_stl (Turtle_Pressor) for a 3D-printed prototype, printed flat on its board face. Component-scoped; build/lint clean."
     },
     {
       "version": "6.6.1",
       "date": "2026-11-12",
-      "files": ["lib/pressor.scad", "lib/params.scad", "src/components/Turtle_Pressor.scad", "scads_v1/Turtle_Pressor.scad", "build/manifest.json", "build/params.json", "CLAUDE.md"],
+      "files": [
+        "lib/pressor.scad",
+        "lib/params.scad",
+        "src/components/Turtle_Pressor.scad",
+        "scads_v1/Turtle_Pressor.scad",
+        "build/manifest.json",
+        "build/params.json",
+        "CLAUDE.md"
+      ],
       "note": "EXPERIMENTAL pressor: a 12 mm board block in an Ecojoiner port gap, inner edge cut concave to the bottle radius (wraps p_pressor_wrap() = d/4 past the tangent line), full port height less the 0.2 fit clearance. The Little John's M5 pair bites into two 10 mm deep Ø5.2 holes in its back edge and pushes it onto the bottle (intended to replace the acorn nuts; two per port). New p_pressor_wrap/travel/hole_depth/min_wall in params (no existing value changed). Standalone only: the Ecojoiner and full turtle still show acorns, no website generator, not in the slat inventory. Rendered and inspected (one solid, port view matches the sketch); build/lint clean. Not built, fitted or tested; no baseline recorded for the new target."
     },
     {
@@ -167,55 +447,119 @@
     {
       "version": "6.4.0",
       "date": "2026-10-27",
-      "files": ["lib/params.scad", "lib/silicone_ring_mold.scad", "src/components/Bottle_Control_Cap.scad", "src/components/Bottle_Control_Cage.scad", "src/components/Bottle_Sail_Shaft.scad", "src/components/Silicone_Ring_Mold.scad", "lib/sail_frame.scad", "src/Full_Turtle.scad", "build/params.json", "Full_Turtle_v1.scad", "scads_v1/*.scad"],
+      "files": [
+        "lib/params.scad",
+        "lib/silicone_ring_mold.scad",
+        "src/components/Bottle_Control_Cap.scad",
+        "src/components/Bottle_Control_Cage.scad",
+        "src/components/Bottle_Sail_Shaft.scad",
+        "src/components/Silicone_Ring_Mold.scad",
+        "lib/sail_frame.scad",
+        "src/Full_Turtle.scad",
+        "build/params.json",
+        "Full_Turtle_v1.scad",
+        "scads_v1/*.scad"
+      ],
       "note": "Sail shaft becomes an Ø5 steel rod (p_axle_round_d() 8 -> 5). Cap axle bore 8.7 -> 6 (loose, 0.5 mm radial); cage hub bore 8.2 -> 5.4 (p_axle_shaft_clearance() 0.2 -> 0.4, snug). Axle O-ring follows the shaft: ID/OD 8/12 -> 5/9, cap gland root 11.5 -> 8.5, mold O-ring cavities shrink with it. Sail crossbar connector shaft hole 9 -> 6 (p_sail_connector_axle_hole_d(); wood, 0.5 mm radial clearance), propagated to hopeTurtles.org generator/objects/sails.py. sail_frame / Full_Turtle round_shaft_diameter literals (8.0) now read p_axle_round_d()."
     },
     {
       "version": "6.3.6",
       "date": "2026-10-27",
-      "files": ["src/components/Bottle_Control_Cap.scad", "src/components/Bottle_Control_Cage.scad", "scads_v1/Bottle_Control_Cap.scad", "scads_v1/Bottle_Control_Cage.scad"],
+      "files": [
+        "src/components/Bottle_Control_Cap.scad",
+        "src/components/Bottle_Control_Cage.scad",
+        "scads_v1/Bottle_Control_Cap.scad",
+        "scads_v1/Bottle_Control_Cage.scad"
+      ],
       "note": "Cap button holes moved out to a true 23.2 mm from the cap centre (was ~20.9: on-axis 20 + 6 mm offset) and narrowed 17 -> 16.5 mm; new button_center_r customizer value, hole_spacing_cc now derived as sqrt(23.2^2 - 6^2) = 22.41, holes 44.8 mm apart. USB-C hole 12 -> 11 mm, still on the same circle. Cage wrapper button_r 25 -> 23.2 to match. PLA-only, no generator propagation."
     },
     {
       "version": "6.3.5",
       "date": "2026-10-22",
-      "files": ["lib/head_fin.scad", "lib/sail_frame.scad", "Full_Turtle_v1.scad", "scads_v1/Turtle_Head_Fin.scad", "scads_v1/Turtle_Sail_Apparatus.scad", "tests/expected_bounds.json", "tests/baseline/*"],
+      "files": [
+        "lib/head_fin.scad",
+        "lib/sail_frame.scad",
+        "Full_Turtle_v1.scad",
+        "scads_v1/Turtle_Head_Fin.scad",
+        "scads_v1/Turtle_Sail_Apparatus.scad",
+        "tests/expected_bounds.json",
+        "tests/baseline/*"
+      ],
       "note": "Rule fixes found while building the HopeTurtles.org head-fin/sail generators; no geometry change at defaults. Head-fin slats now sit at +-p_port_height()/2 (the Little John they bolt to) instead of +-p_bottle_d()/2 -- equal here, but the generator adds the builder's fit offset to the port height. sail_frame() derives its crossbar span (6 x bottle_diameter) and bottom rail (3 x bottle_diameter + board_width) from its own arguments again; v6.0-6.3.4 read the p_*() globals there, ignoring a caller's bottle_diameter/board_width. Full mesh regression run (build/test.py): 14/34 passed, the 20 failures all traced to intentional changes (cap disk 100 -> 102, ballast board v5.5.0, rear fin v5.3-5.7, new head fin, sail frame v6.0-6.3, full-turtle aggregates); baselines re-recorded with notes."
     },
     {
       "version": "6.3.4",
       "date": "2026-10-22",
-      "files": ["lib/params.scad", "build/params.json", "Full_Turtle_v1.scad", "scads_v1/*.scad"],
+      "files": [
+        "lib/params.scad",
+        "build/params.json",
+        "Full_Turtle_v1.scad",
+        "scads_v1/*.scad"
+      ],
       "note": "Head fin flat nose 24 -> 36 mm (p_head_fin_toe_h() = 3t); the sloping leading edge steepens to meet it. Slat-end clearance assert passing (nearest ~9 mm, upper slat). build.py + lint.py clean; fin previewed."
     },
     {
       "version": "6.3.3",
       "date": "2026-10-22",
-      "files": ["lib/params.scad", "build/params.json", "Full_Turtle_v1.scad", "scads_v1/*.scad"],
+      "files": [
+        "lib/params.scad",
+        "build/params.json",
+        "Full_Turtle_v1.scad",
+        "scads_v1/*.scad"
+      ],
       "note": "Head fin forefoot cut is now 45 deg: p_head_fin_forefoot_setback() = p_head_fin_drop() (36 x 36; was 18 back over 36 down). Bottom edge 93 -> 57 mm. build.py + lint.py clean; fin previewed."
     },
     {
       "version": "6.3.2",
       "date": "2026-10-22",
-      "files": ["lib/params.scad", "lib/head_fin.scad", "build/params.json", "Full_Turtle_v1.scad", "scads_v1/*.scad"],
+      "files": [
+        "lib/params.scad",
+        "lib/head_fin.scad",
+        "build/params.json",
+        "Full_Turtle_v1.scad",
+        "scads_v1/*.scad"
+      ],
       "note": "Head fin lowered: extends 36 mm (3t, p_head_fin_drop()) below the old bottom, top unchanged, rear edge straight down; new bottom-front corner set back 18 mm (1.5t, p_head_fin_forefoot_setback()) for a raked forefoot below the 24 mm toe flat. Fin now 93 x 192. build.py + lint.py clean; fin and full-turtle side view previewed. build/test.py NOT run."
     },
     {
       "version": "6.3.1",
       "date": "2026-10-22",
-      "files": ["lib/params.scad", "lib/head_fin.scad", "src/components/Turtle_Head_Fin.scad", "build/params.json", "Full_Turtle_v1.scad", "scads_v1/*.scad"],
+      "files": [
+        "lib/params.scad",
+        "lib/head_fin.scad",
+        "src/components/Turtle_Head_Fin.scad",
+        "build/params.json",
+        "Full_Turtle_v1.scad",
+        "scads_v1/*.scad"
+      ],
       "note": "Head fin profile flipped: the top edge now runs out only to X = 48 (p_head_fin_heel_x(), the slat ends) and the leading edge slopes down and FORWARD to a 24 mm (2t, p_head_fin_toe_h()) vertical flat at the full 93 mm width, meeting a full-width bottom edge (v6.3.0 had full width on top). Slat-end-behind-leading-edge assert re-checked and passing (nearest margin ~8 mm, upper slat). build.py + lint.py clean; fin and full-turtle side view previewed. build/test.py NOT run."
     },
     {
       "version": "6.3.0",
       "date": "2026-10-22",
-      "files": ["lib/params.scad", "lib/head_fin.scad", "lib/sail_frame.scad", "src/components/Turtle_Head_Fin.scad", "src/Full_Turtle.scad", "build/params.json", "Full_Turtle_v1.scad", "scads_v1/*.scad"],
+      "files": [
+        "lib/params.scad",
+        "lib/head_fin.scad",
+        "lib/sail_frame.scad",
+        "src/components/Turtle_Head_Fin.scad",
+        "src/Full_Turtle.scad",
+        "build/params.json",
+        "Full_Turtle_v1.scad",
+        "scads_v1/*.scad"
+      ],
       "note": "Bottom sail rails +t: 252 -> 264 (p_bottom_rail_len() = 3 x bottle_d + t); sails widen at the base to follow. Head fin reshaped from a symmetric spear head to a downward triangle: full 93 mm width along the top edge, one leading edge from the top-front corner down to the bottom edge at X = 48 (p_head_fin_heel_x(), replaces p_head_fin_shoulder_x(); p_head_fin_nose_h() removed); new assert keeps every slat end behind the sloping edge. Head-fin local +Z is now physically UP (install matrix in src/Full_Turtle.scad changed; flush/M5 asserts updated and passing). build.py + lint.py clean; fin, sail and full-turtle side view previewed. build/test.py NOT run. HopeTurtles.org generators NOT updated."
     },
     {
       "version": "6.2.0",
       "date": "2026-10-21",
-      "files": ["lib/params.scad", "lib/sail_frame.scad", "src/Full_Turtle.scad", "build/params.json", "Full_Turtle_v1.scad", "scads_v1/*.scad"],
+      "files": [
+        "lib/params.scad",
+        "lib/sail_frame.scad",
+        "src/Full_Turtle.scad",
+        "build/params.json",
+        "Full_Turtle_v1.scad",
+        "scads_v1/*.scad"
+      ],
       "note": "Reverted v6.1.0's sail crossbar lengths -- too long, sails too big. Top halves 382 -> 212.2 (span p_top_crossbar_len() = 6 x bottle_d = 504), bottom rails 360 -> 252 (p_bottom_rail_len() = 3 x bottle_d); 'lower rail extends beyond upper' assert restored. v6.1.0 batten heights (sail 217, non-sail 178 flush with the cage roof) kept. build.py + lint.py clean. build/test.py NOT run. HopeTurtles.org sails generator NOT updated."
     },
     {

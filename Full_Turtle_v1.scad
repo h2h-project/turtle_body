@@ -1,7 +1,7 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from src/Full_Turtle.scad
-//  Turtle Body version 7.0.0
+//  Turtle Body version 7.3.0
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
@@ -18,7 +18,11 @@
   The working standalone control-cap file is not loaded or changed.
 */
 
-$fn = 96;
+// v7.2.0: display resolution, halved for render speed (was $fn 96; printed
+// parts used their own 120). Fabrication files come from the component
+// bundles, which keep their own (higher) resolution.
+$fn = 48;
+printed_part_fn = 48;   // cap, cage, control container in this assembly only
 
 // Use top_sail to inspect the installed bottle and sail apparatus by itself.
 // Use core to inspect the remaining turtle without the top apparatus.
@@ -52,10 +56,10 @@ side_batten_height = p_side_batten_h();  // 217 sail battens (v6.1.0: 205 + t); 
 cage_vertical_position = 0;
 sail_frame_rotation_angle = 90;
 cage_exploded_view = 0;
-sail_curve_segments = 180;
+sail_curve_segments = 90;   // v7.2.0: was 180; sets $fn for the whole sail frame
 
 // Continuous sine cage: shared controls passed to the sail apparatus.
-cage_wave_segments = 240;
+cage_wave_segments = 120;   // v7.2.0: was 240 (and the cage itself ignored it)
 cage_valley_wall_height = 10;
 cage_peak_extension = 20;
 cage_lower_hole_from_tip = 10;
@@ -273,10 +277,21 @@ function p_bottle_profile_steps() = 16;
 function p_bottle_cut_extra()  = 5;
 function p_bottle_cut_height() = p_bottom_dome_h() + p_bottle_cut_extra();   // 30
 
-// nominal bottle interior and the cap insert that enters it
-function p_bottle_socket_d() = p_bottle_d() - 2 * p_bottle_wall_t();          // 81
+// nominal bottle interior (still used by the cut-bottle mock-up)
+function p_bottle_socket_d() = p_bottle_d() - 2 * p_bottle_wall_t();          // 83 at Ø84
+
+// ---- control container (v7.1.0; CLAUDE.md s7b) ------------------------
+// The control unit is a length of transparent PVC pipe (bought-in, nominal,
+// not calipered), not a cut bottle. The control cap closes its top end, the
+// control plug its bottom end. Independent of the bottle size.
+function p_ctrl_pipe_od()  = 85;
+function p_ctrl_pipe_id()  = 81;
+function p_ctrl_pipe_len() = 254;   // 10 in cut length; the cap and plug disks add to it
+
+// the cap / plug insert that enters the pipe (was the cut bottle's socket
+// until v7.1.0 -- 81 at the Ø84 bottle, 79 at Ø82)
 function p_insert_shaft_radial_clearance() = 1;
-function p_insert_shaft_d()  = p_bottle_socket_d()
+function p_insert_shaft_d()  = p_ctrl_pipe_id()
                              - 2 * p_insert_shaft_radial_clearance();          // 79
 
 // ---- wooden stock -----------------------------------------------------
@@ -392,6 +407,28 @@ function p_cap_axle_bore_d() = 6;     // loose: 0.5 mm radial clearance to the �
 function p_cap_cage_radial_clearance() = 1;   // cap disk -> cage inner wall (radial)
 function p_cap_total_h()     = p_cap_roof_t() + p_cap_insert_len();           // 40
 function p_cap_bearing_len() = p_cap_roof_t() + p_cap_boss_depth();           // 5 (was 6.5, 7)
+
+// master control cap -- the side tabs ("legs"), buttons, USB-C hole and
+// band groove of the production cap (src/components/Bottle_Control_Cap.scad),
+// lifted here in v7.1.0 so the cap, the control container's circuit boards
+// and the full turtle read one definition. See control_cap_master().
+function p_cap_tab_width()        = 22;   // tangential; the circuit boards sandwich it
+function p_cap_tab_wall_inset()   = 6;
+function p_cap_tab_overhang()     = 28;   // past the insert lip
+function p_cap_tab_fillet()       = 4;
+function p_cap_tab_taper_gain()   = 6;
+function p_cap_tab_taper_start()  = 10;
+function p_cap_tab_side_offset()  = 6;    // both legs slid sideways (boards need ~0 -- see s7b)
+function p_cap_tab_wire_hole_d()  = 5;
+function p_cap_tab_wire_exit()    = 15;
+function p_cap_button_d()         = 16.5;
+function p_cap_button_center_r()  = 23.2; // true cap centre -> button centre
+function p_cap_button_offset()    = 6;    // both buttons slid off the axis line
+function p_cap_usbc_d()           = 11;
+function p_cap_band_count()       = 1;
+function p_cap_band_z()           = 5;    // groove centre from the insert shoulder
+function p_cap_band_w()           = 10;
+function p_cap_band_depth()       = 2;
 
 // buttons (through both cap and cage)
 function p_button_upper_d()  = 17;    // clearance hole in the cap
@@ -577,7 +614,27 @@ function p_rear_shaft_hole_from_front() =
     p_rear_shaft_len() - p_rear_shaft_rear_x() - p_screw_side_offset()
     - p_bottle_h() + p_bottle_cap_h() + p_port_height();
 
-// ---- head fin: front fin (v5.8.0, EXPERIMENTAL; triangle since v6.3.0) ---------
+// ---- front solar holder (v7.3.0) ------------------------------------------
+// A second 3t-tall board under the panel's FRONT edge (the red crossbar
+// carries the rear edge). A notch in its bottom straddles the upper green
+// shaft; the panel's front corners screw into its top (M3, like the rear
+// corners), and two M3 screws run DOWN through its bridge into the shaft's
+// broad face, heads sunk in a counterbore so the panel still sits flat.
+// Not built or tested: M3 bite in 12 mm wood and edge-drilling a 12 mm
+// board are unverified.
+function p_solar_m3_clear_d()      = p_cage_mount_hole_d();   // 3.2 through the holder
+function p_solar_m3_pilot_d()      = p_sail_m3_pilot_d();     // 2.8 in the green shaft
+function p_solar_m3_cbore_d()      = 6.5;   // pan head 6 + 0.5
+function p_solar_m3_cbore_depth()  = 3;     // head 2 + 1 below the panel
+// M3 length: through the bridge below the counterbore (2t - counterbore,
+// ignoring the 0.1 notch clearance) + 3/4 of the shaft, rounded UP to 5 mm.
+// = 30 at t = 12 (21 through, 9 into the shaft); 40 at t = 15.
+function p_solar_front_screw_len() =
+    ceil((2.75 * p_wood_t() - p_solar_m3_cbore_depth()) / 5) * 5;
+function p_solar_front_hole_y()    = p_rear_shaft_width() / 4;   // +-15 across the shaft
+function p_solar_panel_m3_inset()  = 8;     // panel corner screw centre in from the panel side
+
+// ---- head fin: front fin (v5.8.0; triangle since v6.3.0; tested + kept v7.3.0) ---
 // The rear fin's mirror on the front (-X / physical 9 o'clock) port: two
 // flat slats above and below the front bottle bolt to the same Little John
 // M5 pairs and run the length of the bottle; a vertical triangular fin
@@ -1708,7 +1765,8 @@ module sand_ballast_echo()
 //  Turtle Body -- rear fin + solar-panel support  (lib module)
 // --------------------------------------------------------------------------
 //  One yellow vertical fin, two green bottle-holder shafts, one red solar
-//  crossbar. In the standalone the panel + bottle are %-reference only and
+//  crossbar, plus (v7.3.0) an orange-red front solar holder under the
+//  panel's front edge, straddling the upper shaft. In the standalone the panel + bottle are %-reference only and
 //  excluded from F6/STL. See CLAUDE.md s11.
 //
 //  Shaft length = 305 + (2/3)(93-24) - 17 + 69 = 403 (v5.3.0: + the fin
@@ -1858,6 +1916,21 @@ function rf_upper_shaft_z0()   = rf_fin_height() - 3 * rf_t();
 function rf_lower_shaft_z0()   = rf_upper_shaft_z0() - p_bottle_d() - rf_t();
 function rf_solar_meet_z()     = rf_upper_shaft_z0() + rf_solar_slot_depth();
 
+// ---- front solar holder (v7.3.0) ----
+// Same 148 x 3t x t board as the red crossbar, under the panel's FRONT edge
+// (front face flush with it, as the crossbar's rear face is flush with the
+// panel's rear edge). Its bottom notch straddles the upper shaft: shaft width
+// + the fit clearance (total, centred) wide, t + clearance/2 deep, leaving a
+// 2t bridge between the shaft top and the panel.
+function rf_panel_front_x()    = rf_solar_notch_x0() + rf_t() - p_solar_panel_h();   // -142
+function rf_front_holder_x0()  = rf_panel_front_x();
+function rf_front_holder_cx()  = rf_front_holder_x0() + rf_t() / 2;                 // -136
+function rf_front_holder_notch_w(clear) = rf_shaft_width() + clear;                 // 60.2
+function rf_front_holder_notch_h(clear) = rf_t() + clear / 2;                       // 12.1
+function rf_panel_m3_y()       = p_solar_panel_w() / 2 - p_solar_panel_m3_inset();  // 66
+// distance from the shaft FRONT to the holder-screw pilots (centre)
+function rf_front_pilot_from_front() = rf_front_holder_cx() - rf_shaft_front_x();   // 198
+
 function rf_ruler_zero() = rf_lower_shaft_z0() + rf_t() + p_bottle_d()/2;
 
 module rf_assert_valid(half_lap, solar_clear, hole_from_front, hole_d) {
@@ -1880,6 +1953,25 @@ module rf_assert_valid(half_lap, solar_clear, hole_from_front, hole_d) {
     assert(hole_from_front - p_eco_lock_from_clamp() > hole_d / 2
            && rf_shaft_front_x() + hole_from_front + hole_d / 2 < 0,
            "rear_fin: shaft clamp + collar-lock holes must stay in the forward, unjointed portion.");
+    // front solar holder
+    assert(rf_front_holder_x0() > rf_shaft_front_x() + hole_from_front + p_screw_side_offset(),
+           "rear_fin: front solar holder must sit aft of the Little John the shaft bolts to.");
+    assert(rf_front_holder_x0() + t < rf_joint_meet_x() - half_lap / 2,
+           "rear_fin: front solar holder must sit forward of the shaft's half-lap slot.");
+    assert(rf_front_holder_notch_w(solar_clear) + 2 * rf_solar_chamfer() < rf_solar_holder_len(),
+           "rear_fin: front solar holder legs too narrow beside the shaft notch.");
+    assert(p_solar_front_hole_y() + p_solar_m3_cbore_d() / 2 < rf_shaft_width() / 2,
+           "rear_fin: front holder screws must land on the shaft.");
+    assert(p_solar_m3_cbore_d() < t,
+           "rear_fin: M3 counterbore wider than the holder board.");
+    assert(rf_panel_m3_y() > rf_front_holder_notch_w(solar_clear) / 2 + p_solar_m3_clear_d(),
+           "rear_fin: panel front-corner screws must land on the holder legs, not the notch.");
+    // M3 bite into the shaft: at least half the shaft, at least 1 mm short of its underside
+    let(into = p_solar_front_screw_len()
+               - (rf_solar_holder_h() - p_solar_m3_cbore_depth() - rf_front_holder_notch_h(solar_clear)))
+    assert(into >= t / 2 && into <= t - 1,
+           str("rear_fin: front holder M3 must bite into the shaft without exiting its underside (",
+               into, " mm in)."));
 }
 
 module rear_fin_blank(half_lap = p_fit_clearance(), solar_clear = p_fit_clearance(),
@@ -1926,6 +2018,13 @@ module bottle_holder_shaft(z0 = 0, half_lap = p_fit_clearance(),
         for (x = [hff, hff - p_eco_lock_from_clamp()])
             translate([rf_shaft_front_x() + x, 0, z0 - eps])
                 cylinder(d = hd, h = t + 2 * eps, $fn = 16);
+        // v7.3.0: M3 pilots for the front solar holder. Drilled through on
+        // BOTH shafts so the two stay interchangeable (only the upper one
+        // carries the holder).
+        for (y = [-1, 1])
+            translate([rf_shaft_front_x() + rf_front_pilot_from_front(),
+                       y * p_solar_front_hole_y(), z0 - eps])
+                cylinder(d = p_solar_m3_pilot_d(), h = t + 2 * eps, $fn = 16);
         translate([rf_joint_meet_x() - half_lap / 2, -(t + half_lap) / 2, z0 - eps])
             cube([rf_shaft_rear_x() - rf_joint_meet_x() + half_lap / 2 + eps,
                   t + half_lap, t + 2 * eps]);
@@ -1949,6 +2048,34 @@ module solar_panel_holder(solar_clear = p_fit_clearance(), fn = undef,
             }
 }
 
+// v7.3.0: holds the panel's FRONT edge. Same board as the red crossbar; its
+// bottom notch straddles the upper green shaft. Two counterbored M3
+// clearance holes run down through the 2t bridge into the shaft; the panel's
+// front-corner M3s bite into the tops of the legs.
+module front_solar_panel_holder(solar_clear = p_fit_clearance(), fn = undef,
+                                colored = true) {
+    t = rf_t(); eps = p_eps();
+    nn = fn == undef ? p_fn_wood() : fn;
+    L = rf_solar_holder_len(); H = rf_solar_holder_h(); ch = rf_solar_chamfer();
+    nw = rf_front_holder_notch_w(solar_clear); nh = rf_front_holder_notch_h(solar_clear);
+    wood_color([0.95, 0.45, 0.25], colored, p_wood_shade_rear_fin())
+        translate([rf_front_holder_x0(), 0, rf_upper_shaft_z0()]) difference() {
+            rotate([90, 0, 90]) translate([-L / 2, 0, 0])
+                linear_extrude(height = t, $fn = nn) difference() {
+                    square([L, H]);
+                    polygon([[0, 0], [ch, 0], [0, ch]]);
+                    polygon([[L, 0], [L - ch, 0], [L, ch]]);
+                    translate([(L - nw) / 2, -eps]) square([nw, nh + eps]);
+                }
+            for (y = [-1, 1]) translate([t / 2, y * p_solar_front_hole_y(), 0]) {
+                translate([0, 0, nh - eps])
+                    cylinder(d = p_solar_m3_clear_d(), h = H - nh + 2 * eps, $fn = 16);
+                translate([0, 0, H - p_solar_m3_cbore_depth()])
+                    cylinder(d = p_solar_m3_cbore_d(), h = p_solar_m3_cbore_depth() + eps, $fn = 24);
+            }
+        }
+}
+
 module rear_fin_assembly(half_lap = p_fit_clearance(), solar_clear = p_fit_clearance(),
                          exploded = 0, fn = undef, colored = true) {
     rf_assert_valid(half_lap, solar_clear,
@@ -1957,10 +2084,15 @@ module rear_fin_assembly(half_lap = p_fit_clearance(), solar_clear = p_fit_clear
     translate([-exploded, 0,  exploded]) bottle_holder_shaft(rf_upper_shaft_z0(), half_lap, fn = fn, colored = colored);
     translate([-exploded, 0, -exploded]) bottle_holder_shaft(rf_lower_shaft_z0(), half_lap, fn = fn, colored = colored);
     translate([ exploded, 0,  exploded]) solar_panel_holder(solar_clear, fn, colored);
+    translate([-exploded, 0, 2 * exploded]) front_solar_panel_holder(solar_clear, fn, colored);
 
     echo("REAR FIN: shaft length = ", rf_shaft_length(),
          " | hole from front (TB-07) = ", p_rear_shaft_hole_from_front(),
          " | slot opening = ", rf_t() + half_lap);
+    echo("REAR FIN: front solar holder at X = ", rf_front_holder_x0(),
+         " | notch = ", rf_front_holder_notch_w(solar_clear), " x ", rf_front_holder_notch_h(solar_clear),
+         " | M3 pilots in shaft ", rf_front_pilot_from_front(), " from front at Y = +-",
+         p_solar_front_hole_y());
 }
 // [bundle] end   <../lib/rear_fin.scad>
 // [bundle] begin use <../lib/fin_ruler.scad>
@@ -1968,7 +2100,7 @@ module rear_fin_assembly(half_lap = p_fit_clearance(), solar_clear = p_fit_clear
 // [bundle] end   <../lib/fin_ruler.scad>
 // [bundle] begin use <../lib/head_fin.scad>
 // ==========================================================================
-//  Turtle Body -- head fin: front fin  (lib module, EXPERIMENTAL)
+//  Turtle Body -- head fin: front fin  (lib module)
 // --------------------------------------------------------------------------
 //  The rear fin's counterpart on the front (-X) port. Three wooden pieces:
 //  one vertical triangular fin and two flat bottle-holder slats, one above
@@ -1995,7 +2127,7 @@ module rear_fin_assembly(half_lap = p_fit_clearance(), solar_clear = p_fit_clear
 //  Half-laps split the X = 0..overlap common zone at overlap/2: fin slots
 //  open from its rear edge, slat slots open from their outer ends. Clearance
 //  is 0.2 mm TOTAL, centred on the 12 mm board (opening 12.2), as the rear
-//  fin. Not built, fitted or tested.
+//  fin. Built and tested by the maintainer; kept (v7.3.0).
 //
 //  Definitions only. Geometry is emitted by head_fin_assembly() or the
 //  individual part modules.
@@ -2172,6 +2304,13 @@ module head_fin_assembly(half_lap = p_fit_clearance(), exploded = 0,
 //  through-hole on the same circle as the two button holes, centred on
 //  the short arc between them (off button_axis entirely). See
 //  cap_usbc_hole_cut() below.
+//
+//  Three opt-out flags (all default to the production cap) let the same
+//  module make the experimental CONTROL PLUG for the PVC-pipe control
+//  container (lib/control_container.scad): `button_holes = false` drops the
+//  two button holes, `axle_bore = false` drops the shaft bore (and with it
+//  the O-ring gland), and `usbc_center = true` moves the USB-C hole onto the
+//  cap axis, where the shaft bore was.
 //
 //  Definitions only. Geometry is emitted by control_cap().
 // ==========================================================================
@@ -2456,8 +2595,10 @@ module cap_side_tabs(wall_d, outer_wall_d, roof_t, lip_h, tab_width, tab_wall_in
 // (offset == 0 defaults to the positive side, where both arcs are equal).
 // This keeps it off the button_axis entirely, clear of the side tabs
 // which run along that axis.
-module cap_usbc_hole_cut(roof_t, hole_d, axis, radius, offset) {
-    r = sqrt(radius * radius + offset * offset);
+// center = true: the hole goes on the cap axis instead (control plug --
+// replaces the shaft bore).
+module cap_usbc_hole_cut(roof_t, hole_d, axis, radius, offset, center = false) {
+    r = center ? 0 : sqrt(radius * radius + offset * offset);
     s = offset < 0 ? -1 : 1;
     pos = (axis == "x") ? [0, s * r] : [s * r, 0];
     translate([pos[0], pos[1], -p_eps()])
@@ -2524,6 +2665,9 @@ module control_cap(disk_od       = p_cap_disk_d(),
                    etch_line_d     = 0.2,
                    usbc_hole       = false, // USB-C port hole, on the button circle, between the buttons
                    usbc_hole_d     = 12,
+                   usbc_center     = false, // true: USB-C hole on the cap axis (control plug)
+                   button_holes    = true,  // false: no button holes (control plug)
+                   axle_bore       = true,  // false: no shaft bore and no O-ring gland (control plug)
                    fn            = undef) {
     bc = band_count == undef ? p_seal_groove_count() : band_count;
     nn = fn == undef ? p_fn_plastic() : fn;
@@ -2548,9 +2692,11 @@ module control_cap(disk_od       = p_cap_disk_d(),
         assert(abs(band_z2 - band_z1) > band_w, "control_cap: seal grooves overlap.");
     // Button holes can carry an off-axis slide (button_offset); clearance
     // checks use the true centre distance, not just the nominal radius.
+    if (axle_bore && button_holes)
     assert(axle_bore_d > 0 && button_center_dist - button_d / 2 > axle_bore_d / 2,
            "control_cap: button hole overlaps the centre axle bore -- increase button_radius/reduce button_d, or reduce button_offset.");
-    assert(button_center_dist + button_d / 2 < disk_od / 2);
+    if (button_holes)
+        assert(button_center_dist + button_d / 2 < disk_od / 2);
     assert(button_axis == "x" || button_axis == "y");
     // boss_depth = 0 -> no boss: the cavity ceiling (inner surface of the
     // roof) is flat right up to the axle bore (default since v6.5.1).
@@ -2560,7 +2706,8 @@ module control_cap(disk_od       = p_cap_disk_d(),
         assert(boss_d / 2 < button_center_dist - button_d / 2,
                "control_cap: centre boss must clear the button openings.");
     }
-    if (oring_gland) {
+    gland = oring_gland && axle_bore;
+    if (gland) {
         assert(oring_gland_od > axle_bore_d
                && (boss_depth == 0 || oring_gland_od < boss_d - 1),
                "control_cap: O-ring gland OD must sit between the bore and the boss wall.");
@@ -2599,7 +2746,15 @@ module control_cap(disk_od       = p_cap_disk_d(),
     if (etch_line)
         assert(etch_line_d > 0 && etch_line_d < roof_t,
                "control_cap: etch line depth must be positive and less than the roof thickness.");
-    if (usbc_hole) {
+    if (usbc_hole && usbc_center) {
+        assert(usbc_hole_d > 0 && usbc_hole_d < inner_top_od,
+               "control_cap: centred USB-C hole must be positive and fit inside the cavity.");
+        assert(!axle_bore,
+               "control_cap: centred USB-C hole would land on the shaft bore -- set axle_bore = false.");
+        assert(!button_holes || button_center_dist - button_d / 2 > usbc_hole_d / 2,
+               "control_cap: centred USB-C hole overlaps the button holes.");
+    }
+    if (usbc_hole && !usbc_center) {
         assert(usbc_hole_d > 0, "control_cap: USB-C hole diameter must be positive.");
         assert(button_center_dist - usbc_hole_d / 2 > boss_d / 2,
                "control_cap: USB-C hole overlaps the centre boss -- increase button_radius/button_offset or reduce the hole diameter.");
@@ -2631,21 +2786,24 @@ module control_cap(disk_od       = p_cap_disk_d(),
                               tab_wire_hole, tab_wire_hole_d, tab_wire_hole_exit_from_lip, nn);
         }
         // central bore through roof + boss
+        if (axle_bore)
         translate([0, 0, -p_eps()])
             cylinder(h = roof_t + boss_depth + 2 * p_eps(), d = axle_bore_d);
         // O-ring gland: an annular groove in the bore wall, centred oring_gland_z
         // below the cap outer face, that seats the axle rotary-seal O-ring.
-        if (oring_gland)
+        if (gland)
             translate([0, 0, oring_gland_z - oring_gland_w / 2])
                 rotate_extrude($fn = nn)
                     translate([axle_bore_d / 2 - p_eps(), 0])
                         square([oring_gland_od / 2 - axle_bore_d / 2 + p_eps(),
                                 oring_gland_w]);
-        cap_button_holes_cut(roof_t, button_d, button_axis, button_radius, button_offset);
+        if (button_holes)
+            cap_button_holes_cut(roof_t, button_d, button_axis, button_radius, button_offset);
         if (etch_line)
             cap_axis_etch_line(r_outer_true, roof_t, etch_line_w, etch_line_d, button_axis);
         if (usbc_hole)
-            cap_usbc_hole_cut(roof_t, usbc_hole_d, button_axis, button_radius, button_offset);
+            cap_usbc_hole_cut(roof_t, usbc_hole_d, button_axis, button_radius, button_offset,
+                              usbc_center);
     }
 
     echo("CAP: disk / insert dia / total height = ",
@@ -2656,7 +2814,7 @@ module control_cap(disk_od       = p_cap_disk_d(),
          ", off-axis offset ", button_offset, " (same direction, not mirrored) -> true centre dist ",
          button_center_dist, " mm, ", 2 * button_radius,
          " mm centre-to-centre along the axis, ", 2 * button_center_dist, " mm true straight-line.");
-    if (oring_gland)
+    if (gland)
         echo("CAP: axle O-ring gland -- bore ", axle_bore_d, " -> groove OD ",
              oring_gland_od, " x ", oring_gland_w, " wide, centred ", oring_gland_z,
              " mm below the outer face. Seals a ", p_axle_oring_cs(),
@@ -2678,12 +2836,469 @@ module control_cap(disk_od       = p_cap_disk_d(),
              " mm groove on the cavity ceiling, spanning the full ", 2 * r_outer_true,
              " mm cavity diameter along the ", button_axis,
              " axis -- passes through the centre bore and both button centres.");
-    if (usbc_hole)
+    if (usbc_hole && usbc_center)
+        echo("CAP: USB-C hole -- ", usbc_hole_d, " mm dia, centred on the cap axis (no shaft bore).");
+    if (usbc_hole && !usbc_center)
         echo("CAP: USB-C hole -- ", usbc_hole_d,
              " mm dia, on the button circle (r=", button_center_dist,
              " mm), centred on the SHORT arc between the two button holes.");
 }
+
+// The MASTER control cap: the production cap with its side tabs ("legs"),
+// wire channels, offset buttons, USB-C hole, etch line and single band
+// groove, all from the p_cap_*() contract in params.scad. Used by the
+// standalone cap wrapper (which overrides from its customizer), the full
+// turtle (control container top end) and anything else that needs "the"
+// cap. Same local frame as control_cap(): outer face on Z = 0, insert +Z.
+module control_cap_master(disk_od          = p_cap_disk_d(),
+                          roof_t           = p_cap_roof_t(),
+                          boss_d           = p_cap_boss_d(),
+                          boss_depth       = p_cap_boss_depth(),
+                          insert_len       = p_cap_insert_len(),
+                          insert_od        = p_insert_shaft_d(),
+                          insert_wall_t    = p_cap_insert_wall_t(),
+                          chamfer_h        = p_cap_entry_chamfer_h(),
+                          chamfer_delta    = p_cap_entry_chamfer_delta(),
+                          axle_bore_d      = p_cap_axle_bore_d(),
+                          button_d         = p_cap_button_d(),
+                          button_axis      = p_button_axis(),
+                          button_center_r  = p_cap_button_center_r(),
+                          button_offset    = p_cap_button_offset(),
+                          band_enable      = true,
+                          band_count       = p_cap_band_count(),
+                          band_z1          = p_cap_band_z(),
+                          band_w           = p_cap_band_w(),
+                          band_depth       = p_cap_band_depth(),
+                          oring_gland      = true,
+                          oring_gland_od   = p_cap_oring_gland_od(),
+                          oring_gland_w    = p_cap_oring_gland_w(),
+                          oring_gland_z    = p_cap_oring_gland_from_face(),
+                          side_tabs        = true,
+                          tab_width        = p_cap_tab_width(),
+                          tab_wall_inset   = p_cap_tab_wall_inset(),
+                          tab_overhang     = p_cap_tab_overhang(),
+                          tab_fillet       = p_cap_tab_fillet(),
+                          tab_taper_gain   = p_cap_tab_taper_gain(),
+                          tab_taper_start  = p_cap_tab_taper_start(),
+                          tab_side_offset  = p_cap_tab_side_offset(),
+                          tab_wire_hole    = true,
+                          tab_wire_hole_d  = p_cap_tab_wire_hole_d(),
+                          tab_wire_exit    = p_cap_tab_wire_exit(),
+                          etch_line        = true,
+                          etch_line_w      = 0.6,
+                          etch_line_d      = 0.2,
+                          usbc_hole        = true,
+                          usbc_hole_d      = p_cap_usbc_d(),
+                          fn               = undef) {
+    // on-axis component of the button position, so the TRUE radius stays
+    // button_center_r whatever the offset (23.2 / 6 -> 22.41)
+    axis_r = sqrt(button_center_r * button_center_r - button_offset * button_offset);
+    control_cap(disk_od = disk_od, roof_t = roof_t,
+                boss_d = boss_d, boss_depth = boss_depth,
+                insert_len = insert_len, insert_od = insert_od,
+                insert_wall_t = insert_wall_t,
+                chamfer_h = chamfer_h, chamfer_delta = chamfer_delta,
+                axle_bore_d = axle_bore_d,
+                button_d = button_d, button_axis = button_axis,
+                button_radius = axis_r, button_offset = button_offset,
+                band_enable = band_enable, band_count = band_count,
+                band_z1 = band_z1, band_w = band_w, band_depth = band_depth,
+                oring_gland = oring_gland, oring_gland_od = oring_gland_od,
+                oring_gland_w = oring_gland_w, oring_gland_z = oring_gland_z,
+                side_tabs = side_tabs, tab_width_p = tab_width,
+                tab_wall_inset_p = tab_wall_inset, tab_overhang_p = tab_overhang,
+                tab_fillet_p = tab_fillet, tab_taper_gain_p = tab_taper_gain,
+                tab_taper_start_p = tab_taper_start, tab_side_offset_p = tab_side_offset,
+                tab_wire_hole = tab_wire_hole, tab_wire_hole_d = tab_wire_hole_d,
+                tab_wire_hole_exit_from_lip = tab_wire_exit,
+                etch_line = etch_line, etch_line_w = etch_line_w, etch_line_d = etch_line_d,
+                usbc_hole = usbc_hole, usbc_hole_d = usbc_hole_d,
+                fn = fn);
+}
 // [bundle] end   <../lib/control_cap.scad>
+// [bundle] begin use <../lib/control_container.scad>
+// ==========================================================================
+//  Turtle Body -- control container  (lib module)
+// --------------------------------------------------------------------------
+//  The control unit (v7.1.0; was the cut 1.5 L control bottle): a length of
+//  transparent PVC pipe (p_ctrl_pipe_*(), Ø85 / Ø81 nominal) holding the
+//  circuit boards, closed at the BOTTOM by the CONTROL PLUG and at the TOP by
+//  the master control cap (lib/control_cap.scad, control_cap_master() --
+//  NOT emitted here; the full turtle and anything else place it with
+//  cc_top_pose()).
+//
+//  Container frame: Z = 0 is the pipe's bottom end, the pipe runs to
+//  Z = pipe_len, axis on X = Y = 0. The plug's disk sits under the bottom
+//  end (outer face at -roof_t) with its bottle mouth below that; the cap's
+//  disk sits on the top end (outer face at pipe_len + roof_t). The boards
+//  run along Y, either side of the cap's legs: centred on the legs, i.e.
+//  slid p_cap_tab_side_offset() along X (cc_board_x()), and the plug's
+//  board spacer slides with them.
+//
+//  Layout chain: the cap insert's lip (pipe_len - cap insert_len) -> 1 mm
+//  -> board tops -> board_h -> board bottoms -> 1 mm -> plug insert top.
+//  The plug insert height is whatever is left (cc_plug_insert_h()).
+//
+//  Not built, fitted or tested: the pipe dimensions are nominal, the seal
+//  of the insert groove against a smooth PVC bore is unverified, and the
+//  Ecojoiner port must be filed open by hand to take the Ø85 pipe.
+//  Definitions only -- no top-level geometry.
+// ==========================================================================
+
+// [bundle] begin use <params.scad>
+// [bundle] already inlined: params.scad
+// [bundle] end   <params.scad>
+// [bundle] begin use <control_cap.scad>
+// [bundle] already inlined: control_cap.scad
+// [bundle] end   <control_cap.scad>
+
+// ---- circuit boards ("Turtle Board Design" v2.3) ----------------------
+function cc_board_w()         = 72;
+function cc_board_h()         = 200;   // drawing's overall dim (its hole pitch sums to 210)
+function cc_board_t()         = 6;     // envelope per board (PCB 1-2 mm + components)
+function cc_board_gap()       = p_cap_tab_width();   // inner faces apart = the legs' width (22)
+function cc_board_corner()    = 3;
+function cc_board_m3_d()      = 3.2;
+function cc_board_m3_inset()  = 6;     // M3 centres from each edge
+function cc_board_big_d()     = 17;
+function cc_board_big_n()     = 3;
+function cc_board_big_pitch() = 50;    // centred on the board height
+function cc_board_top_gap()   = 1;     // cap insert lip -> board tops
+function cc_board_plug_gap()  = 1;     // board bottoms -> plug insert top
+function cc_spacer_h()        = 14;    // plug's board spacer, above the plug insert
+
+// ---- layout (container frame) -----------------------------------------
+function cc_lip_z(pipe_len = p_ctrl_pipe_len(), cap_insert_len = p_cap_insert_len()) =
+    pipe_len - cap_insert_len;
+function cc_board_top_z(pipe_len = p_ctrl_pipe_len(), cap_insert_len = p_cap_insert_len(),
+                        top_gap = cc_board_top_gap()) =
+    cc_lip_z(pipe_len, cap_insert_len) - top_gap;
+function cc_board_bottom_z(pipe_len = p_ctrl_pipe_len(), cap_insert_len = p_cap_insert_len(),
+                           top_gap = cc_board_top_gap(), board_h = cc_board_h()) =
+    cc_board_top_z(pipe_len, cap_insert_len, top_gap) - board_h;
+function cc_plug_insert_h(pipe_len = p_ctrl_pipe_len(), cap_insert_len = p_cap_insert_len(),
+                          top_gap = cc_board_top_gap(), board_h = cc_board_h(),
+                          plug_gap = cc_board_plug_gap()) =
+    cc_board_bottom_z(pipe_len, cap_insert_len, top_gap, board_h) - plug_gap;   // 17
+
+// bottle-mouth length below the plug disk (neck + ring + cap)
+function cc_mouth_len() = p_bottle_neck_h() + p_bottle_collar_h() + p_bottle_cap_h();   // 23
+// mouth tip -> cap outer face: the whole closed container, end to end
+function cc_overall_len(pipe_len = p_ctrl_pipe_len(), roof_t = p_cap_roof_t()) =
+    cc_mouth_len() + roof_t + pipe_len + roof_t;                                         // 287
+
+// boards + plug spacer follow the cap legs' sideways slide
+function cc_board_x() = p_cap_tab_side_offset();
+
+// The boards must fit inside the pipe bore: the worst point is the outer
+// face's square corner (conservative -- ignores the corner rounding).
+function cc_board_reach_r(gap, w, t, x_off = 0) =
+    sqrt(pow(abs(x_off) + gap / 2 + t, 2) + pow(w / 2, 2));
+
+// the transparent pipe, Z = 0 .. len
+module cc_pvc_pipe(od = p_ctrl_pipe_od(), id = p_ctrl_pipe_id(), len = p_ctrl_pipe_len(),
+                   fn = undef) {
+    nn = fn == undef ? p_fn_plastic() : fn;
+    assert(od > id && id > 0 && len > 0, "cc_pvc_pipe: need od > id > 0 and a positive length.");
+    difference() {
+        cylinder(h = len, d = od, $fn = nn);
+        translate([0, 0, -p_eps()]) cylinder(h = len + 2 * p_eps(), d = id, $fn = nn);
+    }
+}
+
+// The control plug: control_cap() with no side tabs, no button holes, no
+// shaft bore / O-ring gland, no etch line, and the USB-C hole through the
+// middle of the board spacer (on the axis when there is no spacer).
+// Same local frame as the cap: disk outer face on Z = 0, insert up.
+//
+// solid = true fills the insert cavity, so the plug is a solid puck.
+// spacer = true adds the BOARD SPACER: a block standing up from the insert
+// top into the gap between the two circuit boards -- spacer_t thick across
+// the boards (= the board gap), spacer_w along them, spacer_h tall, centred
+// at X = spacer_x (boards' gap centre), boards running along Y. It is
+// clipped to the insert's own cylinder so it never reaches the pipe wall.
+// Two horizontal M3 bores (across the boards, along X) at Y = +-spacer_m3_y,
+// spacer_m3_z above the insert top, line up with the boards' bottom M3
+// holes so one screw each side clamps board + spacer + board. The USB-C
+// hole runs on the axis through the disk, the filled insert and the spacer.
+//
+// mouth = true adds a BOTTLE MOUTH below the outer face (Z < 0): the plug
+// disk face stands in for the bottle's top dome, and below it come
+//   Z 0 .. -neck_h            NECK, Ø neck_d -- the M5 collar-lock's seat
+//   next collar_h             support RING, Ø collar_d -- catches on the screw
+//   next cap_h                lidded CAP, Ø cap_d
+// all from the bottle p_*(). With the plug disk flush with the pipe, the
+// whole container slides into an Ecojoiner port (filed open to take the
+// Ø85 pipe) until the ring meets the crossing Little John, exactly like a
+// bottle, and the port's M5 collar lock lands in the neck. The USB-C hole
+// runs through it all.
+module control_plug(disk_od       = p_ctrl_pipe_od(),
+                    roof_t        = p_cap_roof_t(),
+                    insert_len    = p_cap_insert_len(),
+                    insert_od     = p_insert_shaft_d(),
+                    insert_wall_t = p_cap_insert_wall_t(),
+                    chamfer_h     = p_cap_entry_chamfer_h(),
+                    chamfer_delta = p_cap_entry_chamfer_delta(),
+                    band_enable   = true,
+                    band_count    = p_cap_band_count(),
+                    band_z1       = p_cap_band_z(),
+                    band_z2       = p_seal_groove2_from_shoulder(),
+                    band_w        = p_cap_band_w(),
+                    band_depth    = p_cap_band_depth(),
+                    usbc_hole_d   = p_cap_usbc_d(),
+                    solid         = true,
+                    spacer        = true,
+                    spacer_h      = cc_spacer_h(),
+                    spacer_t      = cc_board_gap(),
+                    spacer_w      = cc_board_w(),
+                    spacer_x      = 0,
+                    spacer_m3_d   = cc_board_m3_d(),
+                    spacer_m3_y   = cc_board_w() / 2 - cc_board_m3_inset(),
+                    spacer_m3_z   = cc_board_plug_gap() + cc_board_m3_inset(),
+                    mouth         = true,
+                    neck_d        = p_bottle_neck_d(),
+                    neck_h        = p_bottle_neck_h(),
+                    collar_d      = p_collar_d(),
+                    collar_h      = p_bottle_collar_h(),
+                    mouth_cap_d   = p_bottle_cap_d(),
+                    mouth_cap_h   = p_bottle_cap_h(),
+                    fn            = undef) {
+    nn = fn == undef ? p_fn_plastic() : fn;
+    top_z = roof_t + insert_len;
+    inner_d = insert_od - 2 * insert_wall_t;
+    e = p_eps();
+    // v7.2.1: the USB-C hole runs through the middle of the board spacer, so
+    // it slides with it (spacer_x) rather than staying on the plug axis
+    usbc_x = spacer ? spacer_x : 0;
+    if (spacer) {
+        assert(spacer_h > 0 && spacer_t > usbc_hole_d && spacer_w > 0,
+               "control_plug: spacer must be positive and thicker than the USB-C hole.");
+        assert(spacer_m3_y - spacer_m3_d / 2 > usbc_hole_d / 2,
+               "control_plug: spacer M3 bores run into the USB-C hole.");
+        assert(spacer_m3_z - spacer_m3_d / 2 > 0 && spacer_m3_z + spacer_m3_d / 2 < spacer_h,
+               "control_plug: spacer M3 bores must sit inside the spacer height.");
+        assert(sqrt(pow(abs(spacer_x) + spacer_t / 2, 2) + pow(spacer_m3_y + spacer_m3_d / 2, 2))
+               < insert_od / 2,
+               "control_plug: spacer M3 bores fall outside the clipped spacer.");
+    }
+    mouth_h = neck_h + collar_h + mouth_cap_h;
+    if (mouth) {
+        assert(min(neck_d, mouth_cap_d) / 2 - (abs(usbc_x) + usbc_hole_d / 2) >= 1,
+               "control_plug: the neck / cap must leave 1 mm of wall round the (slid) USB-C hole.");
+        assert(neck_d < disk_od, "control_plug: the neck must be narrower than the disk.");
+        assert(collar_d > neck_d && collar_d > mouth_cap_d,
+               "control_plug: the ring must stand proud of the neck and cap.");
+        // same collar-lock checks the Ecojoiner makes for a real bottle
+        assert(neck_h >= p_m5_bolt_d() - 0.001,
+               "control_plug: the neck is shorter than the M5 collar-lock screw is thick.");
+        assert((collar_d - neck_d) / 2 > p_eco_lock_tip_gap(),
+               "control_plug: the lock screw tip does not overlap the ring.");
+    }
+    difference() {
+        union() {
+            if (mouth) {
+                z2 = -neck_h;
+                z3 = z2 - collar_h;
+                z4 = z3 - mouth_cap_h;
+                rotate_extrude($fn = nn)
+                    polygon([[0, e], [neck_d / 2, e],
+                             [neck_d / 2, z2], [collar_d / 2, z2],
+                             [collar_d / 2, z3], [mouth_cap_d / 2, z3],
+                             [mouth_cap_d / 2, z4], [0, z4]]);
+            }
+            control_cap(disk_od = disk_od, roof_t = roof_t, boss_depth = 0,
+                        insert_len = insert_len, insert_od = insert_od,
+                        insert_wall_t = insert_wall_t,
+                        chamfer_h = chamfer_h, chamfer_delta = chamfer_delta,
+                        band_enable = band_enable, band_count = band_count,
+                        band_z1 = band_z1, band_z2 = band_z2,
+                        band_w = band_w, band_depth = band_depth,
+                        oring_gland = false, side_tabs = false, etch_line = false,
+                        button_holes = false, axle_bore = false,
+                        usbc_hole = false,   // cut below, full length, at usbc_x
+                        fn = nn);
+            if (solid)   // fill the cavity, overlapping its wall
+                translate([0, 0, roof_t - e])
+                    cylinder(h = insert_len + e, d = inner_d + 2 * e, $fn = nn);
+            if (spacer)
+                intersection() {
+                    translate([spacer_x - spacer_t / 2, -spacer_w / 2, top_z - e])
+                        cube([spacer_t, spacer_w, spacer_h + e]);
+                    translate([0, 0, top_z - 2 * e])
+                        cylinder(h = spacer_h + 4 * e, d = insert_od, $fn = nn);
+                }
+        }
+        // USB-C hole straight through mouth, disk, filled insert and spacer
+        translate([usbc_x, 0, -(mouth ? mouth_h : 0) - e])
+            cylinder(h = (mouth ? mouth_h : 0) + top_z + (spacer ? spacer_h : 0) + 2 * e,
+                     d = usbc_hole_d, $fn = nn);
+        if (spacer)
+            for (y = [-spacer_m3_y, spacer_m3_y])
+                translate([spacer_x - spacer_t / 2 - e, y, top_z + spacer_m3_z])
+                    rotate([0, 90, 0])
+                        cylinder(h = spacer_t + 2 * e, d = spacer_m3_d, $fn = 32);
+    }
+    if (spacer)
+        echo(str("PLUG: board spacer ", spacer_t, " x ", spacer_w, " x ", spacer_h,
+                 " mm, M3 bores Ø", spacer_m3_d, " at Y ±", spacer_m3_y, ", ",
+                 spacer_m3_z, " mm above the insert top."));
+    if (mouth)
+        echo(str("PLUG: bottle mouth ", mouth_h, " mm below the disk -- neck Ø", neck_d, " x ", neck_h,
+                 " (M5 collar-lock seat), ring Ø", collar_d,
+                 " x ", collar_h, ", cap Ø", mouth_cap_d, " x ", mouth_cap_h, "."));
+    echo(str("PLUG: USB-C Ø", usbc_hole_d, " at X ", usbc_x, " through ",
+             (mouth ? mouth_h : 0) + top_z + (spacer ? spacer_h : 0), " mm of plug; thinnest wall ",
+             mouth ? min(neck_d, mouth_cap_d) / 2 - (abs(usbc_x) + usbc_hole_d / 2) : "n/a",
+             " mm (neck)."));
+}
+
+// Pose the cap (local frame: outer face Z = 0, insert +Z) in the TOP end of
+// the pipe: flipped so the insert points down, disk resting on the pipe end.
+module cc_top_pose(pipe_len = p_ctrl_pipe_len(), roof_t = p_cap_roof_t())
+    translate([0, 0, pipe_len + roof_t]) mirror([0, 0, 1]) children();
+
+// Pose the plug in the BOTTOM end: insert up, disk under the pipe end.
+module cc_bottom_pose(roof_t = p_cap_roof_t())
+    translate([0, 0, -roof_t]) children();
+
+// The control container: pipe + plug + circuit boards in the container
+// frame, with every fit check. The cap is not emitted (see the header).
+// The plug insert height is derived from the board stack.
+module control_container(pipe_od      = p_ctrl_pipe_od(),
+                         pipe_id      = p_ctrl_pipe_id(),
+                         pipe_len     = p_ctrl_pipe_len(),
+                         board_h      = cc_board_h(),
+                         board_w      = cc_board_w(),
+                         board_t      = cc_board_t(),
+                         spacer_h     = cc_spacer_h(),
+                         spacer_m3_d  = cc_board_m3_d(),
+                         show_pipe    = true,
+                         show_plug    = true,
+                         show_boards  = true,
+                         fn           = undef) {
+    roof_t     = p_cap_roof_t();
+    insert_od  = pipe_id - 2 * p_insert_shaft_radial_clearance();
+    plug_h     = cc_plug_insert_h(pipe_len, p_cap_insert_len(), cc_board_top_gap(),
+                                  board_h, cc_board_plug_gap());
+    board_z0   = cc_board_bottom_z(pipe_len, p_cap_insert_len(), cc_board_top_gap(), board_h);
+    gap        = cc_board_gap();
+    bx         = cc_board_x();
+    reach      = cc_board_reach_r(gap, board_w, board_t, bx);
+    cap_reach  = p_cap_insert_len() + p_cap_tab_overhang();
+    wall_cut   = reach - pipe_id / 2;     // > 0: the boards' outer corners run into the pipe wall
+
+    assert(pipe_od > pipe_id, "control container: pipe OD must exceed its ID.");
+    assert(insert_od < pipe_id, "control container: plug insert does not fit the pipe bore.");
+    assert(p_insert_shaft_d() < pipe_id,
+           "control container: the cap insert (p_insert_shaft_d()) does not fit the pipe bore.");
+    assert(p_cap_disk_d() >= pipe_od,
+           "control container: the cap disk must cover the pipe's top end.");
+    assert(plug_h >= p_cap_band_w() + p_cap_entry_chamfer_h() + 1,
+           str("control container: only ", plug_h, " mm left below the boards for the plug insert -- ",
+               "it needs the seal groove + chamfer + 1. Lengthen the pipe or shorten the boards."));
+    assert(gap >= p_cap_tab_width(), "control container: the board gap is narrower than the cap legs.");
+    assert(p_button_axis() == "y",
+           "control container: boards and spacer assume button_axis = \"y\" (legs on +-Y).");
+    assert(board_z0 + spacer_h - cc_board_plug_gap() < cc_lip_z(pipe_len) - p_cap_tab_overhang(),
+           "control container: the board spacer runs into the cap legs.");
+
+    echo(str("CONTAINER: pipe Ø", pipe_od, " / Ø", pipe_id, " x ", pipe_len,
+             " mm; closed length ", cc_overall_len(pipe_len), " mm (mouth tip -> cap face)."));
+    echo(str("CONTAINER: boards Z ", board_z0, " .. ", board_z0 + board_h,
+             ", reach r ", reach, " (", pipe_id / 2 - reach, " mm to the bore); plug insert ",
+             plug_h, " mm, free length between cap legs and plug ", pipe_len - cap_reach - plug_h, " mm."));
+    if (wall_cut > 0)
+        echo(str("CONTAINER: WARNING -- the boards follow the cap legs' ", bx,
+                 " mm sideways slide (p_cap_tab_side_offset()), so their outer corners reach r ",
+                 reach, ", ", wall_cut, " mm into the Ø", pipe_id,
+                 " pipe wall. They fit with the legs slid at most ",
+                 sqrt(pow(pipe_id / 2, 2) - pow(board_w / 2, 2)) - gap / 2 - board_t, " mm."));
+
+    if (show_plug)
+        cc_bottom_pose(roof_t)
+            control_container_plug(pipe_od, pipe_id, pipe_len, board_h, board_w,
+                                   spacer_h, spacer_m3_d, fn);
+    if (show_boards)
+        color([0.56, 0.24, 0.02])
+            translate([bx, 0, board_z0])
+                cc_board_pair(gap = gap, w = board_w, h = board_h, t = board_t);
+    // translucent pipe LAST: OpenSCAD's preview hides anything drawn after a
+    // transparent part behind it (the v7.1.0 boards vanished that way)
+    if (show_pipe)
+        color([0.80, 0.92, 1.00, 0.30])
+            cc_pvc_pipe(od = pipe_od, id = pipe_id, len = pipe_len, fn = fn);
+}
+
+// The plug as it belongs in a given container (insert height derived from
+// the board stack), in its own local frame (disk outer face on Z = 0).
+module control_container_plug(pipe_od     = p_ctrl_pipe_od(),
+                              pipe_id     = p_ctrl_pipe_id(),
+                              pipe_len    = p_ctrl_pipe_len(),
+                              board_h     = cc_board_h(),
+                              board_w     = cc_board_w(),
+                              spacer_h    = cc_spacer_h(),
+                              spacer_m3_d = cc_board_m3_d(),
+                              fn          = undef) {
+    color([0.55, 0.60, 0.66])
+        control_plug(disk_od    = pipe_od,
+                     insert_len = cc_plug_insert_h(pipe_len, p_cap_insert_len(),
+                                                   cc_board_top_gap(), board_h,
+                                                   cc_board_plug_gap()),
+                     insert_od  = pipe_id - 2 * p_insert_shaft_radial_clearance(),
+                     spacer_h   = spacer_h,
+                     spacer_w   = board_w,
+                     spacer_m3_d = spacer_m3_d,
+                     spacer_x    = cc_board_x(),
+                     spacer_m3_y = board_w / 2 - cc_board_m3_inset(),
+                     fn         = fn);
+}
+
+// --------------------------------------------------------------------------
+// Circuit boards ("Turtle Board Design" v2.3). Two boards stand upright in
+// the pipe, one each side of the cap's two legs, inner faces `gap` apart
+// (= the legs' tangential width, p_cap_tab_width()) so the pair sandwiches
+// both legs. Pair frame centred on the legs (the container slides it by
+// cc_board_x()). Each is
+// modelled as its full `t` envelope (PCB + components), not the bare PCB.
+// Pair frame: boards' inner faces at X = +-gap/2, width along Y centred on
+// the pipe axis, Z = 0 .. h (top edge at h). Big holes run along the board
+// centreline (Y = 0) at `big_pitch`, centred on the board height.
+// --------------------------------------------------------------------------
+module cc_board(w = cc_board_w(), h = cc_board_h(), t = cc_board_t(),
+                corner_r = cc_board_corner(), m3_d = cc_board_m3_d(),
+                m3_inset = cc_board_m3_inset(), big_d = cc_board_big_d(),
+                big_n = cc_board_big_n(), big_pitch = cc_board_big_pitch(),
+                fn = 48) {
+    // local: X = thickness 0..t, Y = width -w/2..w/2, Z = 0..h
+    difference() {
+        hull()
+            for (y = [-w / 2 + corner_r, w / 2 - corner_r],
+                 z = [corner_r, h - corner_r])
+                translate([0, y, z]) rotate([0, 90, 0])
+                    cylinder(r = corner_r, h = t, $fn = fn);
+        for (y = [-w / 2 + m3_inset, w / 2 - m3_inset],
+             z = [m3_inset, h - m3_inset])
+            translate([-p_eps(), y, z]) rotate([0, 90, 0])
+                cylinder(d = m3_d, h = t + 2 * p_eps(), $fn = fn);
+        for (i = [0 : big_n - 1])
+            translate([-p_eps(), 0, h / 2 + (i - (big_n - 1) / 2) * big_pitch])
+                rotate([0, 90, 0])
+                    cylinder(d = big_d, h = t + 2 * p_eps(), $fn = fn);
+    }
+}
+
+module cc_board_pair(gap = cc_board_gap(), w = cc_board_w(), h = cc_board_h(),
+                     t = cc_board_t(), corner_r = cc_board_corner(),
+                     m3_d = cc_board_m3_d(), m3_inset = cc_board_m3_inset(),
+                     big_d = cc_board_big_d(), big_n = cc_board_big_n(),
+                     big_pitch = cc_board_big_pitch(), fn = 48) {
+    translate([gap / 2, 0, 0])
+        cc_board(w, h, t, corner_r, m3_d, m3_inset, big_d, big_n, big_pitch, fn);
+    mirror([1, 0, 0]) translate([gap / 2, 0, 0])
+        cc_board(w, h, t, corner_r, m3_d, m3_inset, big_d, big_n, big_pitch, fn);
+}
+
+// [bundle] end   <../lib/control_container.scad>
 // [bundle] begin use <../lib/sail_shaft.scad>
 // ==========================================================================
 //  Turtle Body -- sail shaft: uniform round centre axle  (lib module)
@@ -5371,8 +5986,13 @@ module installed_ballast_on_positive_y_port() {
                         // v6.7.0: sand box on the board, under the bottle. Not
                         // part of the sim's ballast_frame mesh; export_sim.py
                         // renders its envelope and fill space separately (v6.7.2).
+                        // v7.1.1: drawn as its closed outer envelope (one solid,
+                        // sand-coloured). The tray + lid with their stepped snap
+                        // rings blew OpenSCAD's preview past 100000 CSG elements;
+                        // the printable detail lives in Sand_Ballast_Container_*.scad.
                         if (show_sand_ballast && sim_component == "")
-                            sb_installed(enable_color_coding);
+                            color(enable_color_coding ? [0.86, 0.74, 0.48] : [0.80, 0.80, 0.78])
+                                sb_installed(false, "envelope");
                         if (sim_component == "sand_ballast")
                             sb_installed(false, "envelope");
                         if (sim_component == "sand_ballast_fill")
@@ -5589,8 +6209,10 @@ rear_panel_mount_z = rear_fin_height;
 
 // Visual M3 fasteners at the two holder-side panel corners.
 // Center over the wooden crossbar; keep heads clear of rounded edges.
-rear_panel_m3_side_inset = 8;
+rear_panel_m3_side_inset = p_solar_panel_m3_inset();
 rear_panel_m3_x = rear_solar_holder_x0 + rear_solar_holder_thickness / 2;
+// v7.3.0: the panel's FRONT corners screw into the front solar holder.
+rear_panel_front_m3_x = rf_front_holder_cx();
 rear_panel_m3_y = solar_panel_width / 2 - rear_panel_m3_side_inset;
 rear_panel_m3_shaft_diameter = 3;
 rear_panel_m3_head_diameter = 6;
@@ -5692,9 +6314,11 @@ module rear_solar_panel() {
 module rear_solar_panel_screws() {
     // Head undersides sit on the panel. Shanks extend through its thickness
     // and 10 mm into the wood. Visual placeholders: no threads or drilled cuts.
+    // v7.3.0: four corners -- rear pair into the red crossbar, front pair
+    // into the front solar holder.
     color([0, 0, 0])
-        for (side = [-1, 1])
-            translate([rear_panel_m3_x, side * rear_panel_m3_y,
+        for (side = [-1, 1], x = [rear_panel_m3_x, rear_panel_front_m3_x])
+            translate([x, side * rear_panel_m3_y,
                        rear_panel_mount_z + solar_panel_thickness])
                 union() {
                     cylinder(d = rear_panel_m3_head_diameter,
@@ -5705,6 +6329,27 @@ module rear_solar_panel_screws() {
                                  $fn = 32);
                 }
 }
+
+// v7.3.0: the two M3 x 30 screws that hold the front solar holder down on the
+// upper green shaft. Heads sit on the counterbore floor, under the panel.
+// Visual placeholders only.
+module front_solar_holder_screws() {
+    head_z = rear_solar_holder_z0 + rear_solar_holder_height - p_solar_m3_cbore_depth();
+    color([0, 0, 0])
+        for (side = [-1, 1])
+            translate([rf_front_holder_cx(), side * p_solar_front_hole_y(), head_z]) {
+                cylinder(d = rear_panel_m3_head_diameter,
+                         h = rear_panel_m3_head_height, $fn = 32);
+                translate([0, 0, -p_solar_front_screw_len()])
+                    cylinder(d = rear_panel_m3_shaft_diameter,
+                             h = p_solar_front_screw_len(), $fn = 16);
+            }
+}
+
+assert(abs(rf_front_holder_x0() - rear_panel_x0) < 0.001,
+       "Front solar holder must sit flush under the panel's front edge.");
+assert(rear_panel_front_m3_x - rear_panel_m3_head_diameter / 2 > rear_panel_x0,
+       "Panel front-corner M3 head must sit on the panel.");
 
 // Wooden parts from lib/rear_fin.scad; the visible solar panel + M3 screws
 // stay local (lib/rear_fin.scad only carries a %-reference panel).
@@ -5720,8 +6365,11 @@ module full_rear_fin_assembly() {
                         colored = enable_color_coding);
     solar_panel_holder(solar_clear = rear_solar_slot_clearance,
                        colored = enable_color_coding);
+    front_solar_panel_holder(solar_clear = rear_solar_slot_clearance,
+                             colored = enable_color_coding);
     if (sim_detail != "no_panel") rear_solar_panel();
     rear_solar_panel_screws();
+    front_solar_holder_screws();
     }
 }
 
@@ -6129,10 +6777,13 @@ module hope_turtle_sail_apparatus(
     top_disk_thickness = p_cap_roof_t();   // TB-03: 5 mm (was 8.0). control_assembly_z follows.
     cup_wall_thickness = 4;   // adjustable
 
-    // The underside of the top disk sits on the bottle cut plane.
-    // Only the insert shaft crosses into the bottle.
+    // v7.1.0: the control unit is the PVC control container, not a cut
+    // bottle. Its plug's bottle mouth replaces the bottle's, so the mouth tip
+    // stays at the old cap tip (native Z = bottle_height) and the cap's outer
+    // face sits one closed-container length below it (18; was the bottle cut
+    // plane minus the roof, 25 -- the head and sails rise 7 mm).
     control_assembly_z =
-        bottle_cut_height - top_disk_thickness;
+        bottle_height - cc_overall_len();
 
     // ============================================================
     // INSERT SHAFT (OUTER SHAPE)
@@ -6163,9 +6814,12 @@ module hope_turtle_sail_apparatus(
     // ============================================================
     // BUTTONS
     // ============================================================
-    button_upper_d      = 17.0;
+    // v7.1.0: follow the master cap (control_cap_master()): Ø16.5 at a true
+    // 23.2 mm radius, both slid 6 mm off the axis line
+    button_upper_d      = p_cap_button_d();
     button_axis         = "y";
-    hole_spacing_cc     = 24;
+    button_offset       = p_cap_button_offset();
+    hole_spacing_cc     = sqrt(pow(p_cap_button_center_r(), 2) - pow(button_offset, 2));
 
     button_preview_height_above_cap = 2;
 
@@ -6264,11 +6918,11 @@ module hope_turtle_sail_apparatus(
     module button_preview_cylinders() {
         color([1.0, 0.25, 0.65])
             if (button_axis == "x") {
-                button_preview_cylinder_at(cx + hole_spacing_cc, cy);
-                button_preview_cylinder_at(cx - hole_spacing_cc, cy);
+                button_preview_cylinder_at(cx + hole_spacing_cc, cy + button_offset);
+                button_preview_cylinder_at(cx - hole_spacing_cc, cy + button_offset);
             } else {
-                button_preview_cylinder_at(cx, cy + hole_spacing_cc);
-                button_preview_cylinder_at(cx, cy - hole_spacing_cc);
+                button_preview_cylinder_at(cx + button_offset, cy + hole_spacing_cc);
+                button_preview_cylinder_at(cx + button_offset, cy - hole_spacing_cc);
             }
     }
 
@@ -6557,7 +7211,9 @@ module hope_turtle_sail_apparatus(
             rotate([0, 0, cage_mount_alignment_angle])
                 rotate([180, 0, 0])
                     color([0.74, 0.77, 0.79])
-                        control_cage(button_angle = cage_button_angle);
+                        control_cage(button_angle = cage_button_angle,
+                                     wave_segments = cage_wave_segments,
+                                     fn = printed_part_fn);
     }
 
     // ============================================================
@@ -6681,16 +7337,27 @@ module hope_turtle_sail_apparatus(
     // ============================================================
     // FINAL OUTPUT
     // ============================================================
+    // v7.1.0: the control container (pipe + plug + circuit boards) in the
+    // native frame. Container Z runs the other way from native Z: its plug
+    // end (container Z = 0, the pipe's bottom end) sits one mouth + roof below
+    // the mouth tip at native Z = bottle_height, its cap end at
+    // control_assembly_z + roof.
+    module positioned_control_container() {
+        translate([cx, cy, bottle_height - cc_mouth_len() - top_disk_thickness])
+            mirror([0, 0, 1])
+                control_container(fn = printed_part_fn);
+    }
+
     module fixed_control_bottle_unit() {
-        // Upright coordinates, with blue-cap tip at the origin.
+        // Upright coordinates, with the plug's mouth (cap) tip at the origin.
         translate([0, 0, bottle_height])
         rotate([180, 0, 0]) {
             translate([cx, cy, control_assembly_z]) {
                 color([0.78, 0.78, 0.82])
-                    control_cap();
+                    control_cap_master(fn = printed_part_fn);
                 button_preview_cylinders();
             }
-            positioned_buzdagi_bottle();
+            positioned_control_container();
         }
     }
 
@@ -6720,7 +7387,10 @@ module hope_turtle_sail_apparatus(
         complete_sail_assembly();
     }
     else if (part == "control_cap") {
-        control_cap();
+        control_cap_master();
+    }
+    else if (part == "control_container") {
+        positioned_control_container();
     }
     else if (part == "axle") {
         sail_shaft();  // upper end already on Z=0

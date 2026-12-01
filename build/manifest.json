@@ -66,6 +66,7 @@
         { "name": "assembly", "defines": { "part": "assembly", "show_solar_panel": false, "show_bottle_mockup": false } },
         { "name": "fin", "defines": { "part": "fin" } },
         { "name": "solar_holder", "defines": { "part": "solar_holder" } },
+        { "name": "front_solar_holder", "defines": { "part": "front_solar_holder" } },
         { "name": "shaft", "defines": { "part": "shaft" } }
       ]
     },
@@ -118,6 +119,15 @@
       "out": "scads_v1/Sand_Ballast_Container_Lid.scad",
       "renders": [
         { "name": "print", "defines": { "part": "print" }, "export_stl": true, "stl": "Sand_Ballast_Container_Lid" }
+      ]
+    },
+    {
+      "id": "control_container",
+      "src": "src/components/control_container.scad",
+      "out": "scads_v1/control_container.scad",
+      "renders": [
+        { "name": "assembly", "defines": { "part": "assembly" } },
+        { "name": "plug", "defines": { "part": "plug" }, "stl": "Control_Plug" }
       ]
     },
     {

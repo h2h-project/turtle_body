@@ -278,18 +278,60 @@ async function readiness() {
     $("missing").replaceChildren(
       ...(all.length ? all : ["Ready to calculate."]).map((v) => text("li", v)),
     );
-    $("solve").disabled = state.busy || all.length > 0;
-    $("sailrun").disabled = state.busy || all.length > 0;
     state.notReady = all.length > 0;
     gearAttention();
   } catch (e) {
-    $("solve").disabled = true;
-    $("sailrun").disabled = true;
+    state.notReady = true;
     $("missing").replaceChildren(text("li", e.message));
+  }
+  updateActions();
+}
+// The header shows one next step at a time:
+//   no current CAD model           -> Generate Model
+//   model ready, no flotation yet  -> Calculate Flotation (needs measurements)
+//   flotation found an equilibrium -> Run Scenario
+// A scenario sails from the calculated float pose, so it is gated on a
+// successful calculation. Any measurement change clears the result
+// (clearResult) and the header falls back to Calculate Flotation.
+const floated = () => state.result?.status === "equilibrium";
+function updateActions() {
+  const step = !state.geometry?.ready
+    ? "export"
+    : floated()
+      ? "sailrun"
+      : "solve";
+  for (const id of ["export", "solve", "sailrun"]) $(id).hidden = id !== step;
+  $("export").disabled = state.busy || state.geometry === null;
+  // notReady is undefined until the first readiness check has run: keep the
+  // button off until then (clicking during page start-up hit uninitialised code).
+  $("solve").disabled = state.busy || state.notReady !== false;
+  $("sailrun").disabled = state.busy;
+  $("rightrun").disabled = state.busy || !floated();
+  $("rightinghint").classList.toggle("ready", floated());
+  const ds = $("destsummary");
+  if (ds.classList.contains("idle") && !ds.classList.contains("hasrun"))
+    ds.textContent = idleSummary();
+}
+const idleSummary = () =>
+  !state.geometry?.ready
+    ? "Generate the model, calculate flotation, then set the dials and run a scenario."
+    : floated()
+      ? "Set the dials, then press Run Scenario."
+      : "Calculate flotation first, then set the dials and run a scenario.";
+// After a failed job, check whether the CAD model went stale on disk, so the
+// header can offer Generate Model again.
+async function recheckModel() {
+  try {
+    const g = await api("geometry");
+    if (state.geometry && !g.ready) state.geometry.ready = false;
+  } catch {
+    /* keep the current state; the error is already in the status bar */
   }
 }
 function clearResult() {
   state.result = null;
+  dropRighting();
+  updateActions();
   for (const m of meshGroup.children) {
     const c = state.config?.components.find((c) => c.id === m.userData.id);
     if (c) {
@@ -499,6 +541,7 @@ const SAND_DEFAULTS = {
   state: "none",
   fill_percent: 100,
   full_sand_mass_kg: 0.75,
+  cement_density_kg_m3: 2300,
   box_mass_kg: null,
   floods: false,
 };
@@ -527,6 +570,7 @@ function renderSandBallast() {
       ["none", "Not attached"],
       ["empty", "Attached, empty"],
       ["sand", "Attached, filled with sand"],
+      ["cement", "Attached, filled with cement"],
     ],
     (v) => {
       sb.state = v;
@@ -545,23 +589,50 @@ function renderSandBallast() {
   }
   const readout = text("span", "");
   readout.className = "readout";
+  const filled = sb.state === "sand" || sb.state === "cement";
+  const fillVol = state.geometry?.sand_ballast?.fill_volume_m3 ?? null;
+  // Full load: sand is a fixed kg; cement is the CAD fill volume x density.
+  const fullKg = () =>
+    sb.state === "cement"
+      ? fillVol === null
+        ? null
+        : fillVol * sb.cement_density_kg_m3
+      : sb.full_sand_mass_kg;
   const show = () => {
-    const sand =
-      sb.state === "sand" ? (sb.fill_percent / 100) * sb.full_sand_mass_kg : 0;
+    const full = fullKg();
+    const fill = filled && full !== null ? (sb.fill_percent / 100) * full : 0;
     const box = sb.box_mass_kg ?? sandBoxEstimateKg();
     readout.textContent =
-      (sb.state === "sand"
-        ? `${Math.round(sb.fill_percent)}% · ${sand.toFixed(3)} kg sand`
-        : "No sand") +
+      (filled
+        ? `${Math.round(sb.fill_percent)}% · ${fill.toFixed(3)} kg ${sb.state}`
+        : "Empty") +
       (box === null
         ? ""
         : ` · box ${box.toFixed(3)} kg${sb.box_mass_kg === null ? " (estimated)" : ""}` +
-          ` · ${(sand + box).toFixed(3)} kg total`);
+          ` · ${(fill + box).toFixed(3)} kg total`);
   };
-  if (sb.state === "sand") {
+  if (sb.state === "cement") {
+    field(
+      b,
+      "Cement density · kg/m³ (2300 typical concrete; weigh a test cast)",
+      sb.cement_density_kg_m3,
+      (v) => {
+        sb.cement_density_kg_m3 = v ?? 2300;
+        renderSandBallast();
+      },
+      "number",
+    );
+  }
+  if (filled) {
+    const full = fullKg();
     const l = text(
       "label",
-      "How full · saturated sand, 100% = " + sb.full_sand_mass_kg + " kg",
+      sb.state === "cement"
+        ? "How full · cast cement, 100% = " +
+            (full === null
+              ? "box volume × density"
+              : `${(fillVol * 1e6).toFixed(0)} cm³ = ${full.toFixed(3)} kg`)
+        : "How full · saturated sand, 100% = " + sb.full_sand_mass_kg + " kg",
     );
     l.className = "sandfill";
     const r = document.createElement("input");
@@ -570,7 +641,7 @@ function renderSandBallast() {
     r.max = "100";
     r.step = "1";
     r.value = sb.fill_percent;
-    r.setAttribute("aria-label", "Sand ballast fill percentage");
+    r.setAttribute("aria-label", "Ballast box fill percentage");
     r.oninput = () => {
       sb.fill_percent = Number(r.value);
       show();
@@ -594,16 +665,20 @@ function renderSandBallast() {
   );
   check(
     b,
-    "The lid leaks: water fills the box around the sand.",
+    sb.state === "cement"
+      ? "The lid leaks: water fills the box above the cement."
+      : "The lid leaks: water fills the box around the sand.",
     sb.floods,
     (v) => (sb.floods = v),
   );
   const h = text(
     "p",
-    "Sand settles to the floor as a level layer. Sealed, the whole box displaces water and the space above the sand holds air. " +
+    (sb.state === "cement"
+      ? "Cement is cast level from the floor up and cures solid. Sealed, the whole box displaces water and any space above the cement holds air. "
+      : "Sand settles to the floor as a level layer. Sealed, the whole box displaces water and the space above the sand holds air. ") +
       (state.geometry?.sand_ballast
         ? ""
-        : "Export CAD again to add the box shape."),
+        : "Generate the model again to add the box shape."),
   );
   h.className = "hint";
   b.append(h);
@@ -842,9 +917,7 @@ $("load").onchange = async () => {
 };
 async function job(kind) {
   state.busy = true;
-  $("export").disabled = true;
-  $("solve").disabled = true;
-  $("sailrun").disabled = true;
+  updateActions();
   const rev = state.revision;
   try {
     if (kind === "solve") {
@@ -859,7 +932,7 @@ async function job(kind) {
     );
     status(
       kind === "export"
-        ? "Exporting installed CAD components. This can take several minutes…"
+        ? "Generating the model from the CAD. This can take several minutes…"
         : "Solving equilibrium and local stability…",
       false,
       "working",
@@ -871,10 +944,11 @@ async function job(kind) {
     } while (j.status === "running");
     if (j.status === "failed") throw new Error(j.message);
     if (kind === "export") {
+      clearResult(); // a new model invalidates any earlier flotation result
       await loadGeometry();
       renderForm();
       status(
-        "CAD exported. Enter the physical measurements to unlock calculation.",
+        "Model generated. Enter the physical measurements to unlock calculation.",
         false,
         "done",
       );
@@ -885,7 +959,7 @@ async function job(kind) {
       const ok = j.result.status === "equilibrium";
       status(
         ok
-          ? "Calculation complete. Compare with independent water trials."
+          ? "Calculation complete. Set the dials and press Run Scenario; compare with independent water trials."
           : (j.result.message ?? j.result.status),
         false,
         ok ? "done" : "",
@@ -893,9 +967,10 @@ async function job(kind) {
     }
   } catch (e) {
     status(e.message, true);
+    await recheckModel();
   } finally {
     state.busy = false;
-    $("export").disabled = false;
+    updateActions();
     void readiness();
   }
 }
@@ -1142,8 +1217,9 @@ renderer.domElement.addEventListener("dblclick", (e) => {
 });
 async function loadGeometry() {
   state.geometry = await api("geometry");
+  updateActions();
   if (!state.geometry.ready) {
-    status(state.geometry.message);
+    status(state.geometry.message + " Press Generate Model.");
     return;
   }
   for (const m of [...meshGroup.children]) {
@@ -1458,6 +1534,7 @@ function setWaterGauge(card, diameters, tiltDeg = 0) {
 }
 function showResult(result) {
   state.result = result;
+  updateActions();
   if (result.status !== "equilibrium") {
     $("graphs").replaceChildren();
     $("eqchoice").replaceChildren();
@@ -1647,7 +1724,139 @@ try {
 
 // ---------------------------------------------------------------- Stage 3: sailing
 // Overhead track is north-up, world x east / y north in metres, starting at 0,0.
-const sail = { scenarios: [], run: null };
+const sail = { scenarios: [], run: null, start: { lat: null, lon: null } };
+// ---- Map (eastern Mediterranean). /api/geography returns land polygons,
+// place names and the largest view already projected to metres about the
+// start, in the same frame as the track (x east, y north, start at 0,0).
+const geo = { data: null };
+async function loadGeography(lat, lon) {
+  const q = lat == null ? "" : `?lat=${lat}&lon=${lon}`;
+  try {
+    geo.data = await api("geography" + q);
+    sail.start = { lat: geo.data.start.lat, lon: geo.data.start.lon };
+  } catch (e) {
+    status("Map: " + e.message, true);
+  }
+  refreshTrack();
+}
+function setStart(lat, lon) {
+  if (geo.data && lat === sail.start.lat && lon === sail.start.lon) return;
+  sail.start = { lat, lon };
+  void loadGeography(lat, lon);
+}
+// View: "auto" = whole sea before a run, fitted to the track after one;
+// "sea" = whole sea; "zoom" = `scale` px/m centred on the turtle.
+const view = { mode: "auto", scale: 0, current: 0 };
+const MIN_VIEW_M = 50; // most zoomed in: about 50 m across
+function seaView(W, H) {
+  const e = geo.data?.view_extent_m;
+  if (!e) return null;
+  return {
+    scale: Math.min(W / (e[2] - e[0]), H / (e[3] - e[1])),
+    mx: (e[0] + e[2]) / 2,
+    my: (e[1] + e[3]) / 2,
+  };
+}
+// Scale and centre for this frame. `fit` is the auto view, `focus` the
+// turtle's position (x, y metres).
+function mapView(W, H, fit, focus) {
+  const sea = seaView(W, H);
+  let v;
+  if (view.mode === "zoom")
+    v = { scale: view.scale, mx: focus[0], my: focus[1] };
+  else if (view.mode === "sea" && sea) v = sea;
+  else v = fit ?? sea ?? { scale: 1, mx: focus[0], my: focus[1] };
+  v.P = (x, y) => [W / 2 + (x - v.mx) * v.scale, H / 2 - (y - v.my) * v.scale];
+  view.current = v.scale;
+  return v;
+}
+function zoomMap(factor) {
+  const c = $("track"),
+    W = c.clientWidth,
+    H = c.clientHeight;
+  const sea = seaView(W, H);
+  const max = Math.min(W, H) / MIN_VIEW_M;
+  const s = Math.min(max, (view.current || sea?.scale || 1) * factor);
+  if (sea && s <= sea.scale * 1.0001) view.mode = "sea";
+  else {
+    view.mode = "zoom";
+    view.scale = s;
+  }
+  refreshTrack();
+}
+$("zoomin").onclick = () => zoomMap(2);
+$("zoomout").onclick = () => zoomMap(0.5);
+$("zoomsea").onclick = () => {
+  view.mode = "sea";
+  refreshTrack();
+};
+function syncZoomButtons(W, H) {
+  const sea = seaView(W, H);
+  $("zoomin").disabled = view.current >= Math.min(W, H) / MIN_VIEW_M - 1e-9;
+  $("zoomout").disabled = !sea || view.current <= sea.scale * 1.0001;
+  $("zoomsea").disabled = !sea;
+}
+// Land, coast and place names under the track.
+function drawMap(g, v, W, H) {
+  const d = geo.data;
+  if (!d) return;
+  g.fillStyle = "#ece6d3";
+  g.strokeStyle = "#a89d7c";
+  g.lineWidth = 1;
+  g.beginPath();
+  for (const poly of d.land)
+    for (const ring of poly) {
+      ring.forEach(([x, y], i) => {
+        const [px, py] = v.P(x, y);
+        if (i) g.lineTo(px, py);
+        else g.moveTo(px, py);
+      });
+      g.closePath();
+    }
+  g.fill("evenodd");
+  g.stroke();
+  // Place names; skip any that would overlap one already drawn.
+  g.font = "10px Mulish, sans-serif";
+  const taken = [];
+  for (const pl of d.places) {
+    const [px, py] = v.P(pl.x_m, pl.y_m);
+    // Off screen, or on the caption/key row along the bottom: skip.
+    if (px < -40 || px > W + 40 || py < -10 || py > H - 26) continue;
+    const w = g.measureText(pl.name).width;
+    const box = [px + 5, py - 11, px + 9 + w, py + 3];
+    if (taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]))
+      continue;
+    taken.push(box);
+    g.fillStyle = "#6b5f45";
+    g.beginPath();
+    g.arc(px, py, 2.2, 0, 2 * Math.PI);
+    g.fill();
+    g.fillText(pl.name, px + 6, py - 1);
+  }
+}
+// North-up grid with its spacing in the bottom-left caption.
+function drawGrid(g, v, W, H) {
+  const step = niceStep(Math.min(W, H) / v.scale);
+  g.strokeStyle = "rgba(120,160,170,0.35)";
+  g.lineWidth = 1;
+  const x0 = v.mx - W / v.scale / 2,
+    y0 = v.my - H / v.scale / 2;
+  for (let gx = Math.floor(x0 / step) * step; gx < x0 + W / v.scale; gx += step) {
+    const [px] = v.P(gx, 0);
+    g.beginPath();
+    g.moveTo(px, 0);
+    g.lineTo(px, H);
+    g.stroke();
+  }
+  for (let gy = Math.floor(y0 / step) * step; gy < y0 + H / v.scale; gy += step) {
+    const [, py] = v.P(0, gy);
+    g.beginPath();
+    g.moveTo(0, py);
+    g.lineTo(W, py);
+    g.stroke();
+  }
+  return step;
+}
 const deg = Math.PI / 180;
 const fmt = (v, d = 1) => (v == null ? "—" : Number(v).toFixed(d));
 // ---- Dials.
@@ -1750,9 +1959,23 @@ const CUSTOM_DEFAULT = {
     { t_s: 900, servo_pos: 90 },
   ],
 };
-// Trip time as m:ss.
-const clock = (t) =>
-  `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, "0")}`;
+// Trip time as m:ss; h:mm:ss past an hour; "2 d 14:30" past a day.
+const pad2 = (v) => String(v).padStart(2, "0");
+const clock = (t) => {
+  t = Math.round(t);
+  if (t < 3600) return `${Math.floor(t / 60)}:${pad2(t % 60)}`;
+  const h = Math.floor(t / 3600),
+    m = Math.floor((t % 3600) / 60);
+  if (t < 86400) return `${h}:${pad2(m)}:${pad2(t % 60)}`;
+  return `${Math.floor(h / 24)} d ${pad2(h % 24)}:${pad2(m)}`;
+};
+// Distances: metres below 1 km, km above.
+const dist = (m) =>
+  m >= 1000 ? `${fmt(m / 1000, m >= 10000 ? 0 : 1)} km` : `${fmt(m, 0)} m`;
+const latlon = (lat, lon) =>
+  lat == null
+    ? ""
+    : `${fmt(Math.abs(lat), 4)}° ${lat >= 0 ? "N" : "S"} ${fmt(Math.abs(lon), 4)}° ${lon >= 0 ? "E" : "W"}`;
 const compassName = (v) => COMPASS[Math.round(v / 45) % 8];
 const wrap = (v) => ((Math.round(v) % 360) + 360) % 360;
 // Servo mapping from physics/hydrodynamics.yaml (loaded below); these are its
@@ -1994,7 +2217,8 @@ function makeKnob(el, { label, kind, colour, min = 1, max = 60, onChange }) {
 const syncSailChange = () => {
   // The change dial matters only if the change happens before the trip ends.
   const t = knobs.timer.value,
-    d = knobs.duration.value;
+    d = tripSeconds() / 60;
+  knobs.duration.setDisabled($("sc_voyage").value !== "0");
   knobs.sail1.setDisabled(t === 0 || t >= d);
   $("timer_hint").textContent =
     t === 0
@@ -2003,6 +2227,14 @@ const syncSailChange = () => {
         ? "This is after the trip ends, so the sail never changes."
         : `The sail moves ${t} min into the trip.`;
 };
+// Trip length in seconds: the minutes dial, or the Voyage menu when set.
+const MAX_VOYAGE_S = 30 * 86400;
+function tripSeconds() {
+  const v = $("sc_voyage").value;
+  if (v === "landfall") return MAX_VOYAGE_S;
+  return Number(v) > 0 ? Number(v) : knobs.duration.value * 60;
+}
+$("sc_voyage").addEventListener("change", () => syncSailChange());
 const knobs = {
   heading: makeKnob($("k_heading"), {
     label: "Bow points at start",
@@ -2070,7 +2302,21 @@ function scenarioToForm(sc) {
   knobs.sail0.set(servoToSail(first.servo_pos));
   knobs.timer.set(change ? Math.round(change.t_s / 60) : 0);
   knobs.sail1.set(servoToSail((change ?? first).servo_pos));
-  knobs.duration.set(Math.round(sc.duration_s / 60));
+  knobs.duration.set(Math.min(60, Math.max(1, Math.round(sc.duration_s / 60))));
+  // Over an hour: the nearest Voyage choice.
+  const voyage = $("sc_voyage");
+  if (sc.until_landfall) voyage.value = "landfall";
+  else if (sc.duration_s <= 3600) voyage.value = "0";
+  else {
+    const opts = [...voyage.options].filter((o) => Number(o.value) > 0);
+    voyage.value = opts.reduce((a, o) =>
+      Math.abs(Number(o.value) - sc.duration_s) <
+      Math.abs(Number(a.value) - sc.duration_s)
+        ? o
+        : a,
+    ).value;
+  }
+  if (sc.start_lat != null) setStart(sc.start_lat, sc.start_lon);
   syncSailChange();
   $("sc_description").textContent = sc.description ?? "";
   refreshTrack();
@@ -2088,7 +2334,7 @@ function formToScenario() {
       throw new Error(`${name} must be 0 to ${SPEED_MAX[id]} m/s`);
     return v;
   };
-  const duration = knobs.duration.value * 60,
+  const duration = tripSeconds(),
     change = knobs.timer.value * 60;
   const schedule = [{ t_s: 0, servo_pos: sailToServo(knobs.sail0.value) }];
   if (change > 0 && change < duration)
@@ -2099,8 +2345,14 @@ function formToScenario() {
     name: base.name ?? "Custom",
     description: base.description ?? sail.customFrom ?? "",
     duration_s: duration,
-    // Long trips are sampled every second, short ones every half second.
+    until_landfall: $("sc_voyage").value === "landfall",
+    // Physics step: 1 s on long trips, 0.5 s on short ones. On voyages the
+    // engine thins the output itself (at most 20000 samples).
     dt_s: duration > 1200 ? 1 : 0.5,
+    geography: "eastern_med",
+    ...(sail.start.lat != null
+      ? { start_lat: sail.start.lat, start_lon: sail.start.lon }
+      : {}),
     heading_deg: knobs.heading.value,
     initial_speed_mps: base.initial_speed_mps ?? 0,
     wind_from_deg: knobs.wind.value,
@@ -2127,6 +2379,7 @@ async function loadScenarios() {
     status("Coefficients: " + e.message, true);
   }
   sail.scenarios = await api("scenarios");
+  await loadGeography(sail.start.lat, sail.start.lon);
   const custom = text("option", "Custom (your own settings)");
   custom.value = CUSTOM;
   $("scenario").replaceChildren(
@@ -2189,8 +2442,12 @@ $("sailrun").onclick = async () => {
     status(e.message, true);
     return;
   }
+  if (!floated()) {
+    status("Calculate flotation first: a scenario sails from that float pose.", true);
+    return;
+  }
   state.busy = true;
-  for (const id of ["export", "solve", "sailrun"]) $(id).disabled = true;
+  updateActions();
   const rev = state.revision;
   try {
     const { job_id } = await api("sail/run", "POST", {
@@ -2213,23 +2470,28 @@ $("sailrun").onclick = async () => {
       return;
     }
     showSail(j.result);
+    const finished = ["complete", "landfall"].includes(j.result.status);
     status(
-      j.result.status === "complete"
-        ? "Sailing run complete. Coefficients are uncalibrated: treat speeds and turn rates as indicative."
-        : "Run stopped early: " + j.result.message,
-      j.result.status !== "complete",
-      j.result.status === "complete" ? "done" : "",
+      j.result.status === "landfall"
+        ? `Landfall near ${j.result.landfall.near.name} after ${clock(j.result.landfall.t_s)}. Wind and current are uniform and coefficients uncalibrated: an indicative track only.`
+        : finished
+          ? "Sailing run complete. Coefficients are uncalibrated: treat speeds and turn rates as indicative."
+          : "Run stopped early: " + j.result.message,
+      !finished,
+      finished ? "done" : "",
     );
   } catch (e) {
     status(e.message, true);
+    await recheckModel();
   } finally {
     state.busy = false;
-    $("export").disabled = false;
+    updateActions();
     void readiness();
   }
 };
 function showSail(run) {
   sail.run = run;
+  view.mode = "auto";
   const n = run.samples.t_s.length;
   $("sailresult").hidden = false;
   $("sailtimebar").hidden = false;
@@ -2254,12 +2516,15 @@ function showSail(run) {
   );
   const d = run.destination;
   $("destsummary").classList.remove("idle");
+  $("destsummary").classList.add("hasrun");
   if (!d)
     $("destsummary").textContent =
-      `Run complete: ${clock(run.samples.t_s[n - 1])} sailed. No destination was set.`;
+      run.landfall
+        ? "No destination was set."
+        : `Run complete: ${clock(run.samples.t_s[n - 1])} sailed. No destination was set.`;
   else {
     const sc = run.scenario;
-    const where = `${fmt(sc.destination_distance_m, 0)} m ${compassName(wrap(sc.destination_bearing_deg))}`;
+    const where = `${dist(sc.destination_distance_m)} ${compassName(wrap(sc.destination_bearing_deg))}`;
     const end = run.samples.t_s[n - 1];
     $("destsummary").textContent = d.arrived
       ? run.stopped_at_destination
@@ -2267,6 +2532,10 @@ function showSail(run) {
         : `Reached the destination (${where}, within ${d.arrival_radius_m} m) at ${clock(d.arrival_t_s)}. Nothing stops it, so it sailed on to the end of the trip at ${clock(end)}, ending ${fmt(d.final_m, 0)} m from it. Tick "End the trip when it arrives" to stop there.`
       : `Did not reach the destination (${where}). Closest approach ${fmt(d.closest_m, 1)} m at ${clock(d.closest_t_s)}; ${fmt(d.final_m, 1)} m away when the trip ended at ${clock(end)}.`;
   }
+  const lf = run.landfall;
+  if (lf)
+    $("destsummary").textContent +=
+      ` Landfall after ${clock(lf.t_s)} at ${latlon(lf.lat, lf.lon)}, ${dist(lf.near.distance_m)} from ${lf.near.name}. The trip ends on the coast.`;
   $("destsummary").classList.toggle("arrived", !!d?.arrived);
   $("destsummary").classList.toggle("idle", !d); // neutral when no destination
   updateSail();
@@ -2286,8 +2555,9 @@ function updateSail() {
     `apparent wind ${fmt(s.apparent_wind_mps[k], 1)} m/s from ${fmt(s.apparent_wind_from_deg[k], 0)}° off the bow · ` +
     `heel ≈ ${fmt(s.heel_estimate_deg[k])}°` +
     (run.destination
-      ? ` · ${fmt(run.destination.distance_m[k])} m to destination`
-      : "");
+      ? ` · ${dist(run.destination.distance_m[k])} to destination`
+      : "") +
+    (s.lat?.[k] != null ? ` · ${latlon(s.lat[k], s.lon[k])}` : "");
   // Heading plotted within ±180° of the start heading, so passing north
   // doesn't jump between 0 and 360 (e.g. start 0: 350° plots as −10°).
   const h0 = run.scenario.heading_deg;
@@ -2541,8 +2811,8 @@ function dropSailRun() {
   sail.run = null;
   $("sailresult").hidden = true;
   $("sailtimebar").hidden = true;
-  $("destsummary").textContent = "Set the dials, then run the scenario.";
   $("destsummary").className = "destsummary idle";
+  $("destsummary").textContent = idleSummary();
   refreshTrack();
 }
 function refreshTrack() {
@@ -2555,30 +2825,24 @@ function drawPreview() {
   if (!knobs?.heading) return;
   const { g, W, H } = trackCanvas();
   if (!W || !H) return;
-  const cx = W / 2,
-    cy = H / 2,
-    r = 24;
-  g.strokeStyle = "#cfe0e2";
-  g.lineWidth = 1;
-  for (let x = cx % 40; x < W; x += 40) {
-    g.beginPath();
-    g.moveTo(x, 0);
-    g.lineTo(x, H);
-    g.stroke();
-  }
-  for (let y = cy % 40; y < H; y += 40) {
-    g.beginPath();
-    g.moveTo(0, y);
-    g.lineTo(W, y);
-    g.stroke();
-  }
+  // The map under the preview: whole sea until zoomed, start at 0,0.
+  const v = mapView(W, H, null, [0, 0]);
+  drawGrid(g, v, W, H);
+  drawMap(g, v, W, H);
+  syncZoomButtons(W, H);
+  // A smaller turtle on the whole-sea map, where it is only a marker.
+  const [cx, cy] = v.P(0, 0),
+    r = view.mode === "zoom" ? 24 : 14;
+  const gridStep = Math.min(W, H) / v.scale;
   const speed = (id) => {
     const v = Number($(id).value);
     return Number.isFinite(v) ? v : 0;
   };
   const wind = { from: knobs.wind.value, v: speed("sc_wind_speed") },
     cur = { from: knobs.current.value, v: speed("sc_cur_speed") };
-  const reach = Math.min(W, H) / 2 - 14;
+  // Room for the arrows: up to the nearest edge from the turtle (which sits
+  // off-centre on the whole-sea map), but never squeezed below 110 px.
+  const reach = Math.max(110, Math.min(cx, W - cx, cy, H - cy) - 14);
   // Arrow from the upwind (up-current) side toward the turtle. Its length
   // grows with the square root of speed (so light winds stay visible under
   // the 30 m/s cap): full length (to the edge of the view) at the cap.
@@ -2703,6 +2967,17 @@ function drawPreview() {
     10,
     H - 10,
   );
+  if (geo.data)
+    g.fillText(
+      `grid ${dist(niceStep(gridStep))} · ` +
+        `Start ${latlon(sail.start.lat, sail.start.lon)}` +
+        (geo.data.start.lat === geo.data.default_start.lat &&
+        geo.data.start.lon === geo.data.default_start.lon
+          ? ` · ${geo.data.default_start.label}`
+          : ""),
+      10,
+      H - 26,
+    );
 }
 function drawTrack(run, k) {
   const { g, W, H } = trackCanvas();
@@ -2720,40 +2995,21 @@ function drawTrack(run, k) {
     y0 = Math.min(...ys),
     y1 = Math.max(...ys);
   const span = Math.max(x1 - x0, y1 - y0, 2);
-  const mx = (x0 + x1) / 2,
-    my = (y0 + y1) / 2,
-    margin = 40;
-  const scale = Math.min((W - 2 * margin) / span, (H - 2 * margin) / span);
-  const P = (x, y) => [W / 2 + (x - mx) * scale, H / 2 - (y - my) * scale];
-  // Grid.
-  const step = niceStep(span);
-  g.strokeStyle = "#c3d7d9";
-  g.lineWidth = 1;
+  const margin = 40;
+  // Auto view: fitted to the track (and destination), as before the map.
+  const fit = {
+    scale: Math.min((W - 2 * margin) / span, (H - 2 * margin) / span),
+    mx: (x0 + x1) / 2,
+    my: (y0 + y1) / 2,
+  };
+  const v = mapView(W, H, fit, [s.x_m[k], s.y_m[k]]);
+  const { P, scale } = v;
+  const step = drawGrid(g, v, W, H);
+  drawMap(g, v, W, H);
+  syncZoomButtons(W, H);
   g.font = "11px Mulish, sans-serif";
   g.fillStyle = "#4d6f73";
-  for (
-    let gx = Math.floor((mx - W / scale / 2) / step) * step;
-    gx < mx + W / scale / 2;
-    gx += step
-  ) {
-    const [px] = P(gx, 0);
-    g.beginPath();
-    g.moveTo(px, 0);
-    g.lineTo(px, H);
-    g.stroke();
-  }
-  for (
-    let gy = Math.floor((my - H / scale / 2) / step) * step;
-    gy < my + H / scale / 2;
-    gy += step
-  ) {
-    const [, py] = P(0, gy);
-    g.beginPath();
-    g.moveTo(0, py);
-    g.lineTo(W, py);
-    g.stroke();
-  }
-  g.fillText(`grid ${step} m · north up`, 8, H - 8);
+  g.fillText(`grid ${dist(step)} · north up`, 8, H - 8);
   // Destination: amber ring = arrival radius.
   const AMBER = "#b07a12";
   if (dest) {
@@ -2815,6 +3071,19 @@ function drawTrack(run, k) {
     turtle(...P(s.x_m[i], s.y_m[i]), 4, s.heading_deg[i], s.sail_deg[i], 1);
   dot(...P(0, 0), "#2e9a4e");
   dot(...P(s.x_m[n - 1], s.y_m[n - 1]), "#c9473a");
+  // Landfall: the trip ended on the coast.
+  if (run.landfall) {
+    const [lx, ly] = P(run.landfall.x_m, run.landfall.y_m);
+    g.font = "600 11px Mulish, sans-serif";
+    const label = `landfall near ${run.landfall.near.name} · ${clock(run.landfall.t_s)}`;
+    const w = g.measureText(label).width;
+    const tx = lx + 10 + w > W - 4 ? lx - 10 - w : lx + 10;
+    g.fillStyle = "rgba(251,252,247,0.85)";
+    g.fillRect(tx - 3, ly - 20, w + 6, 16);
+    g.fillStyle = "#8c2f25";
+    g.fillText(label, tx, ly - 8);
+    g.font = "11px Mulish, sans-serif";
+  }
   // The turtle at the slider's time.
   turtle(...P(s.x_m[k], s.y_m[k]), 9, s.heading_deg[k], s.sail_deg[k], 2);
   drawCompassRose(g, W - 42, 32);
@@ -2873,3 +3142,372 @@ function drawTrack(run, k) {
     );
 }
 loadScenarios().catch((e) => status("Scenarios: " + e.message, true));
+
+// ---- Measurement guide modal ------------------------------------------------
+// docs/buoyancy_measurements.md is served as text/plain at /measurement-guide.
+// A small Markdown subset (headings, paragraphs, lists, tables, bold, code,
+// links) is rendered here: no external library, so it still works offline.
+// Everything is HTML-escaped before inline markup is applied.
+const escapeHtml = (s) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function mdInline(s) {
+  const code = [];
+  s = escapeHtml(s).replace(/`([^`]+)`/g, (_, c) => {
+    code.push(c);
+    return `\u0000${code.length - 1}\u0000`;
+  });
+  s = s
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(
+      /\[([^\]]+)\]\(([^)\s]+)\)/g,
+      (_, t, u) =>
+        /^https?:\/\//.test(u)
+          ? `<a href="${u}" target="_blank" rel="noopener">${t}</a>`
+          : t,
+    )
+    .replace(
+      /(^|[\s(])(https?:\/\/[^\s)<]+)/g,
+      '$1<a href="$2" target="_blank" rel="noopener">$2</a>',
+    );
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${code[i]}</code>`);
+}
+function renderMarkdown(src) {
+  const lines = src.replace(/\r/g, "").split("\n");
+  const out = [];
+  let i = 0;
+  const isTable = (l) => /^\s*\|.*\|\s*$/.test(l);
+  const isItem = (l) => /^\s*[-*]\s+/.test(l);
+  const cells = (l) =>
+    l.trim().replace(/^\||\|$/g, "").split("|").map((c) => mdInline(c.trim()));
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+    const h = /^(#{1,4})\s+(.*)$/.exec(line);
+    if (h) {
+      // The dialog title is the h2; shift document levels down one.
+      const n = Math.min(h[1].length + 1, 5);
+      out.push(`<h${n}>${mdInline(h[2])}</h${n}>`);
+      i++;
+    } else if (isTable(line)) {
+      const rows = [];
+      while (i < lines.length && isTable(lines[i])) rows.push(lines[i++]);
+      const body = rows.filter((r, k) => !(k === 1 && /^[\s|:-]+$/.test(r)));
+      const [head, ...rest] = body;
+      out.push(
+        '<div class="guidetable"><table><thead><tr>' +
+          cells(head).map((c) => `<th>${c}</th>`).join("") +
+          "</tr></thead><tbody>" +
+          rest
+            .map(
+              (r) =>
+                "<tr>" + cells(r).map((c) => `<td>${c}</td>`).join("") + "</tr>",
+            )
+            .join("") +
+          "</tbody></table></div>",
+      );
+    } else if (isItem(line)) {
+      const items = [];
+      while (i < lines.length && (isItem(lines[i]) || /^\s{2,}\S/.test(lines[i]))) {
+        if (isItem(lines[i])) items.push(lines[i].replace(/^\s*[-*]\s+/, ""));
+        else items[items.length - 1] += " " + lines[i].trim();
+        i++;
+      }
+      out.push("<ul>" + items.map((t) => `<li>${mdInline(t)}</li>`).join("") + "</ul>");
+    } else {
+      const para = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() &&
+        !/^#{1,4}\s/.test(lines[i]) &&
+        !isTable(lines[i]) &&
+        !isItem(lines[i])
+      )
+        para.push(lines[i++].trim());
+      out.push(`<p>${mdInline(para.join(" "))}</p>`);
+    }
+  }
+  return out.join("\n");
+}
+let guideLoaded = false;
+$("guidelink").onclick = async (ev) => {
+  ev.preventDefault();
+  const dlg = $("guidedialog");
+  dlg.showModal();
+  if (guideLoaded) return;
+  const body = $("guidebody");
+  body.replaceChildren(text("p", "Loading the guide…"));
+  try {
+    const r = await fetch("/measurement-guide", { cache: "no-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    let md = await r.text();
+    // The first "# Title" duplicates the dialog heading.
+    md = md.replace(/^#\s+.*\n/, "");
+    body.innerHTML = renderMarkdown(md);
+    body.scrollTop = 0;
+    guideLoaded = true;
+  } catch (e) {
+    body.replaceChildren(text("p", "Could not load the guide: " + e.message));
+  }
+};
+$("guideclose").onclick = () => $("guidedialog").close();
+// Click on the backdrop (outside the panel) closes it; Escape is native.
+$("guidedialog").addEventListener("click", (ev) => {
+  if (ev.target === ev.currentTarget) ev.currentTarget.close();
+});
+
+// ---- Self-righting check ----------------------------------------------------
+// The server (turtle_sim/core/righting.py) tips the turtle to ~600 body "up"
+// directions, floats it at each, and records the energy m g (zG - zB). The
+// turtle always turns downhill, so every low point is a pose it can rest in.
+// Gated on a successful flotation calculation, like Run Scenario; any
+// measurement change drops the result (clearResult -> dropRighting).
+function dropRighting() {
+  state.righting = null;
+  $("rightingresult").hidden = true;
+}
+$("rightrun").onclick = async () => {
+  if (!floated()) {
+    status("Calculate flotation first.", true);
+    return;
+  }
+  state.busy = true;
+  updateActions();
+  const rev = state.revision;
+  try {
+    const { job_id } = await api("righting", "POST", state.config);
+    status(
+      "Tipping the turtle to every orientation. This takes a few minutes…",
+      false,
+      "working",
+    );
+    let j;
+    do {
+      await new Promise((r) => setTimeout(r, 1500));
+      j = await api("jobs/" + job_id);
+    } while (j.status === "running");
+    if (j.status === "failed") throw new Error(j.message);
+    if (rev !== state.revision) {
+      status("Measurements changed during the check. Old result discarded.");
+      return;
+    }
+    showRighting(j.result);
+    status(
+      j.result.verdict === "self_rights"
+        ? "Self-righting check complete: it rights itself from every orientation (calm water)."
+        : "Self-righting check complete: it can come to rest tipped. See the self-righting panel.",
+      false,
+      "done",
+    );
+  } catch (e) {
+    status(e.message, true);
+    await recheckModel();
+  } finally {
+    state.busy = false;
+    updateActions();
+    void readiness();
+  }
+};
+// Map position of a body up direction u: distance from the centre = tilt
+// (0 upright .. 180 upside down); direction = the body side that went down,
+// drawn as seen from above with the bow at the top (port left, starboard right).
+function rightingXY(u, R) {
+  const tilt = Math.acos(Math.max(-1, Math.min(1, u[2])));
+  const h = Math.hypot(u[0], u[1]) || 1;
+  const r = (tilt / Math.PI) * R;
+  return [(u[1] / h) * r, (u[0] / h) * r]; // down = -u: bow down -> top, port down -> left
+}
+function rightingFromXY(x, y, R) {
+  const r = Math.hypot(x, y);
+  if (r > R) return null;
+  const tilt = (r / R) * Math.PI;
+  const s = Math.sin(tilt);
+  return r < 1e-9 ? [0, 0, 1] : [(y / r) * s, (x / r) * s, Math.cos(tilt)];
+}
+// Sequential one-hue ramp (light = low energy, dark = high).
+const RIGHTING_RAMP = [
+  "#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7", "#3987e5",
+  "#2a78d6", "#256abf", "#1c5cab", "#184f95", "#104281", "#0d366b",
+];
+function poseWords(p) {
+  const d = p.description;
+  return `${d[0].toUpperCase()}${d.slice(1)} · tilted ${Math.round(p.tilt_deg)}°`;
+}
+function showRighting(r) {
+  state.righting = r;
+  $("rightingresult").hidden = false;
+  const v = $("rightingverdict");
+  const traps = r.traps.length;
+  v.className = "rightingverdict" + (r.verdict === "self_rights" ? " ok" : "");
+  v.textContent =
+    r.verdict === "self_rights"
+      ? "✓ Rights itself from every orientation: upright is its only resting pose."
+      : r.verdict === "tipped"
+        ? "✕ It has no upright resting pose: it settles tilted even in calm water."
+        : `✕ Can get stuck: ${traps} resting pose${traps === 1 ? "" : "s"} besides upright.`;
+  // Pose list: upright first (if it is a resting pose), then the traps.
+  const list = $("rightingposes");
+  list.replaceChildren();
+  const weight = r.mass_kg * 9.80665;
+  let n = 0;
+  for (const p of r.poses) {
+    const li = document.createElement("li");
+    const mark = text("span", p.tilt_deg < 15 ? "✓" : String(++n));
+    mark.className = "mark" + (p.tilt_deg < 15 ? " good" : "");
+    const body = document.createElement("div");
+    body.append(text("strong", p.tilt_deg < 15 ? "Upright" : poseWords(p)));
+    const note =
+      p.tilt_deg < 15
+        ? p.lowest
+          ? "Its lowest-energy pose."
+          : `Resting pose, ${p.energy_above_lowest_j.toFixed(2)} J above the lowest.`
+        : p.escape_j == null
+          ? "Its lowest-energy pose: it would settle here."
+          : `Needs ${p.escape_j.toFixed(2)} J to roll out (like lifting the turtle ${((p.escape_j / weight) * 1000).toFixed(1)} mm). A wave can knock it out; calm water will not.`;
+    body.append(text("small", note));
+    li.append(mark, body);
+    list.append(li);
+  }
+  $("rightingwarnings").replaceChildren(
+    ...r.warnings.map((w) => text("li", w)),
+  );
+  drawRightingMap();
+}
+function drawRightingMap() {
+  const r = state.righting;
+  if (!r) return;
+  const canvas = $("rightingmap");
+  const dpr = window.devicePixelRatio || 1;
+  const css = canvas.clientWidth || 300;
+  canvas.width = css * dpr;
+  canvas.height = css * dpr;
+  const g = canvas.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, css, css);
+  const c = css / 2,
+    R = c - 26;
+  const pts = r.points; // [ux, uy, uz, energy above lowest]
+  const emax = Math.max(...pts.map((p) => p[3])) || 1;
+  // Raster: each pixel takes the energy of the nearest sampled orientation,
+  // clipped to the disc so the edge stays round.
+  g.save();
+  g.beginPath();
+  g.arc(c, c, R, 0, 2 * Math.PI);
+  g.clip();
+  const step = 2;
+  for (let py = -R; py <= R; py += step)
+    for (let px = -R; px <= R; px += step) {
+      const u = rightingFromXY(px, py, R);
+      if (!u) continue;
+      let best = -2,
+        e = 0;
+      for (const p of pts) {
+        const d = p[0] * u[0] + p[1] * u[1] + p[2] * u[2];
+        if (d > best) {
+          best = d;
+          e = p[3];
+        }
+      }
+      g.fillStyle =
+        RIGHTING_RAMP[
+          Math.min(
+            RIGHTING_RAMP.length - 1,
+            Math.floor((e / emax) * RIGHTING_RAMP.length),
+          )
+        ];
+      g.fillRect(c + px - step / 2, c + py - step / 2, step + 0.5, step + 0.5);
+    }
+  g.restore();
+  // Tilt rings and side labels (recessive).
+  g.strokeStyle = "rgba(255,255,255,0.55)";
+  g.lineWidth = 1;
+  g.font = "10px Mulish, sans-serif";
+  g.fillStyle = "#456555";
+  g.textAlign = "center";
+  for (const deg of [45, 90, 135, 180]) {
+    g.beginPath();
+    g.arc(c, c, (deg / 180) * R, 0, 2 * Math.PI);
+    g.stroke();
+  }
+  g.fillText("90°", c + 4, c - R / 2 - 3);
+  g.fillText("bow down", c, 12);
+  g.fillText("stern down", c, css - 4);
+  g.save();
+  g.translate(10, c);
+  g.rotate(-Math.PI / 2);
+  g.fillText("port down", 0, 0);
+  g.restore();
+  g.save();
+  g.translate(css - 10, c);
+  g.rotate(Math.PI / 2);
+  g.fillText("starboard down", 0, 0);
+  g.restore();
+  // Resting poses: green check = upright, numbered red = traps.
+  let n = 0;
+  for (const p of r.poses) {
+    const good = p.tilt_deg < 15;
+    const [x, y] = rightingXY(p.up_body, R);
+    g.beginPath();
+    g.arc(c + x, c + y, 9, 0, 2 * Math.PI);
+    g.fillStyle = good ? "#2e9a4e" : "#c0392b";
+    g.fill();
+    g.lineWidth = 2;
+    g.strokeStyle = "#fff";
+    g.stroke();
+    g.fillStyle = "#fff";
+    g.font = "bold 10px Mulish, sans-serif";
+    g.fillText(good ? "✓" : String(++n), c + x, c + y + 3.5);
+  }
+  canvas._righting = { c, R, css };
+}
+$("rightingmap").addEventListener("mousemove", (ev) => {
+  const r = state.righting,
+    canvas = $("rightingmap"),
+    geo = canvas._righting,
+    tip = $("rightingtip");
+  if (!r || !geo) return;
+  const box = canvas.getBoundingClientRect();
+  const x = ev.clientX - box.left - geo.c,
+    y = ev.clientY - box.top - geo.c;
+  const u = rightingFromXY(x, y, geo.R);
+  if (!u) {
+    tip.hidden = true;
+    return;
+  }
+  let best = -2,
+    hit = null;
+  for (const p of r.points) {
+    const d = p[0] * u[0] + p[1] * u[1] + p[2] * u[2];
+    if (d > best) {
+      best = d;
+      hit = p;
+    }
+  }
+  const tilt = (Math.acos(Math.max(-1, Math.min(1, u[2]))) * 180) / Math.PI;
+  const side =
+    tilt < 8
+      ? "upright"
+      : tilt > 172
+        ? "upside down"
+        : Math.abs(u[0]) >= Math.abs(u[1])
+          ? u[0] < 0
+            ? "bow down"
+            : "stern down"
+          : u[1] < 0
+            ? "port side down"
+            : "starboard side down";
+  tip.innerHTML = "";
+  tip.append(
+    text("div", `Tilted ${Math.round(tilt)}° · ${side}`),
+    text("div", `Energy +${hit[3].toFixed(2)} J above the lowest pose`),
+  );
+  tip.style.left = ev.clientX - box.left + "px";
+  tip.style.top = ev.clientY - box.top + "px";
+  tip.hidden = false;
+});
+$("rightingmap").addEventListener("mouseleave", () => {
+  $("rightingtip").hidden = true;
+});
+window.addEventListener("resize", () => drawRightingMap());
