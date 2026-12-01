@@ -1,10 +1,10 @@
 {
-  "_comment": "Renderable targets for the Turtle Body build system. 'src' is the editable source (lib/ + src/); 'out' is the generated, committed, self-contained bundle. Until the src/ layer exists for a target, build.py skips it and lint/test/baseline operate on 'out'. Each render lists the -D defines to pass; 'export_stl' marks the PLA parts that build/export_stl.py writes by default (matches the historical stls_v1/ set).",
+  "_comment": "Renderable targets for the Turtle Body build system. 'src' is the editable source (lib/ + src/); 'out' is the generated, committed, self-contained bundle. Until the src/ layer exists for a target, build.py skips it and lint/test/baseline operate on 'out'. Each render lists the -D defines to pass; 'export_stl' marks the PLA parts that build/export_stl.py writes by default (matches the historical stls_v1.1/ set).",
   "targets": [
     {
       "id": "control_cap",
       "src": "src/components/Bottle_Control_Cap.scad",
-      "out": "scads_v1/Bottle_Control_Cap.scad",
+      "out": "scads_v1.1/Bottle_Control_Cap.scad",
       "renders": [
         { "name": "default", "defines": {}, "export_stl": true, "stl": "Bottle_Control_Cap" }
       ]
@@ -12,7 +12,7 @@
     {
       "id": "control_cage",
       "src": "src/components/Bottle_Control_Cage.scad",
-      "out": "scads_v1/Bottle_Control_Cage.scad",
+      "out": "scads_v1.1/Bottle_Control_Cage.scad",
       "renders": [
         { "name": "print", "defines": { "part": "print" }, "export_stl": true, "stl": "Bottle_Control_Cage" },
         { "name": "upright", "defines": { "part": "upright" } }
@@ -21,7 +21,7 @@
     {
       "id": "sail_shaft",
       "src": "src/components/Bottle_Sail_Shaft.scad",
-      "out": "scads_v1/Bottle_Sail_Shaft.scad",
+      "out": "scads_v1.1/Bottle_Sail_Shaft.scad",
       "renders": [
         { "name": "default", "defines": {}, "export_stl": false, "stl": "Bottle_Sail_Shaft" }
       ]
@@ -29,7 +29,7 @@
     {
       "id": "silicone_ring_mold",
       "src": "src/components/Silicone_Ring_Mold.scad",
-      "out": "scads_v1/Silicone_Ring_Mold.scad",
+      "out": "scads_v1.1/Silicone_Ring_Mold.scad",
       "renders": [
         { "name": "mold", "defines": { "part": "mold" }, "export_stl": true, "stl": "Silicone_Ring_Mold" },
         { "name": "mold_bottom", "defines": { "part": "mold_bottom" }, "export_stl": true, "stl": "Silicone_Ring_Mold_bottom" },
@@ -41,7 +41,7 @@
     {
       "id": "ballast_fin",
       "src": "src/components/Turtle_Bottom_Ballast_Fin.scad",
-      "out": "scads_v1/Turtle_Bottom_Ballast_Fin.scad",
+      "out": "scads_v1.1/Turtle_Bottom_Ballast_Fin.scad",
       "renders": [
         { "name": "assembly", "defines": { "part": "assembly" } },
         { "name": "core_slat", "defines": { "part": "core_slat" } },
@@ -53,7 +53,7 @@
     {
       "id": "ecojoiner",
       "src": "src/components/Turtle_Core_Ecojoiner.scad",
-      "out": "scads_v1/Turtle_Core_Ecojoiner.scad",
+      "out": "scads_v1.1/Turtle_Core_Ecojoiner.scad",
       "renders": [
         { "name": "default", "defines": {} }
       ]
@@ -61,7 +61,7 @@
     {
       "id": "rear_fin",
       "src": "src/components/Turtle_Rear_Fin.scad",
-      "out": "scads_v1/Turtle_Rear_Fin.scad",
+      "out": "scads_v1.1/Turtle_Rear_Fin.scad",
       "renders": [
         { "name": "assembly", "defines": { "part": "assembly", "show_solar_panel": false, "show_bottle_mockup": false } },
         { "name": "fin", "defines": { "part": "fin" } },
@@ -73,7 +73,7 @@
     {
       "id": "pressor",
       "src": "src/components/Turtle_Pressor.scad",
-      "out": "scads_v1/Turtle_Pressor.scad",
+      "out": "scads_v1.1/Turtle_Pressor.scad",
       "renders": [
         { "name": "assembly", "defines": { "part": "assembly", "show_references": false } },
         { "name": "pressor", "defines": { "part": "pressor" }, "export_stl": true, "stl": "Turtle_Pressor" }
@@ -82,7 +82,7 @@
     {
       "id": "head_fin",
       "src": "src/components/Turtle_Head_Fin.scad",
-      "out": "scads_v1/Turtle_Head_Fin.scad",
+      "out": "scads_v1.1/Turtle_Head_Fin.scad",
       "renders": [
         { "name": "assembly", "defines": { "part": "assembly", "show_bottle_mockup": false } },
         { "name": "fin", "defines": { "part": "fin" } },
@@ -92,7 +92,7 @@
     {
       "id": "sail_apparatus",
       "src": "src/components/Turtle_Sail_Apparatus.scad",
-      "out": "scads_v1/Turtle_Sail_Apparatus.scad",
+      "out": "scads_v1.1/Turtle_Sail_Apparatus.scad",
       "renders": [
         { "name": "assembly", "defines": { "part": "assembly", "show_hardware": false } },
         { "name": "top_bar_half", "defines": { "part": "top_bar_half" } },
@@ -108,7 +108,7 @@
     {
       "id": "sand_ballast_bottom",
       "src": "src/components/Sand_Ballast_Container_Bottom.scad",
-      "out": "scads_v1/Sand_Ballast_Container_Bottom.scad",
+      "out": "scads_v1.1/Sand_Ballast_Container_Bottom.scad",
       "renders": [
         { "name": "print", "defines": { "part": "print" }, "export_stl": true, "stl": "Sand_Ballast_Container_Bottom" }
       ]
@@ -116,7 +116,7 @@
     {
       "id": "sand_ballast_lid",
       "src": "src/components/Sand_Ballast_Container_Lid.scad",
-      "out": "scads_v1/Sand_Ballast_Container_Lid.scad",
+      "out": "scads_v1.1/Sand_Ballast_Container_Lid.scad",
       "renders": [
         { "name": "print", "defines": { "part": "print" }, "export_stl": true, "stl": "Sand_Ballast_Container_Lid" }
       ]
@@ -124,7 +124,7 @@
     {
       "id": "control_container",
       "src": "src/components/control_container.scad",
-      "out": "scads_v1/control_container.scad",
+      "out": "scads_v1.1/control_container.scad",
       "renders": [
         { "name": "assembly", "defines": { "part": "assembly" } },
         { "name": "plug", "defines": { "part": "plug" }, "stl": "Control_Plug" }
@@ -133,7 +133,7 @@
     {
       "id": "full_turtle",
       "src": "src/Full_Turtle.scad",
-      "out": "Full_Turtle_v1.scad",
+      "out": "Full_Turtle_v1.1.scad",
       "renders": [
         { "name": "full_turtle", "defines": { "assembly_view": "full_turtle" } },
         { "name": "top_sail", "defines": { "assembly_view": "top_sail" } },

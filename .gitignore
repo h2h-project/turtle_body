@@ -232,7 +232,7 @@ __marimo__/
 
 # OpenSCAD / render scratch
 *.stl
-!/stls_v1/**
+!/stls_v1.1/**
 /tests/_scratch/
 *.deps
 

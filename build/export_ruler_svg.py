@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export the fin calibration scale as a printable 1:1 SVG.
 
-Writes scads_v1/fin_ruler_scale_v<VERSION.json version>.svg from
+Writes scads_v1.1/fin_ruler_scale_v<VERSION.json version>.svg from
 fin_ruler_scale_2d() in lib/fin_ruler.scad -- the same ticks, labels and
 +-fr_half_range() span as the engraved fin rulers, so one print fits both the
 head (front) and the rear fin. Older fin_ruler_scale_v*.svg files are removed.
@@ -33,7 +33,7 @@ CAPTION = 7.0       # mm reserved under the scale for the caption
 def main() -> int:
     root = repo_root()
     version = read_version()
-    out = root / 'scads_v1' / f'fin_ruler_scale_v{version}.svg'
+    out = root / 'scads_v1.1' / f'fin_ruler_scale_v{version}.svg'
     with tempfile.TemporaryDirectory() as td:
         src = Path(td) / 'scale.scad'
         raw = Path(td) / 'scale.svg'
@@ -64,7 +64,7 @@ def main() -> int:
 <text x="{x + w / 2:g}" y="{cap_y + 2.3:g}" font-family="Mulish, sans-serif" font-size="1.7" text-anchor="middle">v{version} · print 100%</text>
 </svg>
 '''
-    for old in (root / 'scads_v1').glob('fin_ruler_scale_v*.svg'):
+    for old in (root / 'scads_v1.1').glob('fin_ruler_scale_v*.svg'):
         if old != out:
             old.unlink()
     out.write_text(svg)

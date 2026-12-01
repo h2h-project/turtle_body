@@ -18,7 +18,7 @@
      (6 mm envelopes), inner faces 22 mm apart, either side of the cap's
      legs, top edges 1 mm below the cap insert's lip.
    - The TOP end takes the master control cap (Bottle_Control_Cap.scad);
-     it is not drawn here. The full turtle (Full_Turtle_v1.scad) shows the
+     it is not drawn here. The full turtle (Full_Turtle_v1.1.scad) shows the
      whole stack with the cap, cage and sails.
 
  Frame: Z = 0 is the pipe's bottom end; axis on X = Y = 0.

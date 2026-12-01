@@ -1,5 +1,7 @@
 {
   "version": "7.3.0",
+  "turtle_version": "1.1",
+  "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, branch main); v1.1 is developed on branch turtle-v1.1 with outputs in Full_Turtle_v1.1.scad, scads_v1.1/, stls_v1.1/. The set-level version above keeps counting per the bump rules.",
   "updated": "2026-11-28",
   "source_commit": "015a162f2bcac592a70c50a740c1671a10352732",
   "bump_rules": {

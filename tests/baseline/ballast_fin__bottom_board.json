@@ -1,7 +1,7 @@
 {
   "target": "ballast_fin",
   "render": "bottom_board",
-  "source": "scads_v1/Turtle_Bottom_Ballast_Fin.scad",
+  "source": "scads_v1.1/Turtle_Bottom_Ballast_Fin.scad",
   "defines": {
     "part": "bottom_board"
   },

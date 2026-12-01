@@ -142,7 +142,7 @@ field data.
      mirrored about X = 0, `build/export_fin_dxf.py`).
    - Keep the sticker in step with this repo's ruler. The source of truth is
      `fin_ruler_scale_2d()` (`lib/fin_ruler.scad`), printed 1:1 by
-     `build/export_ruler_svg.py` as `scads_v1/fin_ruler_scale_v<version>.svg`
+     `build/export_ruler_svg.py` as `scads_v1.1/fin_ruler_scale_v<version>.svg`
      (±60 mm since v6.6.9). Check the master's span, tick spacing and zero against it,
      and consider having `export_ruler_svg.py` copy the generated file into
      turtle_labels the way `build/export_inventory.py` does for the inventory.

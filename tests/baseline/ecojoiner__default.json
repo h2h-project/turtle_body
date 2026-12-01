@@ -1,7 +1,7 @@
 {
   "target": "ecojoiner",
   "render": "default",
-  "source": "scads_v1/Turtle_Core_Ecojoiner.scad",
+  "source": "scads_v1.1/Turtle_Core_Ecojoiner.scad",
   "defines": {},
   "returncode": 0,
   "timed_out": false,
