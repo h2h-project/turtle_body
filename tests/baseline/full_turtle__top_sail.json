@@ -1,7 +1,7 @@
 {
   "target": "full_turtle",
   "render": "top_sail",
-  "source": "Full_Turtle_v1.scad",
+  "source": "Full_Turtle_v1.1.scad",
   "defines": {
     "assembly_view": "top_sail"
   },

@@ -1,6 +1,6 @@
 /*
  Hope Turtle head fin (front fin, v6.3.1 profile). Units: mm. License: CERN-OHL-S-2.0.
- EXPERIMENTAL -- not built, fitted or tested.
+ Built and tested; kept since v7.3.0 (no longer experimental).
  Three wooden pieces: one blue raked fin and two purple bottle-holder
  slats (above and below the front bottle). The slats bolt to the front-port
  Little John M5 clamp + collar-lock holes like the rear-fin shafts; the fin half-laps into their

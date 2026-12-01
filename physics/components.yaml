@@ -190,12 +190,15 @@ components:
   - 0.0
   notes: ''
 payloads: []
-# Printed sand ballast container (lib/sand_ballast.scad). state: none | empty | sand.
+# Printed sand ballast container (lib/sand_ballast.scad). state: none | empty | sand | cement.
+# sand: fill_percent of full_sand_mass_kg. cement: fill_percent of the CAD fill volume
+# x cement_density_kg_m3 (2300 = typical concrete; weigh a test cast).
 # box_mass_kg null = estimated from CAD plastic volume until the tray + lid are weighed.
 sand_ballast:
   state: none
   fill_percent: 100
   full_sand_mass_kg: 0.75
+  cement_density_kg_m3: 2300
   box_mass_kg: null
   floods: false
 observations: []

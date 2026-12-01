@@ -87,17 +87,39 @@ def main():
                     assert page.locator('#graphs figure').count()==2
                     assert '4.000 kg' in page.locator('#results').inner_text()
                     assert page.locator('#front').inner_text()=='—' and 'no ruler' in page.locator('#front').locator('..').inner_text()
+                    # A successful solve swaps the header action to Run Scenario.
+                    assert page.locator('#sailrun').is_visible() and page.locator('#solve').is_hidden()
+                    # Any edit clears the result, so the header falls back to Calculate Flotation.
+                    page.locator('#name').fill('Edited after solving');page.locator('#name').blur()
+                    page.wait_for_function("!document.querySelector('#solve').hidden && !document.querySelector('#solve').disabled")
+                    assert page.locator('#sailrun').is_hidden()
                     # A later edit while a solve is running must discard its old result.
                     page.locator('#solve').click()
                     page.locator('#name').fill('Edited while solving');page.locator('#name').blur()
                     page.wait_for_function("document.querySelector('#status').textContent.includes('Old result discarded')",timeout=60000)
                     assert page.locator('#graphs figure').count()==0
+                    assert page.locator('#sailrun').is_hidden()  # no scenario without a flotation result
+                    page.wait_for_function("!document.querySelector('#solve').disabled")
+                    page.locator('#solve').click()
+                    page.wait_for_function("document.querySelector('#status').textContent.includes('Calculation complete')",timeout=60000)
                     # Sailing panel: scenarios load; the synthetic box has no sail unit,
                     # so the real worker must refuse with a clear message, not crash.
                     page.keyboard.press('Escape')
                     page.wait_for_function("getComputedStyle(document.querySelector('#drawer')).visibility==='hidden'")
                     assert page.locator('#drawertoggle').get_attribute('aria-expanded')=='false'
                     assert page.locator('#scenario option').count()>=5
+                    # Map: opens on the whole sea (zoom-out disabled); + zooms in, ⤢ returns.
+                    assert page.locator('#zoomout').is_disabled() and not page.locator('#zoomin').is_disabled()
+                    page.locator('#zoomin').click()
+                    assert not page.locator('#zoomout').is_disabled()
+                    page.locator('#zoomsea').click()
+                    assert page.locator('#zoomout').is_disabled()
+                    # Self-righting check: gated on the flotation result, runs in the worker.
+                    assert not page.locator('#rightrun').is_disabled()
+                    page.locator('#rightrun').click()
+                    page.wait_for_function("document.querySelector('#status').textContent.includes('Self-righting check complete')",timeout=300000)
+                    assert page.locator('#rightingresult').is_visible()
+                    assert page.locator('#rightingposes li').count()>=1
                     page.wait_for_function("!document.querySelector('#sailrun').disabled")
                     page.locator('#sailrun').click()
                     page.wait_for_function("document.querySelector('#status').textContent.includes('sail unit')",timeout=60000)
@@ -108,7 +130,7 @@ def main():
                     assert not errors,errors
                     assert not external,external
                     browser.close()
-                print('PASS: offline browser, components drawer, measurement gating, edit/save/reload, YAML download/import, partial trials/loads, real worker solve, stale-result rejection, sailing refusal without a sail, responsive layout; no browser errors')
+                print('PASS: offline browser, components drawer, measurement gating, edit/save/reload, YAML download/import, partial trials/loads, real worker solve, stale-result rejection, self-righting check, sailing refusal without a sail, map zoom, responsive layout; no browser errors')
             finally:
                 server.terminate()
                 try:server.wait(timeout=10)

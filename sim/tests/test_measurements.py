@@ -138,6 +138,25 @@ def test_sand_ballast_states(tmp_path,monkeypatch):
     assert water_c[2]==pytest.approx(.09/2,abs=1e-4)
 
 
+def test_cement_ballast_mass_from_fill_volume(tmp_path,monkeypatch):
+    module,c,inv=sand_setup(tmp_path,monkeypatch)
+    c.sand_ballast.state='cement';c.sand_ballast.box_mass_kg=.05
+    c.sand_ballast.cement_density_kg_m3=2300
+    loads=module.sand_ballast_loads(c,inv)
+    # full: the whole fill space at the cement density, centred on the fill centroid
+    assert loads['loads'][1][0]==pytest.approx(.18**3*2300)
+    assert loads['summary']['fill_material']=='cement'
+    assert loads['summary']['total_kg']==pytest.approx(.05+.18**3*2300)
+    # half full cures as a level layer in the lower half
+    c.sand_ballast.fill_percent=50
+    kg,centre=module.sand_ballast_loads(c,inv)['loads'][1]
+    assert kg==pytest.approx(.18**3*2300/2)
+    assert centre[2]==pytest.approx(-.09/2,abs=1e-4)
+    # the sand setting is ignored for cement
+    c.sand_ballast.full_sand_mass_kg=9
+    assert module.sand_ballast_loads(c,inv)['loads'][1][0]==pytest.approx(kg)
+
+
 def test_sand_ballast_needs_export_and_frame(tmp_path,monkeypatch):
     module,c,inv=sand_setup(tmp_path,monkeypatch)
     c.sand_ballast.state='empty'

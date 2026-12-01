@@ -47,6 +47,12 @@ Represent the actuator realistically from the start: sail travel limits, movemen
 
 **Milestone:** a scenario where a fixed sail angle, wind and current produce a plausible track, and changing the sail angle changes the turning behaviour.
 
+**Geography (2026-11-25).** Runs now start at real coordinates (default 100 km off
+Gaza) on a Natural Earth map of the eastern Mediterranean. Voyages last up to 30
+days and end at landfall. The step-by-step plan from this map to a full voyage
+digital twin is `med_journey_visualer-roadmap.md`: climatological and replayed
+wind and current, ensembles, and landfall probability.
+
 ## 4. Import real-world trials from Turtle Wrangler
 
 Turtle Wrangler talks to the turtle over Bluetooth during water trials and already shows live values and journey progress. Make it the source of field data for the simulator:
@@ -136,7 +142,7 @@ field data.
      mirrored about X = 0, `build/export_fin_dxf.py`).
    - Keep the sticker in step with this repo's ruler. The source of truth is
      `fin_ruler_scale_2d()` (`lib/fin_ruler.scad`), printed 1:1 by
-     `build/export_ruler_svg.py` as `scads_v1/fin_ruler_scale_v<version>.svg`
+     `build/export_ruler_svg.py` as `scads_v1.1/fin_ruler_scale_v<version>.svg`
      (±60 mm since v6.6.9). Check the master's span, tick spacing and zero against it,
      and consider having `export_ruler_svg.py` copy the generated file into
      turtle_labels the way `build/export_inventory.py` does for the inventory.

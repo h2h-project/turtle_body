@@ -1,7 +1,7 @@
 {
   "target": "head_fin",
   "render": "slat",
-  "source": "scads_v1/Turtle_Head_Fin.scad",
+  "source": "scads_v1.1/Turtle_Head_Fin.scad",
   "defines": {
     "part": "slat"
   },

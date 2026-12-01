@@ -19,7 +19,7 @@ if needed. Installation needs internet; the running app and vendored Three.js
 0.180.0 assets need none. Stop with Ctrl+C. Python packages live in the local
 virtual environment; the existing CAD build commands remain standard-library only.
 
-1. Press **Export CAD**. Installed meshes and exact ruler positions are generated
+1. Press **Generate Model**. Installed meshes and exact ruler positions are generated
    from `src/Full_Turtle.scad`. This can take several minutes. Only one export or
    solve runs at a time; the browser stays responsive.
 2. Follow [the measurement guide](../docs/buoyancy_measurements.md). Enter masses,
@@ -112,12 +112,31 @@ and its inside fill space. The user picks *not attached*, *attached, empty* or
 *attached, filled with sand*; a 0–100 % slider scales a full load of saturated sand
 (`full_sand_mass_kg`, 0.75 kg). The sand settles to the floor as a level layer in the
 CAD attitude: the solver cuts the fill space at the height that holds that fraction and
-uses the layer's centroid. It does not re-settle the sand when the turtle heels. The empty
+uses the layer's centroid. It does not re-settle the sand when the turtle heels. A fourth
+choice, *attached, filled with cement*, casts the box solid: its mass is the CAD fill
+volume × `cement_density_kg_m3` (default 2300 kg/m³, typical concrete; weigh a test cast),
+so it follows the box's real size instead of a fixed kg. A partial cast cures as a level
+layer from the floor, like the sand. The empty
 box's mass is the measured `box_mass_kg`, or else an estimate from its CAD plastic volume ×
 1240 kg/m³, which the result flags. By default the box is sealed: the whole envelope
 displaces water and the space above the sand holds air. `floods: true` fills that space
 with water mass instead. The box needs the ballast frame installed. The sailing model
 does not include the box's drag or yaw inertia yet.
+
+**Self-righting check** (button under the calculated equilibrium; needs a successful
+flotation calculation). `turtle_sim/core/righting.py` tips the turtle to ~600 body "up"
+directions (a Fibonacci sphere, about 8° apart), floats it at each, and records the energy
+m g (z_G − z_B). The righting moment is the slope of that energy, so every local minimum is
+a pose the turtle can rest in; basins are found by flooding the grid in rising energy. The
+verdict is *self-rights* (upright is the only resting pose), *traps* (other resting poses
+exist, each listed with the energy needed to roll out of it) or *tipped* (no upright resting
+pose at all). The map shows the energy over every orientation: centre upright, edge upside
+down, direction = the side that went down. Calm water and slow motion only; a trap narrower
+than the grid spacing can be missed. Results are saved as `sim/data/runs/righting_*.json`.
+Port and starboard are treated as mirror images: only the port-up half of the orientations
+is computed and mirrored, with the centre of mass's small sideways offset set to zero (the
+result reports that offset). Front and back are always computed separately, because the
+rear solar panel makes them differ. A run takes about 2.5 minutes on the full turtle.
 
 Force balance uses a level water plane at world Z=0. Multiple initial poses search
 within ±85° roll/pitch; found alternatives are retained in run JSON. Local one-axis
@@ -136,7 +155,7 @@ green start, red end, amber destination ring; each turtle symbol is a circle wit
 an arrow at the bow and a line for the sail), a time slider, a destination
 summary (arrived, or closest approach), and plots of speed, heading and sail
 angle. The overhead view sits beside the 3D view and is always shown: before a
-run it previews the dials (turtle in the middle, bow and starting sail, wind and
+run it previews the dials (turtle at its start on the map, bow and starting sail, wind and
 current flowing in toward it, the destination's direction as a dashed amber line);
 each flow arrow's length scales with the square root of its speed, full length at
 the panel's caps of 30 m/s wind and 3 m/s current (the engine accepts up to 30 and 5);
@@ -155,6 +174,37 @@ what the dials show. The destination card sets the distance, the arrival circle
 Runs are saved as `sim/data/runs/sail_<id>.json`. The first run for a
 given set of measurements builds the model (equilibrium solve + silhouettes,
 about a minute); later runs take under a second.
+
+### Map, voyages and landfall (eastern Mediterranean, 2026-11-25)
+
+Every run now starts at a real place: by default 100 km off Gaza City on bearing
+305°, out to sea and perpendicular to the coast (32.0329° N, 33.5810° E). The
+overhead view draws the eastern Mediterranean under the track: land, coast, a km
+grid and place names. The **+ / − / ⤢** buttons on its right edge zoom from the
+whole basin (Crete to İskenderun, the largest view) down to about 50 m around the
+turtle. ⤢ returns to the whole sea. After a run the view first fits the track, as
+before. Zoomed in, it follows the turtle at the time slider's position.
+
+- **Voyages.** The Trip length card has a **Voyage** menu: 6 hours to 14 days,
+  or **Until landfall** (30 days at most). Long trips keep at most 20000 samples,
+  so the output step grows (about 130 s on a 30-day run). Once the motion has
+  settled under a fixed sail, the solver switches from RK45 to LSODA.
+- **Landfall.** A trip ends where the track first crosses the coastline. The
+  status is `landfall`, and `run.landfall` gives the time, x/y, lat/lon and the
+  nearest named place. Every sample carries `lat`/`lon`, using the TurtleOS
+  contract field names.
+- **Scenario fields:** `start_lat`, `start_lon`, `geography` (`eastern_med` or
+  `none`), `until_landfall`. A start on land is rejected. `duration_s` goes up to
+  30 days, and destinations up to 500 km.
+- **Data:** `sim/geo/eastern_med.geojson` comes from Natural Earth, simplified to
+  ~0.8 km (see `sim/geo/README.md`). `GET /api/geography?lat=&lon=` returns it
+  projected to metres about the start (spherical azimuthal equidistant, in
+  `core/geography.py`).
+- **Not modelled:** wind and current are still uniform and steady everywhere. There
+  are no real Mediterranean currents or weather, and no beach, surf or shelf
+  physics. `simulate()` already takes an environment object
+  (`wind(x, y, t)` / `current(x, y, t)`; today only `UniformEnvironment`). Plan:
+  `docs/med_journey_visualer-roadmap.md`.
 
 Model (`turtle_sim/core/sailing.py`, `core/sail_geometry.py`, `sailing_setup.py`):
 

@@ -1,7 +1,8 @@
 /*
  Hope Turtle rear fin. Units: mm. License: CERN-OHL-S-2.0.
- Four wooden pieces: yellow fin, two green bottle-holder shafts, red solar
- crossbar. Panel + bottle are F5 reference only, excluded from F6/STL.
+ Five wooden pieces: yellow fin, two green bottle-holder shafts, red solar
+ crossbar (panel rear edge) and the orange-red front solar holder (panel
+ front edge, straddles the upper shaft; v7.3.0). Panel + bottle are F5 reference only, excluded from F6/STL.
  Shaft length 334. Slot openings 12.2 mm (0.2 mm TOTAL, centred).
  TB-07: green-slat mounting hole is 103 mm from the shaft front, matching
  the assembled Turtle (was a fixed 50 mm).
@@ -16,7 +17,7 @@ solar_slot_clearance = 0.2;
 exploded = 0;
 
 /* [Display] */
-part = "assembly"; // [assembly,fin,solar_holder,shaft]
+part = "assembly"; // [assembly,fin,solar_holder,front_solar_holder,shaft]
 show_solar_panel = true;   // F5 reference only, excluded from F6/STL
 show_bottle_mockup = false; // reserved
 enable_color_coding = true; // wooden parts; false = the rear fin's own shades of brown
@@ -47,6 +48,9 @@ if (part == "assembly") {
 } else if (part == "solar_holder") {
     solar_panel_holder(solar_clear = solar_slot_clearance, fn = fn,
                        colored = enable_color_coding);
+} else if (part == "front_solar_holder") {
+    front_solar_panel_holder(solar_clear = solar_slot_clearance, fn = fn,
+                             colored = enable_color_coding);
 } else if (part == "shaft") {
     bottle_holder_shaft(half_lap = half_lap_clearance, fn = fn,
                         colored = enable_color_coding);

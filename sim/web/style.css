@@ -88,6 +88,9 @@ h1 {
   font-weight: 550;
   letter-spacing: -0.3px;
 }
+nav button[hidden] {
+  display: none;
+}
 nav {
   display: flex;
   align-items: center;
@@ -929,8 +932,9 @@ summary .flag:not([hidden]) + .thumb {
 /* Stage 3 sailing panel: overhead track (north up) and time plots. */
 /* Same height as the 3D view beside it. */
 .trackview {
+  position: relative;
   height: 440px;
-  background: #dbe9ec;
+  background: #cfe3ea;
   border: 1px solid #c6d5c9;
   border-radius: 8px;
   overflow: hidden;
@@ -939,6 +943,35 @@ summary .flag:not([hidden]) + .thumb {
   display: block;
   width: 100%;
   height: 100%;
+}
+/* Map zoom buttons, right edge of the overhead view under the compass rose
+   (the wind/current key sits top left). */
+.mapzoom {
+  position: absolute;
+  top: 66px;
+  right: 27px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mapzoom button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+  background: #fbfcf7;
+  color: #173d3c;
+  border: 1px solid #b7c9c0;
+  border-radius: 6px;
+}
+.mapzoom button:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.mapzoom button:disabled {
+  opacity: 0.4;
 }
 .sailtimebar {
   margin: 12px 0;
@@ -951,7 +984,7 @@ summary .flag:not([hidden]) + .thumb {
 .sailtimebar[hidden] {
   display: none;
 }
-.sidecol > .trackview + .sailtimebar[hidden] + .panel,
+.sidecol > .destsummary + .sailtimebar[hidden] + .panel,
 .sidecol > .sailtimebar:not([hidden]) + .panel {
   margin-top: 12px;
 }
@@ -1102,8 +1135,9 @@ label.mini input {
   padding: 5px 7px;
   text-align: center;
 }
+/* Run notice: under the overhead view, above the time slider. */
 .destsummary {
-  margin: 0 0 8px;
+  margin: 12px 0 0;
   padding: 8px 10px;
   border-radius: 5px;
   background: #f6ead0;
@@ -1114,36 +1148,9 @@ label.mini input {
   background: #dcefdf;
   color: #1f5a32;
 }
-/* Result notice fills the row; the Run button sits at its right. */
-.runrow {
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-  margin: 14px 0 10px;
-}
-.runrow .destsummary {
-  flex: 1;
-  margin: 0;
-  display: flex;
-  align-items: center;
-}
-.runrow #sailrun {
-  flex: none;
-  align-self: center;
-  padding: 11px 18px;
-  font-size: 13px;
-}
 .destsummary.idle {
   background: #edf2ec;
   color: #4d6f73;
-}
-@media (max-width: 600px) {
-  .runrow {
-    flex-direction: column;
-  }
-  .runrow #sailrun {
-    align-self: flex-end;
-  }
 }
 @media (max-width: 900px) {
   .knobs {
@@ -1298,4 +1305,221 @@ label.mini input {
   border-radius: 0;
   background: none;
   display: block;
+}
+
+/* Measurement guide modal (rendered from docs/buoyancy_measurements.md). */
+#guidedialog {
+  width: min(820px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 1px solid #cddbd2;
+  border-radius: 10px;
+  background: #fbfcf7;
+  color: #173d3c;
+  box-shadow: 0 18px 60px rgba(23, 61, 60, 0.28);
+  overflow: hidden;
+}
+#guidedialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#guidedialog::backdrop {
+  background: rgba(23, 61, 60, 0.45);
+  backdrop-filter: blur(2px);
+}
+.guidehead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 22px;
+  border-bottom: 1px solid #cddbd2;
+  background: #fff;
+}
+.guidehead h2 {
+  margin: 0;
+  flex: 1;
+  font-size: 21px;
+  font-weight: 550;
+}
+.guidehead a {
+  margin: 0;
+  white-space: nowrap;
+}
+#guideclose {
+  padding: 4px 10px;
+  font-size: 15px;
+  line-height: 1;
+}
+.guidebody {
+  overflow-y: auto;
+  padding: 6px 26px 26px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.guidebody h3 {
+  margin: 24px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 2px solid var(--accent-soft);
+  font-size: 17px;
+  font-weight: 600;
+}
+.guidebody h4 {
+  margin: 18px 0 6px;
+  font-size: 15px;
+}
+.guidebody p,
+.guidebody ul {
+  margin: 0 0 12px;
+  max-width: 70ch;
+}
+.guidebody ul {
+  padding-left: 20px;
+}
+.guidebody li {
+  margin-bottom: 6px;
+}
+.guidebody li::marker {
+  color: var(--accent);
+}
+.guidebody strong {
+  color: #0f2e2d;
+}
+.guidebody code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  background: #eef2ed;
+  border: 1px solid #dbe5df;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.guidebody a {
+  font-size: inherit;
+  margin: 0;
+}
+.guidetable {
+  overflow-x: auto;
+  margin: 0 0 14px;
+}
+.guidetable table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.guidetable th,
+.guidetable td {
+  text-align: left;
+  vertical-align: top;
+  padding: 7px 10px;
+  border-bottom: 1px solid #dbe5df;
+}
+.guidetable th {
+  background: #eef2ed;
+  font-weight: 600;
+}
+@media (max-width: 550px) {
+  .guidehead {
+    padding: 12px 16px;
+  }
+  .guidebody {
+    padding: 4px 16px 20px;
+  }
+}
+
+/* Self-righting check: verdict, orientation map and pose list. */
+.rightinghead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rightinghead h2 {
+  margin: 0;
+}
+.rightingverdict {
+  margin: 4px 0 14px;
+  padding: 9px 12px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: #f8e1e1;
+  color: #8a1f1f;
+}
+.rightingverdict.ok {
+  background: #dcefdf;
+  color: #1f5a32;
+}
+.rightingbody {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.rightingmap {
+  margin: 0;
+  position: relative;
+}
+.rightingmap canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.rightingmap figcaption {
+  margin-top: 6px;
+  padding: 6px 8px;
+  line-height: 1.5;
+}
+.rightingtip {
+  position: absolute;
+  pointer-events: none;
+  background: #fff;
+  border: 1px solid #cddbd2;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #173d3c;
+  box-shadow: 0 4px 14px rgba(23, 61, 60, 0.16);
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 10px));
+}
+.rightingtip[hidden] {
+  display: none;
+}
+.rightingposes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rightingposes li {
+  display: flex;
+  gap: 9px;
+  padding: 7px 0;
+  border-bottom: 1px solid #e3eae1;
+}
+.rightingposes .mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: #c0392b;
+}
+.rightingposes .mark.good {
+  background: #2e9a4e;
+}
+.rightingposes small {
+  display: block;
+  color: #647c70;
+}
+@media (max-width: 600px) {
+  .rightingbody {
+    grid-template-columns: 1fr;
+  }
 }

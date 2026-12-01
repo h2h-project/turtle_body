@@ -26,11 +26,25 @@
         </div>
       </div>
       <nav>
-        <a href="/measurement-guide" target="_blank">Measurement guide ↗</a
-        ><button id="export">Export CAD</button
-        ><button id="solve" class="primary">Calculate flotation</button>
+        <a href="/measurement-guide" target="_blank" id="guidelink"
+          >Measurement guide</a
+        ><!-- One next step at a time (app.js updateActions): Generate Model
+             until the CAD model is current, then Calculate Flotation, then
+             Run Scenario once flotation has succeeded. -->
+        <button id="export" class="primary" disabled>Generate Model</button
+        ><button id="solve" class="primary" hidden>Calculate Flotation</button
+        ><button id="sailrun" class="primary" hidden>Run Scenario</button>
       </nav>
     </header>
+    <dialog id="guidedialog" aria-labelledby="guidetitle">
+      <div class="guidehead">
+        <h2 id="guidetitle">Measurement guide</h2>
+        <a href="/measurement-guide" target="_blank" rel="noopener"
+          >Open as text ↗</a
+        ><button id="guideclose" type="button" aria-label="Close">✕</button>
+      </div>
+      <article id="guidebody" class="guidebody"></article>
+    </dialog>
     <div class="statusbar">
       <div id="status" role="status">
         <span class="spinner" aria-hidden="true"></span
@@ -156,6 +170,42 @@
           </div>
           <div id="comparisons"></div>
         </section>
+        <section class="panel" id="righting">
+          <div class="rightinghead">
+            <h2>Self-righting check</h2>
+            <button id="rightrun" disabled>Check self-righting</button>
+          </div>
+          <p class="hint" id="rightinghint">
+            Tips the turtle to every orientation in calm water and finds every
+            pose it could come to rest in. If upright is the only one, it rights
+            itself after any capsize. Port and starboard are treated as balanced.
+            Calculate flotation first. Takes about 2–3 minutes.
+          </p>
+          <div id="rightingresult" hidden>
+            <p id="rightingverdict" class="rightingverdict" role="status"></p>
+            <div class="rightingbody">
+              <figure class="rightingmap">
+                <canvas
+                  id="rightingmap"
+                  width="300"
+                  height="300"
+                  role="img"
+                  aria-label="Map of resting poses over every orientation"
+                ></canvas>
+                <div id="rightingtip" class="rightingtip" hidden></div>
+                <figcaption>
+                  Centre = upright, edge = upside down. The direction from the
+                  centre is the side that went down. Darker = more energy: the
+                  turtle always rolls toward lighter areas.
+                </figcaption>
+              </figure>
+              <div>
+                <ol id="rightingposes" class="rightingposes"></ol>
+                <ul id="rightingwarnings" class="warnings"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
       </section>
       <section class="sidecol">
         <!-- Overhead sailing view, beside the 3D view and the same height.
@@ -165,7 +215,16 @@
             id="track"
             aria-label="Overhead sailing view, north up"
           ></canvas>
+          <!-- Map zoom: whole eastern Mediterranean down to about 50 m. -->
+          <div class="mapzoom" role="group" aria-label="Map zoom">
+            <button id="zoomin" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+            <button id="zoomout" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+            <button id="zoomsea" type="button" title="Whole sea" aria-label="Show the whole sea">⤢</button>
+          </div>
         </div>
+        <p id="destsummary" class="destsummary idle" role="status">
+          Calculate flotation first, then set the dials and run a scenario.
+        </p>
         <div id="sailtimebar" class="sailtimebar" hidden>
           <label class="slider"
             >Time
@@ -286,10 +345,22 @@
             <div class="knobcard">
               <span class="knobtitle" tabindex="0"
                 >Trip length<span class="knobtip" role="tooltip"
-                  >How long to sail, up to 60 minutes.</span
+                  >How long to sail, up to 60 minutes. Pick a longer voyage
+                  below. A trip always ends if the turtle reaches land.</span
                 ></span
               >
               <div class="knob" id="k_duration"></div>
+              <label class="mini"
+                >Voyage<select id="sc_voyage">
+                  <option value="0">Use the dial</option>
+                  <option value="21600">6 hours</option>
+                  <option value="86400">1 day</option>
+                  <option value="259200">3 days</option>
+                  <option value="604800">7 days</option>
+                  <option value="1209600">14 days</option>
+                  <option value="landfall">Until landfall (30 days max)</option>
+                </select></label
+              >
             </div>
           </div>
           <label>Scenario<select id="scenario"></select></label>
@@ -298,12 +369,6 @@
             dial or field the scenario becomes <b>Custom</b>.
           </p>
           <p class="hint" id="sc_description"></p>
-          <div class="runrow">
-            <p id="destsummary" class="destsummary idle" role="status">
-              Set the dials, then run the scenario.
-            </p>
-            <button id="sailrun" class="primary" disabled>Run scenario</button>
-          </div>
           <div id="sailresult" hidden>
             <div id="sailplots"></div>
             <ul id="sailwarnings" class="warnings"></ul>

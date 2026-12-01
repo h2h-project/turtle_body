@@ -20,7 +20,7 @@ codes live in INVENTORY below -- edit the `code` fields to change them.
 Output (<version> = VERSION.json "version", e.g. 6.6.0):
   * turtle_body/turtle_body_full_inventory_<version>.svg. Older
     turtle_body_full_inventory*.svg files in the repo root are removed, so only
-    the current version remains, like stls_v1/.
+    the current version remains, like stls_v1.1/.
   * the same file copied into the turtle_labels repository root, where label
     artwork is designed against it. Older versions there are left alone. The
     labels checkout is --labels-dir, else $TURTLE_LABELS_DIR, else
@@ -95,6 +95,8 @@ INVENTORY = [
                  source=("wrapper", RF, {"part": "shaft"})),
             dict(name="Solar crossbar", code="SOL", qty=1, fill="#e06a5a",
                  source=("wrapper", RF, {"part": "solar_holder"})),
+            dict(name="Front solar holder", code="FSOL", qty=1, fill="#f2875a",
+                 source=("wrapper", RF, {"part": "front_solar_holder"})),
         ],
     },
     {

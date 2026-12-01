@@ -15,6 +15,7 @@ from turtle_sim.geometry import ROOT, GENERATED, load_mesh
 from turtle_sim.config import Configuration, build_model
 from turtle_sim.core.hydrostatics import rotation
 from turtle_sim.core import sailing
+from turtle_sim.core import geography as geo
 from turtle_sim.core.sail_geometry import clip_triangles, plate_from_triangles, bluff_table
 
 SCENARIOS = ROOT / 'sim/scenarios'
@@ -78,7 +79,16 @@ class Scenario(Strict):
     id: str = ''
     name: str
     description: str = ''
-    duration_s: FiniteFloat = Field(gt=0, le=3600)
+    # Trip length. Up to 30 days; output samples thin out on long trips
+    # (sailing.output_step). until_landfall ignores duration_s and sails until
+    # the coast (or the 30-day cap).
+    duration_s: FiniteFloat = Field(gt=0, le=sailing.MAX_DURATION_S)
+    until_landfall: bool = False
+    # Where the trip starts. Default: 100 km off Gaza (core/geography.py).
+    # geography 'none' sails on an endless sea with no coastline.
+    geography: Literal['eastern_med', 'none'] = 'eastern_med'
+    start_lat: FiniteFloat = Field(default=geo.DEFAULT_START[0], ge=-80, le=80)
+    start_lon: FiniteFloat = Field(default=geo.DEFAULT_START[1], ge=-180, le=180)
     dt_s: FiniteFloat = Field(default=0.5, ge=0.05, le=10)
     # Defaults: bow north, wind from the south (blowing north), current from the north.
     heading_deg: FiniteFloat = Field(default=0, ge=0, lt=360)
@@ -89,7 +99,7 @@ class Scenario(Strict):
     current_speed_mps: FiniteFloat = Field(default=0, ge=0, le=5)
     # Optional destination: compass bearing + distance from the start; 0 m = none.
     destination_bearing_deg: FiniteFloat = Field(default=0, ge=0, lt=360)
-    destination_distance_m: FiniteFloat = Field(default=0, ge=0, le=10000)
+    destination_distance_m: FiniteFloat = Field(default=0, ge=0, le=500_000)
     arrival_radius_m: FiniteFloat = Field(default=20, gt=0, le=1000)
     # End the trip at the first sample inside the arrival circle.
     stop_at_destination: bool = False
@@ -102,8 +112,10 @@ class Scenario(Strict):
             raise ValueError('servo_schedule must start at t_s = 0')
         if any(b <= a for a, b in zip(times, times[1:])):
             raise ValueError('servo_schedule times must increase strictly')
-        if self.duration_s / self.dt_s > 20000:
-            raise ValueError('Too many output samples; increase dt_s or shorten the run')
+        if self.geography != 'none':
+            c = geo.coast(self.geography, self.start_lat, self.start_lon)
+            if c.is_land(0.0, 0.0):
+                raise ValueError(f'The start point ({self.start_lat:.4f}, {self.start_lon:.4f}) is on land')
         return self
 
 
@@ -245,7 +257,9 @@ def run_sailing(config_dict, manifest, scenario_dict, coefficient_dict=None):
     h = Hydrodynamics.model_validate(coefficient_dict) if coefficient_dict else load_coefficients()
     vessel, summary, eq = build_vessel(config, manifest, h)
     co = coefficients(h, config.density_kg_m3)
-    run = sailing.simulate(vessel, co, scenario.model_dump(mode='json'))
+    coast = (geo.coast(scenario.geography, scenario.start_lat, scenario.start_lon)
+             if scenario.geography != 'none' else None)
+    run = sailing.simulate(vessel, co, scenario.model_dump(mode='json'), coast=coast)
     warnings = []
     placeholders = h.placeholders()
     if placeholders:
@@ -263,13 +277,19 @@ def run_sailing(config_dict, manifest, scenario_dict, coefficient_dict=None):
         warnings.append(f'Estimated heel reaches {max(heel):.0f}°. This model holds the float pose fixed, '
                         'so results at this heel are doubtful.')
     warnings.append('Ballast fin is modelled as drag only (no lift); sail-frame windage does not rotate with the sail.')
+    if coast is not None:
+        warnings.append('Wind and current are uniform and steady everywhere; no real Mediterranean weather '
+                        'or currents are modelled yet. The coastline is simplified to about 1 km, and '
+                        'landfall only stops the trip (no beach or shallow-water physics).')
     run.update({'kind': 'sailing', 'scenario': scenario.model_dump(mode='json'),
                 'coefficients': h.model_dump(mode='json'), 'model': summary,
                 'configuration_name': config.name, 'cad_fingerprint': manifest['fingerprint'],
                 'conventions': {'heading': 'compass degrees true, 0 = north, clockwise',
                                 'wind_from_deg / current_from_deg': 'direction the wind or water comes FROM',
                                 'destination': 'compass bearing + distance from the start',
-                                'world': 'x east, y north (m), start at the origin',
+                                'world': 'x east, y north (m), start at the origin; azimuthal-equidistant '
+                                         'projection about (start_lat, start_lon)',
+                                'lat / lon': 'WGS84-style degrees on a spherical Earth (TurtleOS contract names)',
                                 'sail_deg': '0 = sail square across the hull (CAD pose); + = counter-clockwise seen from above',
                                 'servo_cmd': 'contract servo_pos, 0..180 over the full servo travel',
                                 'apparent_wind_from_deg': 'relative to the bow, + = from port',

@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- head fin: front fin  (lib module, EXPERIMENTAL)
+//  Turtle Body -- head fin: front fin  (lib module)
 // --------------------------------------------------------------------------
 //  The rear fin's counterpart on the front (-X) port. Three wooden pieces:
 //  one vertical triangular fin and two flat bottle-holder slats, one above
@@ -26,7 +26,7 @@
 //  Half-laps split the X = 0..overlap common zone at overlap/2: fin slots
 //  open from its rear edge, slat slots open from their outer ends. Clearance
 //  is 0.2 mm TOTAL, centred on the 12 mm board (opening 12.2), as the rear
-//  fin. Not built, fitted or tested.
+//  fin. Built and tested by the maintainer; kept (v7.3.0).
 //
 //  Definitions only. Geometry is emitted by head_fin_assembly() or the
 //  individual part modules.

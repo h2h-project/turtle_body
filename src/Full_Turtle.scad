@@ -12,7 +12,11 @@
   The working standalone control-cap file is not loaded or changed.
 */
 
-$fn = 96;
+// v7.2.0: display resolution, halved for render speed (was $fn 96; printed
+// parts used their own 120). Fabrication files come from the component
+// bundles, which keep their own (higher) resolution.
+$fn = 48;
+printed_part_fn = 48;   // cap, cage, control container in this assembly only
 
 // Use top_sail to inspect the installed bottle and sail apparatus by itself.
 // Use core to inspect the remaining turtle without the top apparatus.
@@ -46,10 +50,10 @@ side_batten_height = p_side_batten_h();  // 217 sail battens (v6.1.0: 205 + t); 
 cage_vertical_position = 0;
 sail_frame_rotation_angle = 90;
 cage_exploded_view = 0;
-sail_curve_segments = 180;
+sail_curve_segments = 90;   // v7.2.0: was 180; sets $fn for the whole sail frame
 
 // Continuous sine cage: shared controls passed to the sail apparatus.
-cage_wave_segments = 240;
+cage_wave_segments = 120;   // v7.2.0: was 240 (and the cage itself ignored it)
 cage_valley_wall_height = 10;
 cage_peak_extension = 20;
 cage_lower_hole_from_tip = 10;
@@ -225,7 +229,8 @@ use <../lib/sand_ballast.scad>   // v6.7.0 EXPERIMENTAL: sand box under the bott
 use <../lib/rear_fin.scad>      // wooden parts; the visible solar panel + screws stay embedded below
 use <../lib/fin_ruler.scad>
 use <../lib/head_fin.scad>      // v5.8.0 EXPERIMENTAL: front (head) fin on the -X port
-use <../lib/control_cap.scad>   // TB-03: 5 mm roof + 2 mm boss + twin 2x2 grooves
+use <../lib/control_cap.scad>   // v7.1.0: control_cap_master() -- the production cap
+use <../lib/control_container.scad>   // v7.1.0: PVC control container (replaces the cut bottle)
 use <../lib/sail_shaft.scad>    // TB-04/TB-08: 59 mm uniform round shaft + magnet recess
 use <../lib/control_cage.scad>
 use <../lib/sail_frame.scad>   // wooden sail frame (TB-01/TB-02)
@@ -1253,8 +1258,13 @@ module installed_ballast_on_positive_y_port() {
                         // v6.7.0: sand box on the board, under the bottle. Not
                         // part of the sim's ballast_frame mesh; export_sim.py
                         // renders its envelope and fill space separately (v6.7.2).
+                        // v7.1.1: drawn as its closed outer envelope (one solid,
+                        // sand-coloured). The tray + lid with their stepped snap
+                        // rings blew OpenSCAD's preview past 100000 CSG elements;
+                        // the printable detail lives in Sand_Ballast_Container_*.scad.
                         if (show_sand_ballast && sim_component == "")
-                            sb_installed(enable_color_coding);
+                            color(enable_color_coding ? [0.86, 0.74, 0.48] : [0.80, 0.80, 0.78])
+                                sb_installed(false, "envelope");
                         if (sim_component == "sand_ballast")
                             sb_installed(false, "envelope");
                         if (sim_component == "sand_ballast_fill")
@@ -1471,8 +1481,10 @@ rear_panel_mount_z = rear_fin_height;
 
 // Visual M3 fasteners at the two holder-side panel corners.
 // Center over the wooden crossbar; keep heads clear of rounded edges.
-rear_panel_m3_side_inset = 8;
+rear_panel_m3_side_inset = p_solar_panel_m3_inset();
 rear_panel_m3_x = rear_solar_holder_x0 + rear_solar_holder_thickness / 2;
+// v7.3.0: the panel's FRONT corners screw into the front solar holder.
+rear_panel_front_m3_x = rf_front_holder_cx();
 rear_panel_m3_y = solar_panel_width / 2 - rear_panel_m3_side_inset;
 rear_panel_m3_shaft_diameter = 3;
 rear_panel_m3_head_diameter = 6;
@@ -1574,9 +1586,11 @@ module rear_solar_panel() {
 module rear_solar_panel_screws() {
     // Head undersides sit on the panel. Shanks extend through its thickness
     // and 10 mm into the wood. Visual placeholders: no threads or drilled cuts.
+    // v7.3.0: four corners -- rear pair into the red crossbar, front pair
+    // into the front solar holder.
     color([0, 0, 0])
-        for (side = [-1, 1])
-            translate([rear_panel_m3_x, side * rear_panel_m3_y,
+        for (side = [-1, 1], x = [rear_panel_m3_x, rear_panel_front_m3_x])
+            translate([x, side * rear_panel_m3_y,
                        rear_panel_mount_z + solar_panel_thickness])
                 union() {
                     cylinder(d = rear_panel_m3_head_diameter,
@@ -1587,6 +1601,27 @@ module rear_solar_panel_screws() {
                                  $fn = 32);
                 }
 }
+
+// v7.3.0: the two M3 x 30 screws that hold the front solar holder down on the
+// upper green shaft. Heads sit on the counterbore floor, under the panel.
+// Visual placeholders only.
+module front_solar_holder_screws() {
+    head_z = rear_solar_holder_z0 + rear_solar_holder_height - p_solar_m3_cbore_depth();
+    color([0, 0, 0])
+        for (side = [-1, 1])
+            translate([rf_front_holder_cx(), side * p_solar_front_hole_y(), head_z]) {
+                cylinder(d = rear_panel_m3_head_diameter,
+                         h = rear_panel_m3_head_height, $fn = 32);
+                translate([0, 0, -p_solar_front_screw_len()])
+                    cylinder(d = rear_panel_m3_shaft_diameter,
+                             h = p_solar_front_screw_len(), $fn = 16);
+            }
+}
+
+assert(abs(rf_front_holder_x0() - rear_panel_x0) < 0.001,
+       "Front solar holder must sit flush under the panel's front edge.");
+assert(rear_panel_front_m3_x - rear_panel_m3_head_diameter / 2 > rear_panel_x0,
+       "Panel front-corner M3 head must sit on the panel.");
 
 // Wooden parts from lib/rear_fin.scad; the visible solar panel + M3 screws
 // stay local (lib/rear_fin.scad only carries a %-reference panel).
@@ -1602,8 +1637,11 @@ module full_rear_fin_assembly() {
                         colored = enable_color_coding);
     solar_panel_holder(solar_clear = rear_solar_slot_clearance,
                        colored = enable_color_coding);
+    front_solar_panel_holder(solar_clear = rear_solar_slot_clearance,
+                             colored = enable_color_coding);
     if (sim_detail != "no_panel") rear_solar_panel();
     rear_solar_panel_screws();
+    front_solar_holder_screws();
     }
 }
 
@@ -2011,10 +2049,13 @@ module hope_turtle_sail_apparatus(
     top_disk_thickness = p_cap_roof_t();   // TB-03: 5 mm (was 8.0). control_assembly_z follows.
     cup_wall_thickness = 4;   // adjustable
 
-    // The underside of the top disk sits on the bottle cut plane.
-    // Only the insert shaft crosses into the bottle.
+    // v7.1.0: the control unit is the PVC control container, not a cut
+    // bottle. Its plug's bottle mouth replaces the bottle's, so the mouth tip
+    // stays at the old cap tip (native Z = bottle_height) and the cap's outer
+    // face sits one closed-container length below it (18; was the bottle cut
+    // plane minus the roof, 25 -- the head and sails rise 7 mm).
     control_assembly_z =
-        bottle_cut_height - top_disk_thickness;
+        bottle_height - cc_overall_len();
 
     // ============================================================
     // INSERT SHAFT (OUTER SHAPE)
@@ -2045,9 +2086,12 @@ module hope_turtle_sail_apparatus(
     // ============================================================
     // BUTTONS
     // ============================================================
-    button_upper_d      = 17.0;
+    // v7.1.0: follow the master cap (control_cap_master()): Ø16.5 at a true
+    // 23.2 mm radius, both slid 6 mm off the axis line
+    button_upper_d      = p_cap_button_d();
     button_axis         = "y";
-    hole_spacing_cc     = 24;
+    button_offset       = p_cap_button_offset();
+    hole_spacing_cc     = sqrt(pow(p_cap_button_center_r(), 2) - pow(button_offset, 2));
 
     button_preview_height_above_cap = 2;
 
@@ -2146,11 +2190,11 @@ module hope_turtle_sail_apparatus(
     module button_preview_cylinders() {
         color([1.0, 0.25, 0.65])
             if (button_axis == "x") {
-                button_preview_cylinder_at(cx + hole_spacing_cc, cy);
-                button_preview_cylinder_at(cx - hole_spacing_cc, cy);
+                button_preview_cylinder_at(cx + hole_spacing_cc, cy + button_offset);
+                button_preview_cylinder_at(cx - hole_spacing_cc, cy + button_offset);
             } else {
-                button_preview_cylinder_at(cx, cy + hole_spacing_cc);
-                button_preview_cylinder_at(cx, cy - hole_spacing_cc);
+                button_preview_cylinder_at(cx + button_offset, cy + hole_spacing_cc);
+                button_preview_cylinder_at(cx + button_offset, cy - hole_spacing_cc);
             }
     }
 
@@ -2439,7 +2483,9 @@ module hope_turtle_sail_apparatus(
             rotate([0, 0, cage_mount_alignment_angle])
                 rotate([180, 0, 0])
                     color([0.74, 0.77, 0.79])
-                        control_cage(button_angle = cage_button_angle);
+                        control_cage(button_angle = cage_button_angle,
+                                     wave_segments = cage_wave_segments,
+                                     fn = printed_part_fn);
     }
 
     // ============================================================
@@ -2563,16 +2609,27 @@ module hope_turtle_sail_apparatus(
     // ============================================================
     // FINAL OUTPUT
     // ============================================================
+    // v7.1.0: the control container (pipe + plug + circuit boards) in the
+    // native frame. Container Z runs the other way from native Z: its plug
+    // end (container Z = 0, the pipe's bottom end) sits one mouth + roof below
+    // the mouth tip at native Z = bottle_height, its cap end at
+    // control_assembly_z + roof.
+    module positioned_control_container() {
+        translate([cx, cy, bottle_height - cc_mouth_len() - top_disk_thickness])
+            mirror([0, 0, 1])
+                control_container(fn = printed_part_fn);
+    }
+
     module fixed_control_bottle_unit() {
-        // Upright coordinates, with blue-cap tip at the origin.
+        // Upright coordinates, with the plug's mouth (cap) tip at the origin.
         translate([0, 0, bottle_height])
         rotate([180, 0, 0]) {
             translate([cx, cy, control_assembly_z]) {
                 color([0.78, 0.78, 0.82])
-                    control_cap();
+                    control_cap_master(fn = printed_part_fn);
                 button_preview_cylinders();
             }
-            positioned_buzdagi_bottle();
+            positioned_control_container();
         }
     }
 
@@ -2602,7 +2659,10 @@ module hope_turtle_sail_apparatus(
         complete_sail_assembly();
     }
     else if (part == "control_cap") {
-        control_cap();
+        control_cap_master();
+    }
+    else if (part == "control_container") {
+        positioned_control_container();
     }
     else if (part == "axle") {
         sail_shaft();  // upper end already on Z=0
