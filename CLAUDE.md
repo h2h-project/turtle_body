@@ -19,10 +19,24 @@ See `issues_to_fix.md` for the accompanying prioritized repair and verification 
 > unchanged; only the output names carry the generation. `VERSION.json`
 > `turtle_version` names the generation, and `version` keeps counting per the bump
 > rules. Output paths in this file use the v1.1 names; at tag `turtle-v1`
-> they are `Full_Turtle_v1.scad`, `scads_v1/`, `stls_v1/`. **The HopeTurtles.org sync
-> (`generator/sync_from_turtle_body.py`, `BUNDLE_SRC_DIR = "scads_v1"`) only reads a
-> v1 checkout.** Don't point it at a v1.1 tree until the website is meant to serve
-> v1.1. Older entries below describe v1.
+> they are `Full_Turtle_v1.scad`, `scads_v1/`, `stls_v1/`. **Since 2026-12-02 the
+> HopeTurtles.org website serves v1.1:** its sync (`generator/sync_from_turtle_body.py`,
+> `BUNDLE_SRC_DIR = "scads_v1.1"`) vendors from this repo's `main`/v1.1 tree, and the
+> rear-fin generator now writes the vendored `Turtle_Rear_Fin.scad` bundle (no hand
+> template). Older entries below describe v1.
+
+> **2026-12-02 — "control bottle" → "control tower" (v7.11.0).** The control
+> unit is a 10 in (254 mm) PVC tube, not a cut bottle, so it is now the
+> **control tower** everywhere: `lib/control_tower.scad` (`control_tower()`,
+> `ct_*()` functions; was `control_container` / `cc_*`), wrapper and bundle
+> `control_tower.scad`, manifest id `control_tower`, `fixed_control_tower_unit()`,
+> `positioned_control_tower()`, sail `show_control_tower`. The tower's printed parts
+> were renamed too: `Bottle_Control_Cap.scad` → `Control_Tower_Cap.scad`,
+> `Bottle_Control_Cage.scad` → `Control_Tower_Cage.scad`, `Bottle_Sail_Shaft.scad`
+> → `Sail_Shaft.scad` (src, bundles and STL names). Text describing the old
+> v1 *cut control bottle* (history, changelog, `cut_bottle()`) is kept as written.
+> The sim component id stays `control_housing`; its label is now "Control tower,
+> cap and buttons". Do not reintroduce the old names.
 
 > **2026-09-07 — build system + shared-library refactor COMPLETE (M0–M8).**
 > Editable geometry lives in `lib/` (parametric modules + `params.scad`, the
@@ -123,7 +137,7 @@ Paths below were verified in the inspected GitHub tree.
 | --- | --- |
 | `lib/params.scad` | **Editable.** Shared dimension contract — every cross-subsystem value as a `function p_*()`. One definition per concept; derived values are functions of other `p_*()`. |
 | `lib/util.scad` | **Editable.** `wood_color()`, `m6_bolt_placeholder()`, `clamp()`, `hex_prism_af()`. |
-| `lib/<subsystem>.scad` | **Editable.** One parametric module per subsystem: `control_cap` (+ `control_cap_master()`, v7.1.0), `control_container` (v7.1.0), `control_cage`, `sail_shaft` (`sail_shaft`, TB-08: was `hex_shaft` / `control_axle`), `silicone_ring_mold`, `ecojoiner`, `ballast_fin`, `rear_fin`, `head_fin` (v5.8.0, experimental), `pressor` (v6.6.1, experimental), `sand_ballast` (v6.7.0, experimental), `sail_frame`, `bottle_mockup`. Module args default to `p_*()`; wrappers override individually. Definitions only — no top-level geometry or assignments. |
+| `lib/<subsystem>.scad` | **Editable.** One parametric module per subsystem: `control_cap` (+ `control_cap_master()`, v7.1.0), `control_tower` (v7.1.0), `control_cage`, `sail_shaft` (`sail_shaft`, TB-08: was `hex_shaft` / `control_axle`), `silicone_ring_mold`, `ecojoiner`, `ballast_fin`, `rear_fin`, `head_fin` (v5.8.0, experimental), `pressor` (v6.6.1, experimental), `sand_ballast` (v6.7.0, experimental), `sail_frame`, `bottle_mockup`. Module args default to `p_*()`; wrappers override individually. Definitions only — no top-level geometry or assignments. |
 | `src/components/*.scad` | **Editable.** Thin wrappers: customizer block + `use <../../lib/...>` + a `part=` dispatch → one lib call. |
 | `src/Full_Turtle.scad` | **Editable.** The full-assembly source (git-renamed from `Full_Turtle_v1.1.scad`). M7 pending: still holds embedded geometry, not yet `use`-ing lib. |
 | `Full_Turtle_v1.1.scad` | **GENERATED** by `build/build.py` from `src/Full_Turtle.scad`. Self-contained, committed, downloadable. Do not hand-edit (a banner says so). |
@@ -135,7 +149,7 @@ Paths below were verified in the inspected GitHub tree.
 | `tests/expected_bounds.json` | Regression baseline (per-render bounding box + tris + known warnings) checked by `build/test.py`. `tests/baseline/` holds the full per-render dumps. |
 | `VERSION.json` | Single set-level version + bump rules + changelog. STL exports carry this version in their filename. |
 | `turtle_body_full_inventory_<version>.svg` | **GENERATED** by `build/export_inventory.py`: every wooden piece in one Turtle, 1:1, labelled. Only the current version is kept here; a copy goes to turtle_labels (section 21). Do not hand-edit. |
-| `stls_v1.1/` | Fabrication exports, written on demand by `build/export_stl.py` as `<name>_v<version>.stl`. The pre-refactor un-versioned STLs were deleted at v1.6.0; the v1.7.0/v1.7.1 set was cleared at v1.10.0 so only the current version's files remain. Current printable set (all `_v6.6.3`): cap, cage, the combined mold layout (`Silicone_Ring_Mold`) and its two plates (`Silicone_Ring_Mold_bottom` / `_top`), plus the experimental `Turtle_Pressor` (printed prototype of a part meant to be cut from board, section 13a). No sail shaft STL — the shaft is an Ø5 steel rod since v6.4.0 (manifest `export_stl: false`). `stls_v1.1/gear_housing/` holds gear-housing STLs that the build scripts do not generate or manage. F6-verified, not physically validated. |
+| `stls_v1.1/` | Fabrication exports, written on demand by `build/export_stl.py` as `<name>_v<version>.stl`. The pre-refactor un-versioned STLs were deleted at v1.6.0; the v1.7.0/v1.7.1 set was cleared at v1.10.0 so only the current version's files remain. Current printable set (all `_v7.11.1`): `Control_Tower_Cap`, `Control_Tower_Cage`, `Control_Plug` (`build/export_stl.py control_tower:plug`, which also writes the tower's assembly and wood-spacer renders; delete those two), the combined mold layout (`Silicone_Ring_Mold`) and its two plates (`Silicone_Ring_Mold_bottom` / `_top`), `Sand_Ballast_Container_Bottom` / `_Lid`, plus the experimental `Turtle_Pressor` (printed prototype of a part meant to be cut from board, section 13a). No sail shaft STL — the shaft is an Ø5 steel rod since v6.4.0 (manifest `export_stl: false`). `stls_v1.1/gear_housing/` holds gear-housing STLs that the build scripts do not generate or manage. F6-verified, not physically validated. |
 | `fixed_components/` | **Editable, outside the build system.** Standalone parts whose geometry does not change when the turtle's design changes (bought-in hardware interfaces): `8. Shaft-Magnet-Holder.scad`, `oled_bezel_v1.1/` (current OLED bezel: foundation + facade), `oled_bezel_v1/` and `OLED_bezel_beta/` (superseded). Edit the `.scad` directly; see **section 22**. |
 | `README.md` | Project overview and generator intent |
 | `LICENSE` | CERN Open Hardware Licence v2, Strongly Reciprocal |
@@ -179,7 +193,7 @@ Current principal foundation values:
 | Collar diameter | 34 | Independent of cap diameter |
 | Top / bottom dome heights | 62 / 25 | Canonical bottle profile |
 | Wooden stock thickness | 12 | Shared stock; do not create conflicting subsystem defaults |
-| Fin-board width | 93 | Shared fin-system stock dimension |
+| Fin-board width | 95 | Shared fin-system stock dimension = the website form's **"Max board width"** (`boardMaxWidth` → `fin_board_width`). 93 until v7.8.0. Since v7.8.0 it also sets both solar holders' height |
 | Ecojoiner port length / height | 82 / 82 | Axial port length and opening height are separate concepts. **Port length is derived**: `p_port_length() = p_top_dome_h() + p_port_allowance()` (62 + 20). It was a fixed 82 until 2026-09-08 (v1.7.2), which was wrong for any bottle whose taper differs from the reference |
 | Rear solar panel W × H × T | 148 × 223 × 2.5 | Actual panel dimensions, not wooden holder thickness |
 
@@ -271,7 +285,7 @@ Current repository standalone dimensions:
 | Insert wall thickness | 4 |
 | Nominal total cap height | 40 |
 | Button holes | Two Ø17 at ±24 along Y |
-| Entry chamfer height / diameter reduction | 1 / 1 |
+| Entry chamfer height / diameter reduction | 1 / 1 (plain `control_cap()` and the plug); **0 on the master cap** since v7.5.1: it left a step at the lip where the legs meet the body |
 | Axle O-ring gland (in the bore) | Ø8.5 groove root × 2.6 wide, centred 2.5 mm below the outer face (mid-roof since v6.5.1; was 3.5) |
 
 The boss is an integral cylindrical collar on the hollow underside. It does not protrude onto the flat surface facing the cage. The centre bore must pass through both roof and boss, and the cavity subtraction must not erase the boss. Ensure a positive overlap connects it to the roof.
@@ -291,17 +305,17 @@ not silently made. The O-ring is cast in the two-part mold (section 8). Not
 physically validated: squeeze (0.25 mm radial), dynamic friction on the
 rotating shaft, and silicone durometer all need a real test.
 
-## 7b. Control container (v7.1.0) — replaces the cut control bottle
+## 7b. Control tower (v7.1.0) — replaces the cut control bottle
 
-`lib/control_container.scad` + wrapper `src/components/control_container.scad` → `scads_v1.1/control_container.scad` (parts `assembly` / `section` / `plug` / `pipe` / `boards`; `plug` is exported as `stls_v1.1/Control_Plug_v<version>.stl`). The full turtle shows it in the top port in place of the cut 1.5 L control bottle (`positioned_control_container()` in `src/Full_Turtle.scad`). Not built, fitted or tested.
+`lib/control_tower.scad` + wrapper `src/components/control_tower.scad` → `scads_v1.1/control_tower.scad` (parts `assembly` / `section` / `plug` / `pipe` / `boards`; `plug` is exported as `stls_v1.1/Control_Plug_v<version>.stl`). The full turtle shows it in the top port in place of the cut 1.5 L control bottle (`positioned_control_tower()` in `src/Full_Turtle.scad`). Not built, fitted or tested.
 
-- **Pipe:** transparent PVC, `p_ctrl_pipe_od()` / `_id()` / `_len()` = 85 / 81 / 254 (10 in), nominal, not calipered. The master cap (`control_cap_master()`) closes the top, insert and legs pointing down; it is **not** drawn in the container file. The cap and plug inserts are `p_insert_shaft_d()` = pipe ID − 2 = 79. Since v7.1.0 that follows the **pipe, not the bottle** (it was 81 at the Ø84 bottle), and the silicone groove root `p_seal_groove_root_d()` follows it (75).
-- **Circuit boards** ("Turtle Board Design" v2.3): two 72 × 200 boards (6 mm envelopes), inner faces `p_cap_tab_width()` (22) apart, running along Y and centred on the cap's legs, so they sandwich them. Since v7.2.0 the boards and the plug's board spacer follow the legs' sideways slide, `cc_board_x()` = `p_cap_tab_side_offset()`. The tops sit 1 mm below the cap insert's lip; the 72 mm boards cannot enter the Ø71 cavity. Board reach is r 39.8 against the 40.5 bore. The drawing's hole pitch sums to 210, not 200; 200 was used.
-- **Control plug** (`control_plug()`; the cap body without legs, buttons or shaft bore): Ø85 disk flush with the pipe, so the container slides into an Ecojoiner port like a bottle body. The port must be **filed open by hand** for the Ø85 pipe. The insert is solid and its height is derived from the board stack (17 mm, `cc_plug_insert_h()`). A 22 × 72 × 14 board spacer has two M3 bores on the boards' bottom M3 holes. Below the disk is a bottle-exact mouth from the bottle `p_*()`: neck Ø28 × 5 (the Ecojoiner M5 collar-lock seat, zero axial margin), ring Ø34 × 1, cap Ø31 × 17. The USB-C Ø11 hole runs the whole 59 mm through the middle of the board spacer (v7.2.1: slid with it, 6 mm off the plug axis; the neck keeps 2.5 mm of wall). Printed cap-end down; the disk needs support.
-- **Full-turtle datum:** the plug mouth replaces the bottle mouth, so its tip stays at the old cap tip and `control_assembly_z = bottle_height − cc_overall_len()` (18; was the cut plane − roof, 25). The cap, cage, shaft and sails sit 7 mm higher than with the bottle.
-- **Open conflict (user decisions 2026-11-27: keep the 6 mm leg slide, and let the boards follow it into the wall):** with the 6 mm slide the boards' outer corners reach r 42.7, 2.2 mm into the pipe wall. This is echoed as a WARNING, not an assert. (The USB-C hole moved with the spacer in v7.2.1, so it no longer breaks out of the spacer.) Everything fits with |offset| ≤ ~1.55.
-- **Preview:** the translucent pipe must be drawn **last** in `control_container()`. OpenSCAD's preview hides anything drawn after a transparent part behind it, which is how the boards vanished in v7.1.0. In the full turtle, the sand-ballast box is drawn as its envelope (v7.1.1): its stepped snap rings alone pushed preview CSG normalization past 100000 elements. Since v7.2.0 the full turtle's display resolution is `$fn` 48, `printed_part_fn` 48 (cap, cage, container), `sail_curve_segments` 90 and `cage_wave_segments` 120. Fabrication files come from the component bundles, at their own resolution.
-- The master cap's legs, buttons, USB-C hole and pipe-seal O-ring grooves (v7.4.0; a band groove before) are now `p_cap_*()` values in `lib/params.scad`. `src/components/Bottle_Control_Cap.scad` keeps its customizer copy (change both together). The full turtle's cage still uses `p_button_radius()` (25) for its button openings, not the cap's 23.2 / 6 mm offset positions; this mismatch predates v7.1.0. `lib/sail_frame.scad`'s inert `control_reference_native()` still draws the cut bottle and the plain `control_cap()`.
+- **Pipe:** transparent PVC, `p_ctrl_pipe_od()` / `_id()` / `_len()` = 85 / 81 / 254 (10 in), nominal, not calipered. The master cap (`control_cap_master()`) closes the top, insert and legs pointing down. Since v7.7.0 the container file draws it, with the control cage on it (`show_cap` / `show_cage`, same relative pose as the full turtle). The full turtle passes both false because its head units draw them. The cap and plug inserts are `p_insert_shaft_d()` = pipe ID − 2 = 79. Since v7.1.0 that follows the **pipe, not the bottle** (it was 81 at the Ø84 bottle), and the pipe-seal O-ring grooves are cut into it (root Ø76.2, set by the pipe bore; v7.4.0/v7.5.0, section 8).
+- **Circuit boards** ("Turtle Board Design" v2.3): two 72 × 200 boards (6 mm envelopes), inner faces `p_cap_tab_width()` (22) apart, running along Y and centred on the cap's legs, so they sandwich them. Since v7.2.0 the boards and the plug's board spacer follow the legs' sideways slide, `ct_board_x()` = `p_cap_tab_side_offset()`. The tops sit 1 mm below the cap insert's lip; the 72 mm boards cannot enter the Ø71 cavity. Board reach is r 39.8 against the 40.5 bore. The drawing's hole pitch sums to 210, not 200; 200 was used.
+- **Control plug** (`control_plug()`; the cap body without legs, buttons or shaft bore): Ø85 disk flush with the pipe, so the container slides into an Ecojoiner port like a bottle body. The port must be **filed open by hand** for the Ø85 pipe. The insert is solid and its height is derived from the board stack (17 mm, `ct_plug_insert_h()`); it carries one pipe-seal O-ring groove (v7.5.0, section 8). Since v7.6.0 the plug has no spacer between the boards. Two printed **cheeks** stand outside the boards to 11 mm above the board bottoms (`ct_cheek_rise()`), 0.5 mm per side (1 mm total over the sandwich, v7.6.2) off the 6 mm board envelopes (`ct_cheek_clearance()`), with full-height 6.5 × 1 mm slots in their board-facing sides for the M3 screw heads (v7.6.1; the heads stand ~1 mm proud), and press the sandwich together. The plug has no entry chamfer (v7.6.1), so its insert carries only the one O-ring slot. Between the boards, as in the board drawing, sits a **wooden spacer** (`ct_wood_spacer()`, part `wood_spacer`): 71 × 22 × 12, flush with the board bottoms, corners at the board end rounded r 6. Each board's bottom M3 pair screws into the block. It has a USB-C Ø11 hole that the drawing lacks. The block is not yet in the slat inventory (section 21) or a website generator. Below the disk is a bottle-exact mouth from the bottle `p_*()`: neck Ø28 × 5 (the Ecojoiner M5 collar-lock seat, zero axial margin), ring Ø34 × 1, cap Ø31 × 17. The USB-C Ø11 hole runs the 45 mm through mouth, disk and insert under the middle of the board gap (6 mm off the plug axis, following the boards' slide; the neck keeps 2.5 mm of wall), then on through the wood spacer. Printed cap-end down; the disk needs support.
+- **Full-turtle datum:** the plug mouth replaces the bottle mouth, so its tip stays at the old cap tip and `control_assembly_z = bottle_height − ct_overall_len()` (18; was the cut plane − roof, 25). The cap, cage, shaft and sails sit 7 mm higher than with the bottle.
+- **Open conflict (user decisions 2026-11-27: keep the 6 mm leg slide, and let the boards follow it into the wall):** with the 6 mm slide the boards' outer corners reach r 42.7, 2.2 mm into the pipe wall. This is echoed as a WARNING, not an assert. **Interim (v7.7.0):** the user knife-trimmed the prototype boards, so the model shaves the boards along their length to the bore less 0.5 mm (`board_shave`, `ct_board_shave_clearance()`), removing up to 2.7 mm. The user will fix the root cause later. With the shave on, the echo is an INTERIM note instead of the warning. (The USB-C hole moved with the spacer in v7.2.1, so it no longer breaks out of the spacer.) Everything fits with |offset| ≤ ~1.55.
+- **Preview:** the translucent pipe must be drawn **last** in `control_tower()`. OpenSCAD's preview hides anything drawn after a transparent part behind it, which is how the boards vanished in v7.1.0. In the full turtle, the sand-ballast box is drawn as its envelope (v7.1.1): its stepped snap rings alone pushed preview CSG normalization past 100000 elements. Since v7.2.0 the full turtle's display resolution is `$fn` 48, `printed_part_fn` 48 (cap, cage, container), `sail_curve_segments` 90 and `cage_wave_segments` 120. Fabrication files come from the component bundles, at their own resolution.
+- The master cap's legs, buttons, USB-C hole and pipe-seal O-ring grooves (v7.4.0; a band groove before) are now `p_cap_*()` values in `lib/params.scad`. `src/components/Control_Tower_Cap.scad` keeps its customizer copy (change both together). The full turtle's cage still uses `p_button_radius()` (25) for its button openings, not the cap's 23.2 / 6 mm offset positions; this mismatch predates v7.1.0. `lib/sail_frame.scad`'s inert `control_reference_native()` still draws the cut bottle and the plain `control_cap()`.
 
 ## 8. Silicone grooves, rings and mold
 
@@ -314,9 +328,26 @@ rotating shaft, and silicone durometer all need a real test.
 > squeeze), so the **pipe bore**, not the insert, sets it. In the Ø79 insert that is
 > 1.4 mm deep, leaving 2.6 mm of wall. The ring is stretched 3 % onto the root.
 > Asserts in `control_cap_master()` keep the squeeze at 10–30 %, the stretch at 0–6 %
-> and the width ≥ 1.2 × CS. The control plug keeps its wide band groove
-> (`p_cap_band_*()`). The flat-ring part of the mold below belongs to the
-> plain `control_cap()` / v1 and does not serve the master cap. Nominal pipe ID,
+> and the width ≥ 1.2 × CS. Since v7.7.1 both outer edges of every groove have a 0.4 mm × 45° chamfer
+> (`p_cap_seal_groove_chamfer()`, the `band_chamfer` argument) so the ring is not nicked
+> when it is rolled on. The floor is still 4 mm and the mouth 4.8. Keep the grooves
+> **rectangular**: a round groove matching the ring leaves no room for the squeezed
+> ring to spread (gland fill now ~74 %).
+>
+> **v7.5.0:** the **control plug** has **one** groove of the same O-ring spec, centred
+> 8 mm from its shoulder (`p_plug_seal_groove_z()`, the middle of its 16 mm straight
+> insert). `p_cap_band_*()` is removed. The plug insert is 17 mm only because the boards
+> are 200 mm. If they are really 210 (the drawing's hole pitch), the insert drops to 7 mm and
+> the container assert fails (the groove needs ≥ 12 mm). The **mold**
+> (`lib/silicone_ring_mold.scad`) now casts round O-rings only. Each station casts one
+> pipe-seal ring (`p_cap_seal_oring_*()`, 74 × 3, wrapper `seal_oring_id/cs`) with the
+> 5 × 2 axle O-ring nested inside. Each torus is split across the plates, and the seal
+> cavity has one fill and three vents. The flat-ring channels and
+> `p_seal_ring_*()` use are gone (`p_seal_*()` remain only for the plain v1
+> `control_cap()`). Parts: `mold`, `mold_bottom`, `mold_top`, `rings`, `seal_oring`,
+> `oring`. 2 stations = a 200 × 212 print layout (220 bed). One turtle needs 3 seal + 1
+> axle ring. A cast silicone-caulk ring is far softer (~20–25 A) than a bought 70 A ring,
+> and a 3 mm section curing in a closed mold is slow. Neither is tested. Nominal pipe ID,
 > not calipered. Not built or tested. The text below describes the v1 silicone system.
 
 Two grooves are required on the insert body:
@@ -379,7 +410,7 @@ session is a yield hedge, not a fix for any of those.
 ## 9. Sail shaft and magnetic sensing
 
 > **v6.4.0 — the shaft is an Ø5 steel rod, not a printed part.** `p_axle_round_d()`
-> = 5 (was an Ø8 printed PLA shaft). `lib/sail_shaft.scad` / `Bottle_Sail_Shaft.scad`
+> = 5 (was an Ø8 printed PLA shaft). `lib/sail_shaft.scad` / `Sail_Shaft.scad`
 > now only document the rod's **cut length (59 mm)** and the magnet-recess
 > position; the model is a reference, not a print. Its manifest render has
 > `export_stl: false`, so `build/export_stl.py` does not write a shaft STL — do
@@ -391,7 +422,7 @@ session is a yield hedge, not a fix for any of those.
 
 > **TB-08 (2026-09-22) — the axle is now a uniform round shaft, no hex.**
 > `lib/hex_shaft.scad` / `control_axle()` were renamed to `lib/sail_shaft.scad`
-> / `sail_shaft()` (wrapper: `Bottle_Hex_Shaft.scad` → `Bottle_Sail_Shaft.scad`).
+> / `sail_shaft()` (wrapper: `Bottle_Hex_Shaft.scad` → `Bottle_Sail_Shaft.scad`, renamed `Sail_Shaft.scad` in v7.11.0).
 > The shaft free-spins in the cap's bore (unchanged, `p_cap_axle_bore_d()`)
 > and passes with a light **0.2 mm diametral running clearance**
 > (`p_axle_shaft_clearance()`) through both the cage hub bore and the top
@@ -470,11 +501,11 @@ The rear assembly consists of one yellow vertical fin, two green bottle-holder s
 Shaft formula (v5.3.0, user-directed — supersedes the earlier "approved" 334 mm; v5.7.0 fin width):
 
 ```text
-fin_width    = fin_board_width = 93            (v5.7.0: was board + 15 mm "rear tab" = 108,
+fin_width    = fin_board_width = 95            (93 before v7.8.0; v5.7.0: was board + 15 mm "rear tab" = 108,
                                                  wider than the board it is cut from — do not restore)
-shaft_rear_x = fin_width - 2*wood_thickness = 93 - 24 = 69
+shaft_rear_x = fin_width - 2*wood_thickness = 95 - 24 = 71
 shaft_length = bottle_height + (2/3)*(fin_board_width - 2*wood_thickness) - cap_height + shaft_rear_x
-             = 305 + (2/3)*(93 - 24) - 17 + 69 = 403 mm
+             = 305 + (2/3)*(95 - 24) - 17 + 71 = 406.33 mm   (403 at the old 93 board)
 ```
 
 Every sawn wooden part must fit within the builder's max board width; the HopeTurtles.org
@@ -482,7 +513,7 @@ generators enforce this (`common.board_width_errors()`).
 
 **The bottle base abuts the yellow fin's front edge (rear-local X = 0)** — the fin holds the bottle in its port. Until v5.3.0 the full turtle seated the bottle base at the shafts' rear end (X = 84), which put the first 84 mm of the fin inside the bottle; the shafts were lengthened by exactly that overlap (84 then, 69 since v5.7.0) so their front end and John hole pair did not move (`p_rear_shaft_hole_from_front()` stays 113). Do not re-seat the bottle at `rear_shaft_rear_x`. The 334 mm, 310.5 mm and other older results are superseded.
 
-The green/yellow common overlap is X=0..69 (0..84 before v5.7.0). Split it at X=34.5: yellow slots open from the front, green slots open from the rear. Two slots cut into the same end do not form a functioning interlock. The nominal engagement depth is 34.5 mm (`p_rear_half_lap_engagement()`, was 42).
+The green/yellow common overlap is X=0..71 (0..69 at the 93 board, 0..84 before v5.7.0). Split it at the middle (X=35.5): yellow slots open from the front, green slots open from the rear. Two slots cut into the same end do not form a functioning interlock. The nominal engagement depth is 35.5 mm (`p_rear_half_lap_engagement()`; 34.5 at the 93 board, was 42).
 
 Both half-lap clearance and solar-joint clearance are 0.2 mm **total** extra width, centred on the mating 12 mm board. Thus slot openings are 12.2 mm, not 12.4 mm. Root clearances are also symmetric. Do not add clearance to the wooden part's thickness or move the nominal installation datum.
 
@@ -492,7 +523,17 @@ The red crossbar is 148 mm long, 36 mm high and 12 mm thick. The actual panel is
 
 Standalone rear shafts use a 50 mm mounting-hole offset from their front. The full assembly computes the offset from the mating John, yielding 103 mm at current defaults. Preserve that distinction until the standalone/full mounting interface is deliberately unified. (Since TB-07 both use the derived value, 113 mm after v4.2.0. Since v7.0.0 that position carries **one centred Ø5.2 M5 clamp hole**, plus a centred **collar-lock hole** `p_eco_lock_from_clamp()` (61.5 mm) nearer the shaft front, matching the Little John; see section 13. The ±18 mm pair (v5.0.0–v6.7.7) is gone.)
 
-**Front solar holder (v7.3.0).** A fifth wooden piece, `front_solar_panel_holder()` (wrapper `part="front_solar_holder"`, inventory `RF-FSOL`): the same 148 × 3t × t board as the red crossbar, flush under the panel's **front** edge (rear-local X = −142..−130 at defaults), with a bottom notch (shaft width + 0.2 total × t + 0.1) that straddles the upper green shaft and leaves a 2t bridge up to the panel. The panel now has four corner M3s (front pair into the holder's legs, `p_solar_panel_m3_inset()` 8 mm in). Two Ø3.2 holes at Y = ±`p_solar_front_hole_y()` (±15), counterbored Ø6.5 × 3 so the heads sit under the panel, take M3 screws (`p_solar_front_screw_len()`, 30 at t = 12, derived: 2.75t − counterbore rounded up to 5 mm) down through the bridge into Ø2.8 pilots drilled through **both** green shafts (kept interchangeable), 198 mm from the shaft front (`rf_front_pilot_from_front()`). Asserts keep it aft of the Little John and forward of the half-lap slot. Not built or tested: the edge-drilled 12 mm board and the M3 bite are unverified.
+**Shaft gap follows the port height (v7.11.1).** `rf_lower_shaft_z0()` and `rf_ruler_zero()` use `p_port_height()` (bottle + the builder's connection fit), not `p_bottle_d()`, so the shafts stay flush with the Little Johns. This was the website's rule, lifted upstream; the two are equal at defaults.
+
+**v7.10.3 refinements (user, 2026-12-02).** (1) The fin and the T are **10 mm lower**: `p_solar_holder_h()` = board width − 10 = 85, so `rf_fin_height()` (panel pivot) is 301 and the fin top runs 280.4 → 305.8. The shafts don't move. (2) Each band arm's outer bottom corner is cut off at **45°, t = 12 each way** (`p_solar_holder_end_cut()`), so the band ends are 12 tall. (3) The two stem/band inside corners get an **r 6 radius** (`p_solar_holder_corner_r()`, t/2: drill Ø12 tangent to both edges, then saw to it). (4) Because the end cuts leave less wood under the screws 5 mm from each end, the panel screws are now **M3 × 12** (`p_solar_panel_screw_len()` = panel + 0.75t rounded up to 4 mm; pilot 11.5, 9.5 into the wood). An assert keeps ≥ 2 mm between the pilot and the cut.
+
+**T-shaped red crossbar (v7.10.2; the v7.10.1 angled taper is superseded).** To cut its wind profile (user, 2026-12-02: "dual L"), the red crossbar is a T with square cuts. A full-length band `p_solar_holder_band_h()` (2t = 24) deep runs under the panel. A central stem runs down to the bottom edge, `p_solar_holder_stem_margin()` (2t = 24, raised from v7.10.1's t for strength) wide beside each fin-slot wall, so it is 60.2 wide overall (`rf_solar_stem_half()` × 2), about the width of the green shaft below. The fin slot (47.5 deep) ends 23.5 below the band. The panel pilots (15.5 deep) stay in the band (asserted). The old 1.5t bottom chamfers are gone. Not built or tested: stiffness of the band's 44 mm overhangs (each side of the stem) under the panel's screws, and of the stem-to-band corners (sharp inside corners in wood).
+
+**Panel tilted 15° forward (v7.10.0).** Water pooled on the flat textured panel and blocked it (user report, 2026-12-02). The panel now tilts `p_solar_panel_tilt()` = 15° with its **edge toward the body (rear-local −X) lowest**. It pivots about the red crossbar's centre line at `rf_fin_height()` (311, now the panel-plane height over the crossbar, not the fin's top). The yellow fin's top edge is cut to the plane: 290.4 at its front edge, 315.8 at its rear (`rf_fin_top_front/_rear()`). The crossbar's 12 mm top edge is bevelled to it (±1.6 mm). The two M3s stay square to the panel, so they lean 15° in the crossbar. The hole line sits `rf_panel_hole_x()` = 75, ~2 mm forward of the crossbar centre, so each pilot crosses the centre at mid-depth (≥ 2.6 mm of wood each side, asserted). `rf_panel_frame()` places anything in the panel's frame (the full turtle's panel + screws, the wrapper's reference). Panel plan extent X −32.7..190.3; its low edge is ~291 − 29 = 262 high, well clear of the upper shaft (228). Why 15°: ~10° is the usual solar rain-shedding minimum, but single drops pin on a textured ETFE/PET front sheet and salt builds up; 15° was the user's choice. Not tested: check runoff with a spray bottle on the real panel and tune the one parameter. The tilt also changes the panel's sun angle and windage.
+
+**Centre-mounted panel on one full-board slat (v7.9.0; supersedes v7.8.0's two-slat layout).** User decisions 2026-12-01/02: raise the panel off the body, but two full-board slats caught too much wind, so the **front solar holder is gone** (part `front_solar_holder`, inventory code `RF-FSOL`, its screws and the shaft pilots were all removed). The panel's own mounting holes are used instead. These are **one M3 hole at the middle of each long (223 mm) side, 5 mm in from the edge** (`p_solar_panel_hole_inset()`, user-measured), so they lie on one line across the panel, 138 mm apart. The panel keeps its orientation, but it is now **centred** on the red crossbar (`rf_panel_cx()` = crossbar centre, X = 77; panel X −34.5..188.5, overhanging the fin's rear edge by ~93 mm). Two **M3 × 16** (`p_solar_panel_screw_len()`) go down through those holes into Ø2.8 pilots, 15.5 deep, in the crossbar's top edge at Y = ±69 (5 mm from the crossbar ends). The four corner screws (`p_solar_panel_m3_inset()`) are gone. The red crossbar stays **one board tall**, `p_solar_holder_h()` = `p_fin_board_w()` = 95 (3t = 36 before v7.8.0), so the panel sits 59 mm higher than in v7.7. The yellow fin's top follows (`rf_fin_height()` = `rf_upper_shaft_z0()` + holder h = 311, was 3 × bottle d = 252). The shafts keep their datum (3d − 3t = 216), so the bottle and install do not move. Red/yellow slots are half the holder height (47.5). Not built or tested: an M3 in a 12 mm board edge 5 mm from the end grain may split it; the panel balancing on one slat, and its windage and leverage on the half-lap, are unverified. The paragraph below describes the superseded v7.3.0 front holder; do not restore it.
+
+**Front solar holder (v7.3.0 – v7.8.0, removed in v7.9.0).** A fifth wooden piece, `front_solar_panel_holder()` (wrapper `part="front_solar_holder"`, inventory `RF-FSOL`): the same 148 × 3t × t board as the red crossbar, flush under the panel's **front** edge (rear-local X = −142..−130 at defaults), with a bottom notch (shaft width + 0.2 total × t + 0.1) that straddles the upper green shaft and leaves a 2t bridge up to the panel. The panel now has four corner M3s (front pair into the holder's legs, `p_solar_panel_m3_inset()` 8 mm in). Two Ø3.2 holes at Y = ±`p_solar_front_hole_y()` (±15), counterbored Ø6.5 × 3 so the heads sit under the panel, take M3 screws (`p_solar_front_screw_len()`, 30 at t = 12, derived: 2.75t − counterbore rounded up to 5 mm) down through the bridge into Ø2.8 pilots drilled through **both** green shafts (kept interchangeable), 198 mm from the shaft front (`rf_front_pilot_from_front()`). Asserts keep it aft of the Little John and forward of the half-lap slot. Not built or tested: the edge-drilled 12 mm board and the M3 bite are unverified.
 
 In the full Turtle, the rear assembly belongs at the physical 3-o'clock/back port and is rotated 180° around the bottle axis so the yellow fin points downward. Earlier 9-o'clock placements were corrected. Do not infer the port from a screenshot alone.
 
@@ -507,7 +548,7 @@ In the full Turtle, the rear assembly belongs at the physical 3-o'clock/back por
 | Slat length × width × t | 382 × 60 (= John height) × 12 |
 | Slat reach, bottle base → slat front | 334 (`p_head_slat_reach()` = rear shaft length − rear overlap, so the M5 pair is at the same 113 mm, `p_head_slat_hole_from_front()`) |
 | Slat run into the fin / half-lap engagement | 48 (4t) / 24 |
-| Fin width (forward) × height | 93 (= `p_fin_board_w()`, cut across one board) × 192: 156 (bottle_d + 6t, 2t beyond each slat) + a 36 mm (3t, `p_head_fin_drop()`) extension below, v6.3.2 |
+| Fin width (forward) × height | 95 (= `p_fin_board_w()`, cut across one board; 93 before v7.8.0) × 192: 156 (bottle_d + 6t, 2t beyond each slat) + a 36 mm (3t, `p_head_fin_drop()`) extension below, v6.3.2 |
 | Profile (v6.3.1) | top edge runs out to X = 48 (`p_head_fin_heel_x()`, the slat ends); the leading edge slopes down and **forward** to a 36 mm (3t, `p_head_fin_toe_h()`, v6.3.4; 2t before) vertical flat nose at the full width; full-width bottom edge; below the toe the fin drops a further 36 mm with a 45° cut at the bottom front, 36 × 36 mm (`p_head_fin_forefoot_setback()` = `p_head_fin_drop()`, v6.3.3; 18 mm setback in v6.3.2). Superseded: v5.8.0 symmetric spear head, v6.3.0 the mirror slope (full width on top) — do not restore either |
 
 Head-local frame: X = 0 is the fin's rear edge = the bottle base (abutting, like the rear fin since v5.3.0), +X outward; bottle axis at Y = Z = 0; **+Z is physically up** (v6.3.0 — the fin is no longer up/down symmetric, so the full-turtle install maps local +Z to pre −Y). Fin slots open from its rear edge, slat slots from their outer ends, meeting at X = 24; 0.2 mm total clearance as the rear fin. In the full turtle, frame 1 now through-bolts (no acorn) its −X clamp pairs as well as +X, and asserts check the slat clamp hole coincides with the −X John clamp hole (the lock hole follows at the shared 61.5 mm offset) and that each slat sits flush against its Little John.
@@ -525,7 +566,7 @@ Six wooden components: two green core slats, one orange bottom board, two red lo
 | Mount holes (v7.0.0) | Two centred Ø5.2 M5 bite holes: clamp at 77 from the top, collar lock 61.5 nearer the top (15.5 from the top), matching the Little John |
 | Mount-pair distance from top | port_length + 12 - 17 = 77 |
 | Upper 45° shoulder cut from top (v5.6.0) | max(port_height, port_length) + 12 = 96 — starts at/below the outer John's port end (94); was port_height (84), 10 mm inside the John |
-| Bottom board length × width | 3.5 × bottle_d + 2 × 12 (318 at Ø84) × 93; 3t solid past each foot slot, 20 × 20 mm 45° chamfers on both front (foot-slot-edge) corners — v5.5.0 |
+| Bottom board length × width | 3.5 × bottle_d + 2 × 12 (318 at Ø84) × 95 (93 before v7.8.0); 3t solid past each foot slot, 20 × 20 mm 45° chamfers on both front (foot-slot-edge) corners — v5.5.0 |
 | Lock-foot width × height | 60 × 60 |
 | Yellow fin length × height | 246 × 93 |
 
@@ -542,12 +583,12 @@ Slots in the ballast extraction retain nominal stock widths; the rear fin's 0.2 
 | Feature | Default |
 | --- | ---: |
 | Bottle-base-to-board gap | 26 = `sb_bottle_gap()` = port height + 2t − port length. The ballast is inserted one port length into the port (`ballast_vertical_lift`). The full turtle asserts its placed gap equals this. (The 108 mm pre-insertion distance is **not** the gap.) |
-| Box L × W × H (closed) | 200 × 83 × 25.5: 47.5 past the bottle's fin-side edge to 47.5 past the board's back edge (Y = board width). v6.7.5 cut both overhangs 60 → 47.5 so the box fits the print bed (225 long before). Front and back overhangs are equal since v6.7.3. 0.5 clearance per side to the green slats; 0.5 total below the bottle |
+| Box L × W × H (closed) | 202 × 82 × 25.5 (length follows the ballast board width: 200 at the 93 board; width 83 before v7.7.2, 81 in v7.7.2): 47.5 past the bottle's fin-side edge to 47.5 past the board's back edge (Y = board width). v6.7.5 cut both overhangs 60 → 47.5 so the box fits the print bed (225 long before). Front and back overhangs are equal since v6.7.3. 1 clearance per side to the green slats (0.5 before v7.7.2, 1.5 in v7.7.2); 0.5 total below the bottle |
 | End cuts (v6.7.3) | **both** ends cut 45° upward from the floor (bottom edges), 12.5 mm each, leaving 13 mm vertical end faces (`sb_end_face_h()`; 17.5 / 8 before v6.7.7, raised so the 3 mm lid + rim + 3 mm floor fit the end face). Both cuts stay in the overhangs. The top and the lid are flat. v6.7.1 cut the front **top** edge, which put a sloped panel on the lid; do not restore it (user decision: a flat lid prints and attaches more easily) |
-| Fin slot | 13 wide (t + 2 × 0.5), open at the fin-side end, root 1 mm past the fin's inner end (144.5 long since v6.7.5). The arms are 35 wide and the closed bridge is 55.5 long |
-| Walls / floor / lid plate | 3 / 3 / 3 (`sb_wall_t()`, `sb_floor_t()`, `sb_lid_t()`; walls 0.4 → 3 in v6.7.6, floor and lid 0.4 → 3 in v6.7.7) |
-| Click seal | tray rim band `sb_wall_t()` + 0.8 = 3.8 thick (1.2 before v6.7.6) × 5 tall, with a 45° support-free shoulder below it and a V groove 0.4 deep × 1.6 tall centred 2.5 below the top. The lid skirt is 0.8 thick with a 0.15 fit to the band and carries a V bead 0.4 high (0.25 interference) |
-| Sand space / plastic | 223 cm³ inside (mesh-measured, `sand_ballast_fill()`, v6.7.7; 326 with all-0.4 shells); PLA tray 92.6 + lid 47.4 cm³ (~174 g solid). Packed with wet sand (1.9–2.1 g/cm³) the closed box weighs ~0.60–0.64 kg in air |
+| Fin slot | 13 wide (t + 2 × 0.5), open at the fin-side end, root 1 mm past the fin's inner end (144.5 long since v6.7.5). The arms are 34.5 wide (35 before v7.7.2, 34 in v7.7.2) and the closed bridge is 55.5 long |
+| Walls / floor / lid plate | 2 / 2 / 2 (`sb_wall_t()`, `sb_floor_t()`, `sb_lid_t()`; walls 0.4 → 3 in v6.7.6, floor and lid 0.4 → 3 in v6.7.7, all 3 → 2 in v7.7.2) |
+| Click seal | tray rim band `sb_wall_t()` + 0.8 = 2.8 thick (3.8 at 3 mm walls, 1.2 before v6.7.6) × 5 tall, with a 45° support-free shoulder below it and a V groove 0.4 deep × 1.6 tall centred 2.5 below the top. The lid skirt is 0.8 thick with a 0.15 fit to the band and carries a V bead 0.4 high (0.25 interference) |
+| Sand space / plastic | **stale since v7.7.2 (2 mm shells, now 82 wide), not re-measured**: 223 cm³ inside at 3 mm shells (mesh-measured, `sand_ballast_fill()`, v6.7.7; 326 with all-0.4 shells); PLA tray 92.6 + lid 47.4 cm³ (~174 g solid). Packed with wet sand (1.9–2.1 g/cm³) the closed box weighs ~0.60–0.64 kg in air |
 
 Print the tray floor-down (its end cuts rise off the bed at 45°) and the flat lid plate-down (both `print` poses). Unverified: whether the 3 mm shells hold the sand load and the bottle's weight, whether the click engages and stays sealed, and whether real bottles leave the nominal 26 mm.
 
@@ -818,7 +859,7 @@ Remaining scoped clean-ups:
   the transforms need.
 - The `src/Full_Turtle.scad` `hope_turtle_sail_apparatus` module could be
   unwrapped now that it emits almost nothing itself — it is essentially just
-  `fixed_control_bottle_unit()` + `rotating_cage_sail_unit()` around lib calls.
+  `fixed_control_tower_unit()` + `rotating_cage_sail_unit()` around lib calls.
 - Add a GitHub Actions job that runs `build/lint.py` + `build/test.py` if the
   project ever wants CI (currently local-only by design).
 - The generator sync plan in `/home/russs/WebstormProjects/hopeTurtles.org/generator/SYNC_PLAN.md`
@@ -868,12 +909,12 @@ rule" precedent, applied in the generator→lib direction.
 | Component | Source here | Wrapper / bundle | Generator there (`generator/`) | `object_type` |
 | --- | --- | --- | --- | --- |
 | Ecojoiner core (Long/Little/Master Johns, Final Keys; M5 clamp holes — no Pressers since v5.0.0) | `lib/ecojoiner.scad` + `lib/params.scad` | `src/components/Turtle_Core_Ecojoiner.scad` → `scads_v1.1/Turtle_Core_Ecojoiner.scad` | `objects/ecojoiner_6fc.py` | `6fc` |
-| Rear fin, bottle-holder shafts, solar holder | `lib/rear_fin.scad` | `Turtle_Rear_Fin.scad` | `objects/back_fin.py` + `back_fin_generator.py` | `fin` |
+| Rear fin, bottle-holder shafts, solar holder (T crossbar) | `lib/rear_fin.scad` | `Turtle_Rear_Fin.scad` | `objects/back_fin.py` + `back_fin_generator.py` (SCAD = the vendored bundle with `p_*()` overrides since 2026-12-02) | `fin` |
 | Ballast (core slats, bottom board, lock feet, fin) | `lib/ballast_fin.scad` | `Turtle_Bottom_Ballast_Fin.scad` | `objects/ballast.py` + `bottom_ballast_fin_generator.py` | `ballast` |
 | Pressor (port clamp block) — experimental, v6.6.1 | `lib/pressor.scad` | `Turtle_Pressor.scad` | **none yet**: the 6FC generator still emits the acorn clamp; add a pressor part there if it replaces the acorns | — |
 | Head fin (front slats + raked fin) | `lib/head_fin.scad` | `Turtle_Head_Fin.scad` | `head_fin_generator.py` + `objects/head_fin.py` (SCAD = the vendored bundle with `p_*()` overrides) | `head_fin` |
 | Sail frame (crossbar halves + connector, battens, strengtheners, C pieces, sails) | `lib/sail_frame.scad` | `Turtle_Sail_Apparatus.scad` | `objects/sails.py` + `generate_sails.py` (SCAD = the vendored bundle with `p_*()` overrides since 2026-10-22) | `sails` |
-| Cap, cage, shaft, mold, control container (printed PLA + bought-in pipe) | `lib/control_*.scad`, `lib/sail_shaft.scad`, `lib/silicone_ring_mold.scad` | — | **no generator; never needs propagation** | — |
+| Cap, cage, shaft, mold, control tower (printed PLA + bought-in pipe) | `lib/control_*.scad`, `lib/sail_shaft.scad`, `lib/silicone_ring_mold.scad` | — | **no generator; never needs propagation** | — |
 
 Each generator carries three copies of every formula — the `lib/` module, its embedded
 SCAD body, and a Python `derive_dimensions()` that re-derives 2D outlines for SVG/DXF/PDF.

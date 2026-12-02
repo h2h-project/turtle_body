@@ -1,25 +1,25 @@
 {
   "target": "sail_shaft",
   "render": "default",
-  "source": "scads_v1.1/Bottle_Sail_Shaft.scad",
+  "source": "scads_v1.1/Sail_Shaft.scad",
   "defines": {},
   "returncode": 0,
   "timed_out": false,
   "seconds": 0.1,
   "bounds": {
     "min": [
-      -4.0,
-      -4.0,
+      -2.5,
+      -2.5,
       0.0
     ],
     "max": [
-      4.0,
-      4.0,
+      2.5,
+      2.5,
       59.0
     ],
     "size": [
-      8.0,
-      8.0,
+      5.0,
+      5.0,
       59.0
     ],
     "tris": 956
@@ -28,6 +28,6 @@
   "errors": [],
   "echoes": [
     "ECHO: \"SAIL SHAFT: total / round-in-cap / upper length = \", 59, 36, 23",
-    "ECHO: \"SAIL SHAFT: diameter (uniform, no hex) = \", 8"
+    "ECHO: \"SAIL SHAFT: diameter (uniform, no hex) = \", 5"
   ]
 }

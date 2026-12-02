@@ -1,0 +1,39 @@
+{
+  "target": "control_tower",
+  "render": "plug",
+  "source": "scads_v1.1/control_tower.scad",
+  "defines": {
+    "part": "plug"
+  },
+  "returncode": 0,
+  "timed_out": false,
+  "seconds": 3.5,
+  "bounds": {
+    "min": [
+      -42.5,
+      -42.5,
+      0.0
+    ],
+    "max": [
+      42.5,
+      42.5,
+      57.0
+    ],
+    "size": [
+      85.0,
+      85.0,
+      57.0
+    ],
+    "tris": 4944
+  },
+  "warnings": [],
+  "errors": [],
+  "echoes": [
+    "ECHO: \"CAP: disk / insert dia / total height = \", 85, 79, 22",
+    "ECHO: \"CAP: roof / boss depth / axle bearing length = \", 5, 0, 5",
+    "ECHO: \"CAP: buttons -- dia \", 17, \", nominal radius \", 25, \", off-axis offset \", 0, \" (same direction, not mirrored) -> true centre dist \", 25, \" mm, \", 50, \" mm centre-to-centre along the axis, \", 50, \" mm true straight-line.\"",
+    "ECHO: \"PLUG: board cheeks 12 mm above the insert top (11 above the board bottoms), inner faces at X -11.5 / 23.5 (0.5 mm per side off the boards), 6.5 wide x 1 deep full-height screw-head slots at Y \u00b130.\"",
+    "ECHO: \"PLUG: bottle mouth 23 mm below the disk -- neck \u00d828 x 5 (M5 collar-lock seat), ring \u00d834 x 1, cap \u00d831 x 17.\"",
+    "ECHO: \"PLUG: USB-C \u00d811 at X 6 through 45 mm of plug; thinnest wall 2.5 mm (neck).\""
+  ]
+}

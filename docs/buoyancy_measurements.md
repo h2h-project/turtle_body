@@ -27,7 +27,7 @@ Supply kilograms (grams ÷ 1000). Note scale resolution and repeat readings.
 | Rear engraved fin | Fin only |
 | Rear supports, panel and screws | Slats, solar holder, panel and attachment hardware |
 | Ballast frame, fin and hardware | Wooden ballast assembly and hardware; note separately added ballast |
-| Cut control bottle, cap and buttons | Cut bottle and fixed housing/closure parts |
+| Control tower, cap and buttons | Cut bottle and fixed housing/closure parts |
 | Sail, frame, cage and shaft | Fabric, frame, rotating cage, shaft and attached hardware |
 | Extra loads | Electronics, main battery, servo battery, servo, wiring, cargo and ballast that were not included above |
 
@@ -75,7 +75,7 @@ remove them. Changed orientations require a new CAD export.
   Name that enclosing component in notes. Use this for enclosed batteries rather
   than counting their volume again.
 
-The cut control bottle is not automatically a sealed float. A flooded control
+The control tower is not automatically a sealed float. A flooded control
 housing needs an equivalent solid-wall STL; thickness alone cannot describe its
 complex cap, openings and internal parts. Replacement displacement STL files use
 METRES and the same BODY coordinates as the browser, not local component millimetres.

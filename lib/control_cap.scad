@@ -52,7 +52,7 @@
 //
 //  Three opt-out flags (all default to the production cap) let the same
 //  module make the experimental CONTROL PLUG for the PVC-pipe control
-//  container (lib/control_container.scad): `button_holes = false` drops the
+//  tower (lib/control_tower.scad): `button_holes = false` drops the
 //  two button holes, `axle_bore = false` drops the shaft bore (and with it
 //  the O-ring gland), and `usbc_center = true` moves the USB-C hole onto the
 //  cap axis, where the shaft bore was.
@@ -70,7 +70,7 @@ function cap_taper_od_at(z_local, top_od, bot_od, insert_len) =
 module cap_plug_outer(disk_od, roof_t, insert_len, insert_od,
                       chamfer_h, chamfer_delta,
                       band_enable, band_count, band_z1, band_z2,
-                      band_w, band_depth) {
+                      band_w, band_depth, band_chamfer = 0) {
     top_od = insert_od;
     bot_od = insert_od;
     straight_h = insert_len - chamfer_h;
@@ -89,20 +89,26 @@ module cap_plug_outer(disk_od, roof_t, insert_len, insert_od,
         }
     }
 
+    // One groove. band_chamfer > 0 (v7.7.1) breaks both OUTER edges of the
+    // groove (where its walls meet the insert surface) with a 45-deg chamfer
+    // of that size, so an O-ring rolled on / pushed past is not nicked. The
+    // chamfer is skipped on an edge that sits flush with the shoulder or the
+    // insert end. Built as one rotate_extrude profile.
     module one_groove(center_z) {
         z0 = clamp(center_z - band_w / 2, 0, insert_len);
         z1 = clamp(center_z + band_w / 2, 0, insert_len);
+        r0 = cap_taper_od_at(z0, top_od, bot_od, insert_len) / 2;   // insert surface radius
+        r1 = cap_taper_od_at(z1, top_od, bot_od, insert_len) / 2;
+        c0 = z0 >= band_chamfer ? band_chamfer : 0;
+        c1 = insert_len - z1 >= band_chamfer ? band_chamfer : 0;
+        e  = p_eps();
         if (z1 > z0)
-            difference() {
-                translate([0, 0, roof_t + z0])
-                    cylinder(h = z1 - z0,
-                             d1 = cap_taper_od_at(z0, top_od, bot_od, insert_len) + p_eps(),
-                             d2 = cap_taper_od_at(z1, top_od, bot_od, insert_len) + p_eps());
-                translate([0, 0, roof_t + z0 - p_eps() / 2])
-                    cylinder(h = z1 - z0 + p_eps(),
-                             d1 = max(0.1, cap_taper_od_at(z0, top_od, bot_od, insert_len) - 2 * band_depth),
-                             d2 = max(0.1, cap_taper_od_at(z1, top_od, bot_od, insert_len) - 2 * band_depth));
-            }
+            translate([0, 0, roof_t])
+                rotate_extrude()
+                    polygon([[max(0.05, r0 - band_depth), z0], [r0 - c0, z0],
+                             [r0 + e, z0 - c0 - e],
+                             [r1 + e, z1 + c1 + e],
+                             [r1 - c1, z1], [max(0.05, r1 - band_depth), z1]]);
     }
 
     difference() {
@@ -382,6 +388,7 @@ module control_cap(disk_od       = p_cap_disk_d(),
                    band_z2       = p_seal_groove2_from_shoulder(),
                    band_w        = p_seal_groove_axial_h(),
                    band_depth    = p_seal_groove_radial_depth(),
+                   band_chamfer  = 0,      // 45-deg break on the groove's outer edges (v7.7.1)
                    oring_gland   = true,   // rotary seal on the axle round section
                    oring_gland_od = p_cap_oring_gland_od(),
                    oring_gland_w  = p_cap_oring_gland_w(),
@@ -424,6 +431,8 @@ module control_cap(disk_od       = p_cap_disk_d(),
     assert(disk_od > insert_od && insert_od > 2 * insert_wall_t);
     assert(roof_t > 0 && insert_len > chamfer_h && chamfer_h >= 0);
     assert(insert_wall_t > band_depth && band_depth >= 0);
+    assert(band_chamfer >= 0 && band_chamfer < band_depth,
+           "control_cap: the groove edge chamfer must be smaller than the groove depth.");
     assert(band_w > 0 && bc >= 0 && bc <= 2);
     if (band_enable)
         for (z = bc == 2 ? [band_z1, band_z2] : bc == 1 ? [band_z1] : [])
@@ -509,7 +518,8 @@ module control_cap(disk_od       = p_cap_disk_d(),
             difference() {
                 cap_plug_outer(disk_od, roof_t, insert_len, insert_od,
                                chamfer_h, chamfer_delta,
-                               band_enable, bc, band_z1, band_z2, band_w, band_depth);
+                               band_enable, bc, band_z1, band_z2, band_w, band_depth,
+                               band_chamfer);
                 cap_cavity_cut(roof_t, insert_len, insert_od, insert_wall_t,
                                chamfer_h, chamfer_delta);
             }
@@ -589,7 +599,7 @@ module control_cap(disk_od       = p_cap_disk_d(),
 // wire channels, offset buttons, USB-C hole, etch line and two O-ring
 // pipe-seal grooves (v7.4.0; a single wide silicone band groove before), all from the p_cap_*() contract in params.scad. Used by the
 // standalone cap wrapper (which overrides from its customizer), the full
-// turtle (control container top end) and anything else that needs "the"
+// turtle (control tower top end) and anything else that needs "the"
 // cap. Same local frame as control_cap(): outer face on Z = 0, insert +Z.
 module control_cap_master(disk_od          = p_cap_disk_d(),
                           roof_t           = p_cap_roof_t(),
@@ -598,8 +608,12 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                           insert_len       = p_cap_insert_len(),
                           insert_od        = p_insert_shaft_d(),
                           insert_wall_t    = p_cap_insert_wall_t(),
-                          chamfer_h        = p_cap_entry_chamfer_h(),
-                          chamfer_delta    = p_cap_entry_chamfer_delta(),
+                          // no entry chamfer on the master cap (v7.5.1): the legs'
+                          // lip extension is clipped at the full insert wall, so a
+                          // narrowed lip left a step / gash all round where the
+                          // legs meet the body. The control plug keeps its chamfer.
+                          chamfer_h        = 0,
+                          chamfer_delta    = 0,
                           axle_bore_d      = p_cap_axle_bore_d(),
                           button_d         = p_cap_button_d(),
                           button_axis      = p_button_axis(),
@@ -611,6 +625,7 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                           band_z2          = p_cap_seal_groove2_z(),
                           band_w           = p_cap_seal_groove_w(),
                           band_depth       = p_cap_seal_groove_depth(),
+                          band_chamfer     = p_cap_seal_groove_chamfer(),
                           oring_gland      = true,
                           oring_gland_od   = p_cap_oring_gland_od(),
                           oring_gland_w    = p_cap_oring_gland_w(),
@@ -672,7 +687,7 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                 button_radius = axis_r, button_offset = button_offset,
                 band_enable = band_enable, band_count = band_count,
                 band_z1 = band_z1, band_z2 = band_z2,
-                band_w = band_w, band_depth = band_depth,
+                band_w = band_w, band_depth = band_depth, band_chamfer = band_chamfer,
                 oring_gland = oring_gland, oring_gland_od = oring_gland_od,
                 oring_gland_w = oring_gland_w, oring_gland_z = oring_gland_z,
                 side_tabs = side_tabs, tab_width_p = tab_width,

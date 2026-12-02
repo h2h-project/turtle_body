@@ -18,7 +18,7 @@
  cap can show a faint reference etch line across the cavity ceiling along
  the button axis. The button holes can slide off that same etched line
  (button_axis_offset), mirroring the tab slide. Merged in from the
- experimental Bottle_Control_Cap-vX.scad fork (2026-10-13) -- see that
+ experimental Control_Tower_Cap-vX.scad fork (2026-10-13) -- see that
  file's revision history for how these pieces were developed; the taper,
  floor-edge fillets, wire channel and insert-wrap O-ring grooves are kept
  as production had them.
@@ -34,8 +34,8 @@
  (the axis perpendicular to button_axis, same side as button_axis_offset)
  -- see lib/control_cap.scad's cap_usbc_hole_cut().
 
- v7.1.0: the cap now closes the top of the PVC control container
- (Control_Container.scad), not a cut bottle; its insert follows the pipe
+ v7.1.0: the cap now closes the top of the PVC control tower
+ (Control_Tower.scad), not a cut bottle; its insert follows the pipe
  ID (p_insert_shaft_d() = 81 - 2 = 79). The defaults below mirror the
  p_cap_*() contract in lib/params.scad that control_cap_master() uses in
  the full turtle -- change both together.
@@ -50,8 +50,8 @@ centre_boss_depth   = 0;   // extra projection of the boss into the hollow cap; 
 centre_boss_diameter = 18;
 cup_wall_thickness  = 4;
 insert_total_h      = 35;
-entry_chamfer_h     = 1;
-entry_chamfer_delta = 1;
+entry_chamfer_h     = 0;   // 0 since v7.5.1: a lip chamfer left a step where the legs meet the body (was 1)
+entry_chamfer_delta = 0;   // (was 1)
 
 /* [Axle and buttons] */
 shaft_hole_d   = 6;    // loose, 0.5 mm radial clearance to the Ø5 steel shaft (was 8.7 for Ø8)
@@ -59,7 +59,7 @@ button_upper_d = 16.5;
 button_axis    = "y"; // [x,y]
 button_center_r = 23.2; // TRUE distance, cap centre -> each button centre (was 24, ~20.9 before);
                         // the USB-C hole sits on this same circle. Keep the cage's
-                        // button_r equal to it (Bottle_Control_Cage.scad)
+                        // button_r equal to it (Control_Tower_Cage.scad)
 button_axis_offset = 6; // slides BOTH button centres off the etched axle line, same
                          // real-world direction as tab_side_offset below (not mirrored)
 // (control_cap_master() derives the on-axis component, 23.2 / 6 -> 22.41)
@@ -82,6 +82,7 @@ band_center_z_local = 12;   // groove 1 centre, from the insert shoulder
 band_center_z2_local = 25;  // groove 2 centre, from the insert shoulder
 band_channel_w = 4;         // groove axial width (~1.33 x the 3 mm CS)
 band_channel_depth = 1.4;   // groove radial depth -> root Ø76.2 in the Ø79 insert
+band_channel_chamfer = 0.4; // 45-deg break on both outer groove edges (p_cap_seal_groove_chamfer())
 
 /* [Side tabs] */
 // Two internal ribs on the hollow insert cavity's inner wall, on the button
@@ -151,6 +152,7 @@ control_cap_master(roof_t          = top_disk_thickness,
                    band_z2         = band_center_z2_local,
                    band_w          = band_channel_w,
                    band_depth      = band_channel_depth,
+                   band_chamfer    = band_channel_chamfer,
                    oring_gland     = oring_gland_enable,
                    oring_gland_od  = oring_gland_od,
                    oring_gland_w   = oring_gland_width,

@@ -16,7 +16,7 @@
 // parts used their own 120). Fabrication files come from the component
 // bundles, which keep their own (higher) resolution.
 $fn = 48;
-printed_part_fn = 48;   // cap, cage, control container in this assembly only
+printed_part_fn = 48;   // cap, cage, control tower in this assembly only
 
 // Use top_sail to inspect the installed bottle and sail apparatus by itself.
 // Use core to inspect the remaining turtle without the top apparatus.
@@ -117,7 +117,7 @@ bottom_dome_height   = 25;
 // Shared stock / fin-system variables. Solar-panel W/H/T come from the
 // shared contract (lib/params.scad) so the rear fin and the visible panel
 // agree; the values are 148 / 223 / 2.5 mm.
-fin_board_width       = 93;
+fin_board_width       = p_fin_board_w();   // 95 (website "Max board width"); was a literal 93 until v7.8.0
 solar_panel_width     = p_solar_panel_w(); // across the red crossbar (local Y)
 solar_panel_height    = p_solar_panel_h(); // forward length (local X)
 solar_panel_thickness = p_solar_panel_t(); // panel only; wooden stock uses slat_thickness
@@ -230,7 +230,7 @@ use <../lib/rear_fin.scad>      // wooden parts; the visible solar panel + screw
 use <../lib/fin_ruler.scad>
 use <../lib/head_fin.scad>      // v5.8.0 EXPERIMENTAL: front (head) fin on the -X port
 use <../lib/control_cap.scad>   // v7.1.0: control_cap_master() -- the production cap
-use <../lib/control_container.scad>   // v7.1.0: PVC control container (replaces the cut bottle)
+use <../lib/control_tower.scad>   // v7.1.0: PVC control tower (replaces the cut bottle)
 use <../lib/sail_shaft.scad>    // TB-04/TB-08: 59 mm uniform round shaft + magnet recess
 use <../lib/control_cage.scad>
 use <../lib/sail_frame.scad>   // wooden sail frame (TB-01/TB-02)
@@ -1369,8 +1369,9 @@ rear_shaft_gap =
 rear_fin_width =
     fin_board_width;
 
+// v7.8.0: follows the full-board solar holders (lib rf_fin_height()).
 rear_fin_height =
-    3 * rear_bottle_diameter;
+    rf_fin_height();
 
 rear_fin_thickness =
     rear_wood_thickness;
@@ -1393,19 +1394,21 @@ rear_solar_holder_length =
     solar_panel_width;
 
 rear_solar_holder_height =
-    3 * rear_wood_thickness;
+    rf_solar_holder_h();   // v7.8.0: one board tall (was 3t)
 
 rear_solar_holder_thickness =
     rear_wood_thickness;
 
 rear_red_yellow_slot_depth =
-    1.5 * rear_wood_thickness;
+    rf_solar_slot_depth();   // half the holder height
 
 rear_solar_holder_notch_depth =
     rear_red_yellow_slot_depth;
 
+// v7.10.2: the crossbar is a T (lib rf_solar_band_z()); the old bottom
+// chamfers are gone. Kept as the depth of the band of solid wood under the top.
 rear_solar_holder_bottom_chamfer =
-    1.5 * rear_wood_thickness;
+    p_solar_holder_band_h();
 
 rear_solar_holder_notch_width =
     rear_fin_thickness + rear_solar_slot_clearance;
@@ -1415,14 +1418,13 @@ rear_solar_holder_notch_width =
 // SHAFT + HOLDER POSITIONS
 // --------------------------------------------------------------------------
 
-rear_upper_green_top_offset =
-    2 * rear_wood_thickness;
+// v7.8.0: the shaft datum no longer hangs from the fin top (which now
+// follows the taller holders); it comes from lib directly.
+rear_upper_shaft_z0 =
+    rf_upper_shaft_z0();
 
 rear_upper_shaft_z1 =
-    rear_fin_height - rear_upper_green_top_offset;
-
-rear_upper_shaft_z0 =
-    rear_upper_shaft_z1 - rear_shaft_thickness;
+    rear_upper_shaft_z0 + rear_shaft_thickness;
 
 rear_lower_shaft_z1 =
     rear_upper_shaft_z0 - rear_shaft_gap;
@@ -1470,26 +1472,22 @@ rear_solar_holder_z0 =
 rear_solar_meet_z =
     rear_solar_holder_z0 + rear_solar_holder_notch_depth;
 
-// Local +X points aft; the panel extends forward from the red crossbar.
-// Its rear edge is flush with the holder's rear face, and its underside
-// rests on the holder's top. Local Y remains centered across the crossbar.
+// Local +X points aft. v7.9.0: the panel is CENTRED on the red crossbar
+// (its long-side centre holes over the crossbar), overhanging equally fore
+// and aft; its underside rests on the crossbar and fin tops. Local Y remains
+// centred across the crossbar.
 rear_panel_corner_radius = 5;
-rear_panel_x0 = rear_solar_holder_x0 + rear_solar_holder_thickness
-                - solar_panel_height;
+rear_panel_x0 = rf_panel_x0();
 rear_panel_y0 = -solar_panel_width / 2;
 rear_panel_mount_z = rear_fin_height;
 
-// Visual M3 fasteners at the two holder-side panel corners.
-// Center over the wooden crossbar; keep heads clear of rounded edges.
-rear_panel_m3_side_inset = p_solar_panel_m3_inset();
-rear_panel_m3_x = rear_solar_holder_x0 + rear_solar_holder_thickness / 2;
-// v7.3.0: the panel's FRONT corners screw into the front solar holder.
-rear_panel_front_m3_x = rf_front_holder_cx();
-rear_panel_m3_y = solar_panel_width / 2 - rear_panel_m3_side_inset;
+// Visual M3 fasteners through the panel's two centre holes into the crossbar.
+rear_panel_m3_x = rf_panel_hole_x();   // v7.10.0: ~2 mm forward of the crossbar centre (tilted screws)
+rear_panel_m3_y = rf_panel_hole_y();
 rear_panel_m3_shaft_diameter = 3;
-rear_panel_m3_head_diameter = 6;
+rear_panel_m3_head_diameter = 5.5;
 rear_panel_m3_head_height = 2;
-rear_panel_m3_embed_depth = 10;
+rear_panel_m3_embed_depth = p_solar_panel_screw_len() - solar_panel_thickness;
 
 
 // --------------------------------------------------------------------------
@@ -1522,9 +1520,8 @@ assert(rear_fin_bottom_flat > 0
        && rear_fin_solar_notch_x0 > rear_solar_slot_clearance / 2
        && rear_fin_solar_right_inset > rear_solar_slot_clearance / 2,
        "Rear fin must retain wood beside its diagonal and solar slot.");
-assert(2 * rear_solar_holder_bottom_chamfer + rear_solar_holder_notch_width
-       < rear_solar_holder_length,
-       "Solar holder is too narrow for the slot and corner chamfers.");
+assert(2 * rf_solar_stem_half(rear_solar_slot_clearance) < rear_solar_holder_length,
+       "Solar holder is too narrow for the slot and its stem.");
 
 assert(abs(rear_shaft_gap - bottle_diameter) < 0.001,
        "Rear-fin shaft gap must equal canonical bottle_diameter.");
@@ -1545,13 +1542,10 @@ assert(solar_panel_width > 2 * rear_panel_corner_radius
 assert(abs(rear_solar_holder_z0 + rear_solar_holder_height
            - rear_panel_mount_z) < 0.001,
        "The red crossbar and yellow fin must support the panel in one plane.");
-assert(rear_solar_holder_thickness > rear_panel_m3_head_diameter
-       && rear_panel_m3_side_inset >= rear_panel_corner_radius
-                                       + rear_panel_m3_head_diameter / 2
-       && rear_panel_m3_y > rear_panel_m3_head_diameter / 2
-       && rear_panel_m3_embed_depth < rear_solar_holder_height
-                                    - rear_solar_holder_bottom_chamfer,
-       "Solar M3 placeholders must fit on the panel and within solid holder wood.");
+assert(abs(rear_panel_m3_x - (rear_solar_holder_x0 + rear_solar_holder_thickness / 2)) < rear_solar_holder_thickness / 2
+       && rear_panel_m3_y + rear_panel_m3_head_diameter / 2 <= solar_panel_width / 2
+       && rear_panel_m3_embed_depth < rear_solar_holder_bottom_chamfer,
+       "Solar M3s must go through the panel's centre holes into solid crossbar wood.");
 
 
 // ============================================================================
@@ -1570,9 +1564,12 @@ assert(rear_solar_holder_thickness > rear_panel_m3_head_diameter
 module rear_solar_panel() {
     // Opaque dark-grey panel, with rounded plan-view corners and a flat base.
     // It follows the rear-fin installation transform, not the rotating sails.
+    // v7.9.0: its own two M3 mounting holes, one at the middle of each long
+    // side, p_solar_panel_hole_inset() (5) in from the edge.
+    // v7.10.0: tilted front-down in the panel frame (lib rf_panel_frame()).
     color([0.20, 0.22, 0.24])
-        translate([rear_panel_x0, rear_panel_y0, rear_panel_mount_z])
-            linear_extrude(height = solar_panel_thickness)
+        rf_panel_frame() translate([-solar_panel_height / 2, rear_panel_y0, 0])
+            linear_extrude(height = solar_panel_thickness) difference() {
                 hull() {
                     for (x = [rear_panel_corner_radius,
                               solar_panel_height - rear_panel_corner_radius])
@@ -1581,17 +1578,21 @@ module rear_solar_panel() {
                             translate([x, y])
                                 circle(r = rear_panel_corner_radius, $fn = 48);
                 }
+                for (y = [p_solar_panel_hole_inset(),
+                          solar_panel_width - p_solar_panel_hole_inset()])
+                    translate([solar_panel_height / 2, y])
+                        circle(d = 3.2, $fn = 16);
+            }
 }
 
 module rear_solar_panel_screws() {
-    // Head undersides sit on the panel. Shanks extend through its thickness
-    // and 10 mm into the wood. Visual placeholders: no threads or drilled cuts.
-    // v7.3.0: four corners -- rear pair into the red crossbar, front pair
-    // into the front solar holder.
+    // Head undersides sit on the panel. Shanks run through its centre holes
+    // and into the red crossbar's top edge. Visual placeholders: no threads.
+    // v7.9.0: two centre-hole screws (were four corner screws).
+    // v7.10.0: square to the tilted panel.
     color([0, 0, 0])
-        for (side = [-1, 1], x = [rear_panel_m3_x, rear_panel_front_m3_x])
-            translate([x, side * rear_panel_m3_y,
-                       rear_panel_mount_z + solar_panel_thickness])
+        for (side = [-1, 1])
+            rf_panel_frame() translate([0, side * rear_panel_m3_y, solar_panel_thickness])
                 union() {
                     cylinder(d = rear_panel_m3_head_diameter,
                              h = rear_panel_m3_head_height, $fn = 48);
@@ -1601,27 +1602,6 @@ module rear_solar_panel_screws() {
                                  $fn = 32);
                 }
 }
-
-// v7.3.0: the two M3 x 30 screws that hold the front solar holder down on the
-// upper green shaft. Heads sit on the counterbore floor, under the panel.
-// Visual placeholders only.
-module front_solar_holder_screws() {
-    head_z = rear_solar_holder_z0 + rear_solar_holder_height - p_solar_m3_cbore_depth();
-    color([0, 0, 0])
-        for (side = [-1, 1])
-            translate([rf_front_holder_cx(), side * p_solar_front_hole_y(), head_z]) {
-                cylinder(d = rear_panel_m3_head_diameter,
-                         h = rear_panel_m3_head_height, $fn = 32);
-                translate([0, 0, -p_solar_front_screw_len()])
-                    cylinder(d = rear_panel_m3_shaft_diameter,
-                             h = p_solar_front_screw_len(), $fn = 16);
-            }
-}
-
-assert(abs(rf_front_holder_x0() - rear_panel_x0) < 0.001,
-       "Front solar holder must sit flush under the panel's front edge.");
-assert(rear_panel_front_m3_x - rear_panel_m3_head_diameter / 2 > rear_panel_x0,
-       "Panel front-corner M3 head must sit on the panel.");
 
 // Wooden parts from lib/rear_fin.scad; the visible solar panel + M3 screws
 // stay local (lib/rear_fin.scad only carries a %-reference panel).
@@ -1637,11 +1617,8 @@ module full_rear_fin_assembly() {
                         colored = enable_color_coding);
     solar_panel_holder(solar_clear = rear_solar_slot_clearance,
                        colored = enable_color_coding);
-    front_solar_panel_holder(solar_clear = rear_solar_slot_clearance,
-                             colored = enable_color_coding);
     if (sim_detail != "no_panel") rear_solar_panel();
     rear_solar_panel_screws();
-    front_solar_holder_screws();
     }
 }
 
@@ -1940,7 +1917,7 @@ module hope_turtle_sail_apparatus(
     assert(curve_segments >= 12, "Use at least 12 curve segments.");
     assert(board_width > 0, "Board thickness must be positive.");
     if (part == "full_assembly") {
-        echo("SAIL: fixed control bottle and independently rotating cage/sails");
+        echo("SAIL: fixed control tower and independently rotating cage/sails");
         echo("SAIL shared bottle / wood dimensions = ", bottle_diameter, board_width);
     }
 
@@ -2049,13 +2026,13 @@ module hope_turtle_sail_apparatus(
     top_disk_thickness = p_cap_roof_t();   // TB-03: 5 mm (was 8.0). control_assembly_z follows.
     cup_wall_thickness = 4;   // adjustable
 
-    // v7.1.0: the control unit is the PVC control container, not a cut
+    // v7.1.0: the control unit is the PVC control tower, not a cut
     // bottle. Its plug's bottle mouth replaces the bottle's, so the mouth tip
     // stays at the old cap tip (native Z = bottle_height) and the cap's outer
-    // face sits one closed-container length below it (18; was the bottle cut
+    // face sits one closed-tower length below it (18; was the bottle cut
     // plane minus the roof, 25 -- the head and sails rise 7 mm).
     control_assembly_z =
-        bottle_height - cc_overall_len();
+        bottle_height - ct_overall_len();
 
     // ============================================================
     // INSERT SHAFT (OUTER SHAPE)
@@ -2609,18 +2586,19 @@ module hope_turtle_sail_apparatus(
     // ============================================================
     // FINAL OUTPUT
     // ============================================================
-    // v7.1.0: the control container (pipe + plug + circuit boards) in the
-    // native frame. Container Z runs the other way from native Z: its plug
-    // end (container Z = 0, the pipe's bottom end) sits one mouth + roof below
+    // v7.1.0: the control tower (pipe + plug + circuit boards) in the
+    // native frame. Tower Z runs the other way from native Z: its plug
+    // end (tower Z = 0, the pipe's bottom end) sits one mouth + roof below
     // the mouth tip at native Z = bottle_height, its cap end at
     // control_assembly_z + roof.
-    module positioned_control_container() {
-        translate([cx, cy, bottle_height - cc_mouth_len() - top_disk_thickness])
+    module positioned_control_tower() {
+        translate([cx, cy, bottle_height - ct_mouth_len() - top_disk_thickness])
             mirror([0, 0, 1])
-                control_container(fn = printed_part_fn);
+                control_tower(show_cap = false, show_cage = false,  // drawn by the head units
+                                  fn = printed_part_fn);
     }
 
-    module fixed_control_bottle_unit() {
+    module fixed_control_tower_unit() {
         // Upright coordinates, with the plug's mouth (cap) tip at the origin.
         translate([0, 0, bottle_height])
         rotate([180, 0, 0]) {
@@ -2629,7 +2607,7 @@ module hope_turtle_sail_apparatus(
                     control_cap_master(fn = printed_part_fn);
                 button_preview_cylinders();
             }
-            positioned_control_container();
+            positioned_control_tower();
         }
     }
 
@@ -2648,7 +2626,7 @@ module hope_turtle_sail_apparatus(
     }
 
     module complete_sail_assembly() {
-        if (sim_component == "" || sim_component == "control_housing") fixed_control_bottle_unit();
+        if (sim_component == "" || sim_component == "control_housing") fixed_control_tower_unit();
         if (sim_component == "" || sim_component == "sail_unit")
         rotate([0, 0, cage_rotation_angle])
             rotating_cage_sail_unit();
@@ -2661,8 +2639,8 @@ module hope_turtle_sail_apparatus(
     else if (part == "control_cap") {
         control_cap_master();
     }
-    else if (part == "control_container") {
-        positioned_control_container();
+    else if (part == "control_tower") {
+        positioned_control_tower();
     }
     else if (part == "axle") {
         sail_shaft();  // upper end already on Z=0

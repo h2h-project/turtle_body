@@ -7,7 +7,7 @@
   },
   "returncode": 0,
   "timed_out": false,
-  "seconds": 75.4,
+  "seconds": 214.1,
   "bounds": {
     "min": [
       0.0,
@@ -15,20 +15,20 @@
       0.0
     ],
     "max": [
-      195.5,
-      207.5,
-      9.6
+      200.0,
+      212.0,
+      8.5
     ],
     "size": [
-      195.5,
-      207.5,
-      9.6
+      200.0,
+      212.0,
+      8.5
     ],
-    "tris": 65276
+    "tris": 121688
   },
   "warnings": [],
   "errors": [],
   "echoes": [
-    "ECHO: \"MOLD: two-part pressed, plates printed side by side. Flat ring AS-CAST ID/OD/axial = \", 57.75, 77.75, 2.6, \" x \", 2, \"; mates to groove root dia \", 77, \" (elasticity_reduction \", 0.25, \")\", \"; one centre O-ring per ring (x \", 2, \"), ID/OD/CS = \", 8, 12, 2, \" (ID tied to axle round dia \", 8, \"). 3 pegs (bottom) + 3 holes (top) align the halves.\""
+    "ECHO: \"MOLD: two-part pressed O-ring mold, 2 station(s). Each casts one pipe-seal O-ring 74 ID x 3 CS (80 OD; squeeze 20 % in the \u00d881 pipe, stretch 2.97297 % on the \u00d876.2 groove root) and one axle O-ring 5 ID x 2 CS. One turtle needs 3 seal + 1 axle. Print layout 200 x 212 mm; 3 pegs (bottom) + 3 holes (top) align the halves.\""
   ]
 }

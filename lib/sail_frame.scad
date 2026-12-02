@@ -5,7 +5,7 @@
 //  connector that clamps the shaft with an M3), four battens (two sail, two non-sail),
 //  bottom sail bars, joint strengtheners, orange C ends and the sail
 //  membranes. Emits no axle. Emits no bottle/cap/cage either unless
-//  show_control_bottle=true, which adds reference-only cut_bottle +
+//  show_control_tower=true, which adds reference-only cut_bottle +
 //  control_cap + control_cage geometry (from lib/bottle_mockup.scad,
 //  lib/control_cap.scad, lib/control_cage.scad), positioned the same way
 //  the full turtle places them relative to the frame. See CLAUDE.md s10.
@@ -60,7 +60,7 @@ module sail_frame(
     part = "assembly",
     colored = true,
     show_hardware = true,
-    show_control_bottle = false,
+    show_control_tower = false,
     show_sails = true   // false = wooden frame only (e.g. preview drawings)
 ) {
     $fn = curve_segments;
@@ -74,7 +74,7 @@ module sail_frame(
     assert(curve_segments >= 12, "Use at least 12 curve segments.");
     assert(board_width > 0, "Board thickness must be positive.");
     if (part == "full_assembly") {
-        echo("SAIL: fixed control bottle and independently rotating cage/sails");
+        echo("SAIL: fixed control tower and independently rotating cage/sails");
         echo("SAIL shared bottle / wood dimensions = ", bottle_diameter, board_width);
     }
 
@@ -1194,11 +1194,11 @@ module sail_frame(
 
 
     // ============================================================
-    // CONTROL BOTTLE + CAP + CAGE (reference only)
+    // CONTROL TOWER + CAP + CAGE (reference only)
     // ============================================================
     //
     // Reference geometry for checking the frame fits around the actual
-    // control head, all gated by the one show_control_bottle switch.
+    // control head, all gated by the one show_control_tower switch.
     // Positioned in this module's own cage-native frame by inverting
     // src/Full_Turtle.scad's placement chain: hope_turtle_sail_apparatus()
     // places the bottle/cap/cage/frame as four sibling groups sharing one
@@ -1267,7 +1267,7 @@ module sail_frame(
             sail_strengthener_bolts_native();
             top_bar_screws_native();
         }
-        if(show_control_bottle)
+        if(show_control_tower)
             control_reference_native();
     }
 

@@ -12,7 +12,7 @@
  Horizontal M3 bores bridge in the slicer. The recessed clip pocket around
  the axle is OFF by default (top_pocket) while prototyping without a clip.
  TB-08: the central bore is a plain round hole for the uniform round sail
- shaft (see Bottle_Sail_Shaft.scad); a single radial M3 set screw through
+ shaft (see Sail_Shaft.scad); a single radial M3 set screw through
  the hub wall locks the shaft to the cage; it points into the roof button
  opening so a hex key reaches it from above. Prototype: not load-tested.
  Test fit, torsion, bending, layer adhesion, set-screw thread engagement.
@@ -41,7 +41,7 @@ roof_bevel = 3;         // 45-deg outward chamfer on the roof-top edge (0 = shar
 /* [Bearings and button] */
 bump_d = 9;
 button_diameter = 18;  // v6.5.2 (was 22, sized to open onto the hub face for the now-disabled set screw)
-button_r = 23.2;       // matches the cap's true button radius (Bottle_Control_Cap.scad button_center_r)
+button_r = 23.2;       // matches the cap's true button radius (Control_Tower_Cap.scad button_center_r)
 button_angle = 90; // [0:0.5:359.5]
 
 /* [Shaft hub, lock screw and clip pocket] */

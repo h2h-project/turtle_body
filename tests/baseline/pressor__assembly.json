@@ -1,0 +1,35 @@
+{
+  "target": "pressor",
+  "render": "assembly",
+  "source": "scads_v1.1/Turtle_Pressor.scad",
+  "defines": {
+    "part": "assembly",
+    "show_references": false
+  },
+  "returncode": 0,
+  "timed_out": false,
+  "seconds": 0.1,
+  "bounds": {
+    "min": [
+      -53.0,
+      -40.4,
+      0.0
+    ],
+    "max": [
+      -21.0,
+      40.4,
+      15.0
+    ],
+    "size": [
+      32.0,
+      80.8,
+      15.0
+    ],
+    "tris": 448
+  },
+  "warnings": [],
+  "errors": [],
+  "echoes": [
+    "ECHO: \"PRESSOR: 32 x 80.8 x 15 mm | centreline wood 11 | arc +-36.3731 | wood on screw line 15.0527 | M5 hole d/depth 6/8 at y +-18 | wood behind hole 13.7699 | head standoff 4\""
+  ]
+}

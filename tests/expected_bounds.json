@@ -28,14 +28,14 @@
           0.0
         ],
         "max": [
-          195.5,
-          207.5,
-          9.6
+          200.0,
+          212.0,
+          8.5
         ]
       },
-      "tris": 65276,
+      "tris": 121688,
       "warnings": [],
-      "note": "v1.7.1: part=mold is now the PRINTABLE side-by-side layout (both plates flat, faces up) instead of the exploded face-to-face stack -> Y 101->222, Z 18.5->8.5. tris also up here + on rings/mold_bottom/mold_top because a second centre O-ring was added (one per flat-ring mold). v4.0.0: p_bottle_d() 86->84mm shrinks the groove root the flat ring mates to; ALSO the wrapper's flat_ring_inner_d/outer_d customizer literals (59.25/79.25, hardcoded at the 86mm bottle) were stale and are now corrected to 57.75/77.75 to match -- both effects combined move X/Y."
+      "note": "v7.11.1 re-record: v7.5.0: mold casts the 74 x 3 pipe-seal O-ring + nested axle O-ring per station; layout 195.5 x 207.5 x 9.6 -> 200 x 212 x 8.5. | earlier: v1.7.1: part=mold is now the PRINTABLE side-by-side layout (both plates flat, faces up) instead of the exploded face-to-face stack -> Y 101->222, Z 18.5->8.5. tris also up here + on rings/mold_bottom/mold_top because a second centre O-ring was added (one per flat-ring mold). v4.0.0: p_bottle_d() 86->84mm shrinks the groove root the flat ring mates to; ALSO the wrapper's flat_ring_inner_d/outer_d customizer literals (59.25/79.25, hardcoded at the 86mm bottle) were stale and are now corrected to 57.75/77.75 to match -- both effects combined move X/Y."
     },
     "silicone_ring_mold__rings": {
       "bounds": {
@@ -45,14 +45,14 @@
           0.0
         ],
         "max": [
-          187.5,
-          85.75,
-          2.6
+          192.0,
+          88.0,
+          3.0
         ]
       },
-      "tris": 61440,
+      "tris": 115200,
       "warnings": [],
-      "note": "v4.0.0: follows silicone_ring_mold__mold's bottle-diameter + wrapper-literal fix above."
+      "note": "v7.11.1 re-record: v7.5.0: rings are now round O-rings (seal 80 OD x 3 + axle). | earlier: v4.0.0: follows silicone_ring_mold__mold's bottle-diameter + wrapper-literal fix above."
     },
     "ballast_fin__assembly": {
       "bounds": {
@@ -63,15 +63,15 @@
         ],
         "max": [
           318.0,
-          93.0,
+          95.0,
           360.0
         ]
       },
-      "tris": 584,
+      "tris": 640,
       "warnings": [
         "WARNING: Object may not be a valid 2-manifold and may need repair!"
       ],
-      "note": "v6.3.5 re-record: v5.5.0 bottom board 294 -> 318 (3t solid past each foot slot, front chamfers)."
+      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0): Y max 93 -> 95. | earlier: v6.3.5 re-record: v5.5.0 bottom board 294 -> 318 (3t solid past each foot slot, front chamfers)."
     },
     "ballast_fin__core_slat": {
       "bounds": {
@@ -99,13 +99,13 @@
         ],
         "max": [
           318.0,
-          93.0,
+          95.0,
           12.0
         ]
       },
       "tris": 100,
       "warnings": [],
-      "note": "v6.3.5 re-record: v5.5.0 board length 3.5*bd + 2t = 318 (was 294)."
+      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0): board width 93 -> 95. | earlier: v6.3.5 re-record: v5.5.0 board length 3.5*bd + 2t = 318 (was 294)."
     },
     "ballast_fin__lock_foot": {
       "bounds": {
@@ -132,13 +132,13 @@
         ],
         "max": [
           252.0,
-          93.0,
+          95.0,
           12.0
         ]
       },
       "tris": 40,
       "warnings": [],
-      "note": "v4.0.0: p_bottle_d() 86->84mm -- fin length = 3x bottle_d."
+      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0): fin height 93 -> 95. | earlier: v4.0.0: p_bottle_d() 86->84mm -- fin length = 3x bottle_d."
     },
     "ecojoiner__default": {
       "bounds": {
@@ -162,19 +162,19 @@
     "rear_fin__assembly": {
       "bounds": {
         "min": [
-          -334.0,
+          -335.3333,
           -74.0,
           0.0
         ],
         "max": [
-          93.0,
+          95.0,
           74.0,
-          252.0
+          305.8231
         ]
       },
-      "tris": 438,
+      "tris": 7390,
       "warnings": [],
-      "note": "v6.3.5 re-record: v5.3.0 shaft +fin overlap, v5.4.0 shaft width 59 -> 60, v5.7.0 fin one board wide (108 -> 93); shafts 403."
+      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0); v7.9.0-v7.10.3 centre-mounted tilted panel on a T crossbar: shaft 403 -> 406.33, fin top 252 -> 305.82 (rear). | earlier: v6.3.5 re-record: v5.3.0 shaft +fin overlap, v5.4.0 shaft width 59 -> 60, v5.7.0 fin one board wide (108 -> 93); shafts 403."
     },
     "rear_fin__fin": {
       "bounds": {
@@ -184,67 +184,67 @@
           0.0
         ],
         "max": [
-          93.0,
+          95.0,
           6.0,
-          252.0
+          305.8231
         ]
       },
-      "tris": 64,
+      "tris": 6720,
       "warnings": [],
-      "note": "v6.3.5 re-record: v5.7.0 fin width 108 -> 93 (one board)."
+      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0); fin top follows the 15\u00b0 panel tilt, 280.4 front -> 305.82 rear (v7.10.0/v7.10.3). | earlier: v6.3.5 re-record: v5.7.0 fin width 108 -> 93 (one board)."
     },
     "rear_fin__solar_holder": {
       "bounds": {
         "min": [
-          69.0,
+          71.0,
           -74.0,
           216.0
         ],
         "max": [
-          81.0,
+          83.0,
           74.0,
-          252.0
+          302.6077
         ]
       },
-      "tris": 36,
+      "tris": 332,
       "warnings": [],
-      "note": "v6.3.5 re-record: v5.7.0 solar notch X 84 -> 69."
+      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0); T crossbar 85 tall + top bevel (v7.10.3), notch X 69 -> 71. | earlier: v6.3.5 re-record: v5.7.0 solar notch X 84 -> 69."
     },
     "rear_fin__shaft": {
       "bounds": {
         "min": [
-          -334.0,
+          -335.3333,
           -30.0,
           0.0
         ],
         "max": [
-          69.0,
+          71.0,
           30.0,
           12.0
         ]
       },
       "tris": 164,
       "warnings": [],
-      "note": "v6.3.5 re-record: shaft 334 -> 403 (v5.3.0/v5.7.0), width 59 -> 60 (v5.4.0)."
+      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0): shaft 403 -> 406.33, rear X 69 -> 71. | earlier: v6.3.5 re-record: shaft 334 -> 403 (v5.3.0/v5.7.0), width 59 -> 60 (v5.4.0)."
     },
     "sail_apparatus__assembly": {
       "bounds": {
         "min": [
           -307.0,
-          -79.8,
+          -81.8,
           0.0
         ],
         "max": [
           307.0,
-          79.8,
+          81.8,
           217.0
         ]
       },
-      "tris": 5176,
+      "tris": 5208,
       "warnings": [
         "WARNING: Object may not be a valid 2-manifold and may need repair!"
       ],
-      "note": "v6.3.5 re-record: sail battens 217 (v6.1.0), bottom rails 3*bd + t = 264 (v6.3.0) -> X +-307, Z 217."
+      "note": "v7.11.1 re-record: battens on 12 mm board stock (v6.5.0): connector 163.6, Y +-79.8 -> +-81.8. | earlier: v6.3.5 re-record: sail battens 217 (v6.1.0), bottom rails 3*bd + t = 264 (v6.3.0) -> X +-307, Z 217."
     },
     "sail_apparatus__sail_batten": {
       "bounds": {
@@ -254,14 +254,14 @@
           0.0
         ],
         "max": [
-          10.0,
+          12.0,
           20.0,
           217.0
         ]
       },
       "tris": 920,
       "warnings": [],
-      "note": "v6.3.5 re-record: sail batten 205 -> 217 (205 + t, two-layer notch)."
+      "note": "v7.11.1 re-record: batten thickness 10 -> 12 (board stock, v6.5.0). | earlier: v6.3.5 re-record: sail batten 205 -> 217 (205 + t, two-layer notch)."
     },
     "sail_apparatus__non_sail_batten": {
       "bounds": {
@@ -271,14 +271,14 @@
           0.0
         ],
         "max": [
-          10.0,
+          12.0,
           20.0,
           178.0
         ]
       },
       "tris": 612,
       "warnings": [],
-      "note": "v6.3.5 re-record: non-sail batten 205 -> 178 (flush with the cage roof, v6.1.0)."
+      "note": "v7.11.1 re-record: batten thickness 10 -> 12 (board stock, v6.5.0). | earlier: v6.3.5 re-record: non-sail batten 205 -> 178 (flush with the cage roof, v6.1.0)."
     },
     "sail_apparatus__bottom_bars": {
       "bounds": {
@@ -300,36 +300,36 @@
     "sail_apparatus__strengtheners": {
       "bounds": {
         "min": [
-          -76.8,
+          -78.8,
           -12.0,
           -103.0
         ],
         "max": [
-          76.8,
+          78.8,
           12.0,
           -79.0
         ]
       },
       "tris": 608,
       "warnings": [],
-      "note": "v2.3.5: removed the below-rail remnant + notch (joint_strengthener_below_bar/slot_*) -- the strengthener is now just the above-rail block, resting flush on the rail's own top surface instead of extending 27 mm further down into a mortise. Z-min -130.0 -> -103.0 is this, not the bottle change. v4.0.0: p_bottle_d() 86->84mm shifts X by 1mm via the shared cage-notch-root-radius chain."
+      "note": "v7.11.1 re-record: follow the 12 mm battens (v6.5.0): X +-76.8 -> +-78.8. | earlier: v2.3.5: removed the below-rail remnant + notch (joint_strengthener_below_bar/slot_*) -- the strengthener is now just the above-rail block, resting flush on the rail's own top surface instead of extending 27 mm further down into a mortise. Z-min -130.0 -> -103.0 is this, not the bottle change. v4.0.0: p_bottle_d() 86->84mm shifts X by 1mm via the shared cage-notch-root-radius chain."
     },
     "sail_apparatus__c_end_pieces": {
       "bounds": {
         "min": [
           -11.0,
-          -79.8,
+          -81.8,
           -115.0
         ],
         "max": [
           11.0,
-          79.8,
+          81.8,
           -103.0
         ]
       },
       "tris": 56,
       "warnings": [],
-      "note": "v1.10.0: p_cage_roof_t() 6 -> 4 mm -> native-frame part shifts down 2 mm (cage_total_height 50 -> 48). sail_apparatus__assembly unaffected (re-zeroed). v4.0.0: p_bottle_d() 86->84mm shifts Y by 1mm via the shared cage-notch-root-radius chain."
+      "note": "v7.11.1 re-record: follow the 12 mm battens (v6.5.0): Y +-79.8 -> +-81.8. | earlier: v1.10.0: p_cage_roof_t() 6 -> 4 mm -> native-frame part shifts down 2 mm (cage_total_height 50 -> 48). sail_apparatus__assembly unaffected (re-zeroed). v4.0.0: p_bottle_d() 86->84mm shifts Y by 1mm via the shared cage-notch-root-radius chain."
     },
     "sail_apparatus__sails": {
       "bounds": {
@@ -385,75 +385,76 @@
     "full_turtle__full_turtle": {
       "bounds": {
         "min": [
-          -297.0,
+          -299.0,
           -322.0,
           -474.0
         ],
         "max": [
-          593.0,
+          683.2125,
           382.0,
-          314.5
+          321.5
         ]
       },
-      "tris": 147584,
+      "tris": 83262,
       "warnings": [
         "WARNING: Object may not be a valid 2-manifold and may need repair!"
       ],
-      "note": "v6.3.5 re-record: X min -204 -> -297 (new head fin, 93 forward of the front bottle base); X max 524 -> 593 (rear fin re-seated at the bottle base v5.3.0, one board wide v5.7.0); Z max 302.5 -> 314.5 (sail battens +12, v6.0/6.1)."
+      "note": "v7.11.1 re-record: control tower raises the head 7 mm (v7.1.0); board 93 -> 95 (p_fin_board_w(), v7.8.0); tilted panel on the rear T (v7.9.0-v7.10.3) -> X max 593 -> 683.2, Z max 314.5 -> 321.5. | earlier: v6.3.5 re-record: X min -204 -> -297 (new head fin, 93 forward of the front bottle base); X max 524 -> 593 (rear fin re-seated at the bottle base v5.3.0, one board wide v5.7.0); Z max 302.5 -> 314.5 (sail battens +12, v6.0/6.1)."
     },
     "full_turtle__top_sail": {
       "bounds": {
         "min": [
-          68.2,
+          66.2,
           -277.0,
           -13.0
         ],
         "max": [
-          227.8,
+          229.8,
           337.0,
-          314.5
+          321.5
         ]
       },
-      "tris": 94670,
+      "tris": 36402,
       "warnings": [
         "WARNING: Object may not be a valid 2-manifold and may need repair!"
       ],
-      "note": "v6.3.5 re-record: sail rails +-12 (264) and battens/crossbar +12 in Z (v6.0-6.3)."
+      "note": "v7.11.1 re-record: head +7 mm (control tower, v7.1.0) -> Z max 321.5; 12 mm battens (v6.5.0) -> X 66.2..229.8. | earlier: v6.3.5 re-record: sail rails +-12 (264) and battens/crossbar +12 in Z (v6.0-6.3)."
     },
     "full_turtle__core": {
       "bounds": {
         "min": [
-          -297.0,
+          -299.0,
           -322.0,
           -474.0
         ],
         "max": [
-          593.0,
+          683.2125,
           382.0,
-          88.0
+          97.8744
         ]
       },
-      "tris": 52194,
+      "tris": 46698,
       "warnings": [
         "WARNING: Object may not be a valid 2-manifold and may need repair!"
       ],
-      "note": "v6.3.5 re-record: head fin (-93 X) and rear-fin re-seating (+69 X); core Z unchanged."
+      "note": "v7.11.1 re-record: tilted rear panel (v7.9.0-v7.10.3) -> X max 683.2, Z max 97.87; board 93 -> 95 (p_fin_board_w(), v7.8.0). | earlier: v6.3.5 re-record: head fin (-93 X) and rear-fin re-seating (+69 X); core Z unchanged."
     },
     "silicone_ring_mold__oring": {
       "warnings": [],
       "bounds": {
         "min": [
-          -6.0,
-          -6.0,
+          -4.5,
+          -4.5,
           -1.0
         ],
         "max": [
-          6.0,
-          6.0,
+          4.5,
+          4.5,
           1.0
         ]
       },
-      "tris": 28800
+      "tris": 28800,
+      "note": "v7.11.1 re-record: axle O-ring ID follows the \u00d85 rod (v6.4.0): OD 12 -> 9."
     },
     "silicone_ring_mold__mold_bottom": {
       "warnings": [],
@@ -464,13 +465,13 @@
           0.0
         ],
         "max": [
-          195.5,
-          93.75,
-          9.6
+          200.0,
+          96.0,
+          8.5
         ]
       },
-      "tris": 34948,
-      "note": "v4.0.0: follows silicone_ring_mold__mold's bottle-diameter + wrapper-literal fix."
+      "tris": 60868,
+      "note": "v7.11.1 re-record: v7.5.0 O-ring mold plate: 200 x 96 x 8.5. | earlier: v4.0.0: follows silicone_ring_mold__mold's bottle-diameter + wrapper-literal fix."
     },
     "silicone_ring_mold__mold_top": {
       "warnings": [],
@@ -481,47 +482,47 @@
           0.0
         ],
         "max": [
-          195.5,
-          93.75,
-          4.0
+          200.0,
+          96.0,
+          4.5
         ]
       },
-      "tris": 30328,
-      "note": "v4.0.0: follows silicone_ring_mold__mold's bottle-diameter + wrapper-literal fix."
+      "tris": 60820,
+      "note": "v7.11.1 re-record: v7.5.0 O-ring mold plate: 200 x 96 x 4.5. | earlier: v4.0.0: follows silicone_ring_mold__mold's bottle-diameter + wrapper-literal fix."
     },
     "sail_shaft__default": {
       "warnings": [],
       "bounds": {
         "min": [
-          -4.0,
-          -4.0,
+          -2.5,
+          -2.5,
           0.0
         ],
         "max": [
-          4.0,
-          4.0,
+          2.5,
+          2.5,
           59.0
         ]
       },
       "tris": 956,
-      "note": "TB-08: new target name (renamed from hex_shaft, see the deleted hex_shaft__default entry's git history). Shaft is now a uniform round \u00d88 bar, no hex cross-section -- unchanged total length 59 mm."
+      "note": "v7.11.1 re-record: shaft is an \u00d85 steel rod (v6.4.0): X/Y +-4 -> +-2.5. | earlier: TB-08: new target name (renamed from hex_shaft, see the deleted hex_shaft__default entry's git history). Shaft is now a uniform round \u00d88 bar, no hex cross-section -- unchanged total length 59 mm."
     },
     "head_fin__assembly": {
       "warnings": [],
       "bounds": {
         "min": [
-          -334.0,
+          -335.3333,
           -30.0,
           -114.0
         ],
         "max": [
-          93.0,
+          95.0,
           30.0,
           78.0
         ]
       },
-      "tris": 380,
-      "note": "v6.3.5 first baseline: new head fin (v5.8.0, raked profile v6.3.4)."
+      "tris": 7036,
+      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0): fin 95 wide, slats 383.33. | earlier: v6.3.5 first baseline: new head fin (v5.8.0, raked profile v6.3.4)."
     },
     "head_fin__fin": {
       "warnings": [],
@@ -532,19 +533,19 @@
           -114.0
         ],
         "max": [
-          93.0,
+          95.0,
           6.0,
           78.0
         ]
       },
-      "tris": 52,
-      "note": "v6.3.5 first baseline: fin 93 x 12 x 192."
+      "tris": 6708,
+      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0): fin 95 wide. | earlier: v6.3.5 first baseline: fin 93 x 12 x 192."
     },
     "head_fin__slat": {
       "warnings": [],
       "bounds": {
         "min": [
-          -334.0,
+          -335.3333,
           -30.0,
           0.0
         ],
@@ -555,7 +556,7 @@
         ]
       },
       "tris": 164,
-      "note": "v6.3.5 first baseline: slat 382 x 60 x 12."
+      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0): slat 382 -> 383.33. | earlier: v6.3.5 first baseline: slat 382 x 60 x 12."
     },
     "sail_apparatus__top_bar_half": {
       "warnings": [],
@@ -578,18 +579,154 @@
       "warnings": [],
       "bounds": {
         "min": [
-          -79.8,
+          -81.8,
           -11.0,
           0.0
         ],
         "max": [
-          79.8,
+          81.8,
           11.0,
           12.0
         ]
       },
-      "tris": 1236,
-      "note": "v6.3.5 first baseline: sail crossbar connector 159.6 (v6.0.0)."
+      "tris": 1268,
+      "note": "v7.11.1 re-record: connector 159.6 -> 163.6 (12 mm battens, v6.5.0). | earlier: v6.3.5 first baseline: sail crossbar connector 159.6 (v6.0.0)."
+    },
+    "silicone_ring_mold__seal_oring": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          -40.0,
+          -40.0,
+          -1.5
+        ],
+        "max": [
+          40.0,
+          40.0,
+          1.5
+        ]
+      },
+      "tris": 28800,
+      "note": "v7.11.1 re-record: first baseline: 74 ID x 3 CS pipe-seal O-ring (v7.5.0)."
+    },
+    "pressor__assembly": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          -53.0,
+          -40.4,
+          0.0
+        ],
+        "max": [
+          -21.0,
+          40.4,
+          15.0
+        ]
+      },
+      "tris": 448,
+      "note": "v7.11.1 re-record: first baseline (experimental pressor, 15 mm board, v6.7.4)."
+    },
+    "pressor__pressor": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          0.0,
+          -40.4,
+          0.0
+        ],
+        "max": [
+          32.0,
+          40.4,
+          15.0
+        ]
+      },
+      "tris": 448,
+      "note": "v7.11.1 re-record: first baseline: 32 x 80.8 x 15."
+    },
+    "sand_ballast_bottom__print": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          -41.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          41.0,
+          202.0,
+          23.5
+        ]
+      },
+      "tris": 628,
+      "note": "v7.11.1 re-record: first baseline: 82 x 202 tray (2 mm shells, 1 mm slat clearance, v7.7.2/v7.8.0)."
+    },
+    "sand_ballast_lid__print": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          -41.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          41.0,
+          202.0,
+          6.5
+        ]
+      },
+      "tris": 348,
+      "note": "v7.11.1 re-record: first baseline: 82 x 202 lid."
+    },
+    "control_tower__assembly": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          -57.4032,
+          -57.4032,
+          -28.0
+        ],
+        "max": [
+          57.4032,
+          57.4032,
+          267.5
+        ]
+      },
+      "tris": 87096,
+      "note": "v7.11.1 re-record: first baseline: PVC control tower with master cap + cage (v7.7.0; renamed v7.11.0)."
+    },
+    "control_tower__plug": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          -42.5,
+          -42.5,
+          0.0
+        ],
+        "max": [
+          42.5,
+          42.5,
+          57.0
+        ]
+      },
+      "tris": 4944,
+      "note": "v7.11.1 re-record: first baseline: \u00d885 control plug."
+    },
+    "control_tower__wood_spacer": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          -11.0,
+          -35.5,
+          0.0
+        ],
+        "max": [
+          11.0,
+          35.5,
+          12.0
+        ]
+      },
+      "tris": 504,
+      "note": "v7.11.1 re-record: first baseline: 71 x 22 x 12 wood spacer."
     }
   }
 }

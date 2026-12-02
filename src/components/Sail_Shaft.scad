@@ -3,7 +3,7 @@
  TB-08: one uniform round bar top to bottom, no hex section. Free-spins in
  the cap bore; passes with a light running clearance through the cage hub
  and the top sail bar's own hole; locks to the rotating cage with a single
- M3 set screw through the cage hub (see Bottle_Control_Cage.scad).
+ M3 set screw through the cage hub (see Control_Tower_Cage.scad).
  Upper end on Z=0 for printing; the magnet recess opens upward.
  v6.4.0: the real shaft is an Ø5 steel rod; this file now just gives its
  cut length and magnet-recess position. Round-in-cap section = 30 mm inside the cavity (incl. boss) + 5 mm cap roof

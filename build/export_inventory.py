@@ -95,8 +95,6 @@ INVENTORY = [
                  source=("wrapper", RF, {"part": "shaft"})),
             dict(name="Solar crossbar", code="SOL", qty=1, fill="#e06a5a",
                  source=("wrapper", RF, {"part": "solar_holder"})),
-            dict(name="Front solar holder", code="FSOL", qty=1, fill="#f2875a",
-                 source=("wrapper", RF, {"part": "front_solar_holder"})),
         ],
     },
     {

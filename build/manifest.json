@@ -3,27 +3,27 @@
   "targets": [
     {
       "id": "control_cap",
-      "src": "src/components/Bottle_Control_Cap.scad",
-      "out": "scads_v1.1/Bottle_Control_Cap.scad",
+      "src": "src/components/Control_Tower_Cap.scad",
+      "out": "scads_v1.1/Control_Tower_Cap.scad",
       "renders": [
-        { "name": "default", "defines": {}, "export_stl": true, "stl": "Bottle_Control_Cap" }
+        { "name": "default", "defines": {}, "export_stl": true, "stl": "Control_Tower_Cap" }
       ]
     },
     {
       "id": "control_cage",
-      "src": "src/components/Bottle_Control_Cage.scad",
-      "out": "scads_v1.1/Bottle_Control_Cage.scad",
+      "src": "src/components/Control_Tower_Cage.scad",
+      "out": "scads_v1.1/Control_Tower_Cage.scad",
       "renders": [
-        { "name": "print", "defines": { "part": "print" }, "export_stl": true, "stl": "Bottle_Control_Cage" },
+        { "name": "print", "defines": { "part": "print" }, "export_stl": true, "stl": "Control_Tower_Cage" },
         { "name": "upright", "defines": { "part": "upright" } }
       ]
     },
     {
       "id": "sail_shaft",
-      "src": "src/components/Bottle_Sail_Shaft.scad",
-      "out": "scads_v1.1/Bottle_Sail_Shaft.scad",
+      "src": "src/components/Sail_Shaft.scad",
+      "out": "scads_v1.1/Sail_Shaft.scad",
       "renders": [
-        { "name": "default", "defines": {}, "export_stl": false, "stl": "Bottle_Sail_Shaft" }
+        { "name": "default", "defines": {}, "export_stl": false, "stl": "Sail_Shaft" }
       ]
     },
     {
@@ -35,6 +35,7 @@
         { "name": "mold_bottom", "defines": { "part": "mold_bottom" }, "export_stl": true, "stl": "Silicone_Ring_Mold_bottom" },
         { "name": "mold_top", "defines": { "part": "mold_top" }, "export_stl": true, "stl": "Silicone_Ring_Mold_top" },
         { "name": "rings", "defines": { "part": "rings" } },
+        { "name": "seal_oring", "defines": { "part": "seal_oring" } },
         { "name": "oring", "defines": { "part": "oring" } }
       ]
     },
@@ -66,7 +67,6 @@
         { "name": "assembly", "defines": { "part": "assembly", "show_solar_panel": false, "show_bottle_mockup": false } },
         { "name": "fin", "defines": { "part": "fin" } },
         { "name": "solar_holder", "defines": { "part": "solar_holder" } },
-        { "name": "front_solar_holder", "defines": { "part": "front_solar_holder" } },
         { "name": "shaft", "defines": { "part": "shaft" } }
       ]
     },
@@ -122,12 +122,13 @@
       ]
     },
     {
-      "id": "control_container",
-      "src": "src/components/control_container.scad",
-      "out": "scads_v1.1/control_container.scad",
+      "id": "control_tower",
+      "src": "src/components/control_tower.scad",
+      "out": "scads_v1.1/control_tower.scad",
       "renders": [
         { "name": "assembly", "defines": { "part": "assembly" } },
-        { "name": "plug", "defines": { "part": "plug" }, "stl": "Control_Plug" }
+        { "name": "plug", "defines": { "part": "plug" }, "stl": "Control_Plug" },
+        { "name": "wood_spacer", "defines": { "part": "wood_spacer" } }
       ]
     },
     {

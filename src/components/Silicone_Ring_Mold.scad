@@ -1,21 +1,23 @@
 /*
- Hope Turtle — silicone ring mold. Units: mm. License: CERN-OHL-S-2.0.
+ Hope Turtle — silicone O-ring mold. Units: mm. License: CERN-OHL-S-2.0.
 
- ONE two-part pressed mold that casts, in a single session:
-  * ring_count FLAT insert-seal rings (Ø75/Ø85 × 1.5, for the cap insert
-    grooves);
-  * ring_count round AXLE O-RINGS, one nested in the centre of EVERY flat
-    mold, so the default 2-ring mold gives two chances at a good O-ring.
-    O-ring ID is tied to the sealing (round) section of the hex-shaft axle.
+ ONE two-part pressed mold. Each of its ring_count stations casts two
+ round-section O-rings, nested:
+  * a PIPE-SEAL O-ring, 74 ID × 3 CS (80 OD), for the control tower:
+    the master cap has two grooves for it and the control plug one;
+  * an AXLE O-ring, 5 ID × 2 CS (9 OD), for the gland in the cap's shaft
+    bore (ID follows the Ø5 steel sail shaft).
+ One turtle needs 3 seal rings + 1 axle ring; the default 2-station mold
+ fits a 220 mm bed, so cast twice.
 
- The bottom plate has the flat-ring channels + a lower O-ring half-torus
- per ring + 3 male alignment pegs. The top plate has the upper O-ring
- half-tori + 3 female holes + one fill/vent per O-ring. Press together
- (pegs seat in holes), fill, cure, split, peel.
+ The bottom plate holds the lower half of every torus + 3 male alignment
+ pegs; the top plate the upper halves + 3 female holes + fill/vent holes
+ over every cavity. Fill both halves slightly proud, press together (pegs
+ seat in holes), cure, split, peel, trim the parting-line flash.
 
  part=mold lays BOTH plates flat and side by side (working faces up) so the
  one exported STL prints in a single job. mold_bottom / mold_top are the
- same plates alone. Nominal dims; no shrinkage. Seals NOT validated
+ same plates alone. Nominal dims; no shrinkage. Rings NOT validated
  (CLAUDE.md s8).
 
  SOURCE FILE — geometry lives in lib/silicone_ring_mold.scad + lib/params.scad.
@@ -23,30 +25,22 @@
 */
 
 /* [Output] */
-part = "mold"; // [mold,mold_bottom,mold_top,rings,oring]
-ring_count = 2;
+part = "mold"; // [mold,mold_bottom,mold_top,rings,seal_oring,oring]
+ring_count = 2;  // stations; each casts 1 seal + 1 axle O-ring
 curve_segments = 240; // [120:24:480]
 
 /* [Mold body] */
 mold_floor_thickness = 3;
-mold_spacing = 8; // gap between flat mold bodies
+mold_spacing = 8; // gap between stations
 
-/* [Flat seal ring -- the LARGE ring, for the cap insert grooves]
-   Tweak these to re-size the flat ring's mold cavity for a one-off STL
-   export without touching lib/params.scad (which also feeds the cap
-   groove geometry). Defaults below are the as-cast values that match the
-   current lib/params.scad groove spec at the 84 mm reference bottle:
-   inner Ø57.75 / outer Ø77.75 x 2.6 thick, derived from a 77 mm groove
-   root shrunk 25% for stretch-fit tension plus a 10 mm radial width.
-   These are literals, not live p_*() calls (OpenSCAD's Customizer needs a
-   literal default) -- they must be re-typed by hand after any upstream
-   change to p_bottle_d()/p_seal_groove_root_d()/p_seal_ring_radial_w()/
-   p_seal_ring_elasticity_reduction(); build/test.py's bounds check is what
-   catches a forgotten update. The nested axle O-ring (small ring, ID/OD
-   5/9, follows p_axle_round_d()) is not affected by these three values. */
-flat_ring_inner_d  = 57.75; // mm, as-cast inner diameter
-flat_ring_outer_d  = 77.75; // mm, as-cast outer diameter
-flat_ring_axial_t  = 2.6;   // mm, cast thickness
+/* [Pipe-seal O-ring -- the LARGE ring]
+   Mirrors p_cap_seal_oring_id() / p_cap_seal_oring_cs() in lib/params.scad,
+   the size the cap and plug grooves are cut for -- change both together.
+   These are literals because OpenSCAD's Customizer needs a literal default.
+   The mold refuses a size whose squeeze in the pipe or stretch on the groove
+   falls outside the cap's fit window. */
+seal_oring_id = 74; // mm, as-cast inside diameter
+seal_oring_cs = 3;  // mm, cross-section
 
 use <../../lib/silicone_ring_mold.scad>
 
@@ -54,6 +48,5 @@ silicone_ring_molds(part = part, ring_count = ring_count,
                     floor_t = mold_floor_thickness,
                     spacing = mold_spacing,
                     fn = curve_segments,
-                    ring_inner_d = flat_ring_inner_d,
-                    ring_outer_d = flat_ring_outer_d,
-                    ring_axial_t = flat_ring_axial_t);
+                    seal_id = seal_oring_id,
+                    seal_cs = seal_oring_cs);

@@ -1,27 +1,29 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/Silicone_Ring_Mold.scad
-//  Turtle Body version 7.4.0
+//  Turtle Body version 7.11.1
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
- Hope Turtle — silicone ring mold. Units: mm. License: CERN-OHL-S-2.0.
+ Hope Turtle — silicone O-ring mold. Units: mm. License: CERN-OHL-S-2.0.
 
- ONE two-part pressed mold that casts, in a single session:
-  * ring_count FLAT insert-seal rings (Ø75/Ø85 × 1.5, for the cap insert
-    grooves);
-  * ring_count round AXLE O-RINGS, one nested in the centre of EVERY flat
-    mold, so the default 2-ring mold gives two chances at a good O-ring.
-    O-ring ID is tied to the sealing (round) section of the hex-shaft axle.
+ ONE two-part pressed mold. Each of its ring_count stations casts two
+ round-section O-rings, nested:
+  * a PIPE-SEAL O-ring, 74 ID × 3 CS (80 OD), for the control tower:
+    the master cap has two grooves for it and the control plug one;
+  * an AXLE O-ring, 5 ID × 2 CS (9 OD), for the gland in the cap's shaft
+    bore (ID follows the Ø5 steel sail shaft).
+ One turtle needs 3 seal rings + 1 axle ring; the default 2-station mold
+ fits a 220 mm bed, so cast twice.
 
- The bottom plate has the flat-ring channels + a lower O-ring half-torus
- per ring + 3 male alignment pegs. The top plate has the upper O-ring
- half-tori + 3 female holes + one fill/vent per O-ring. Press together
- (pegs seat in holes), fill, cure, split, peel.
+ The bottom plate holds the lower half of every torus + 3 male alignment
+ pegs; the top plate the upper halves + 3 female holes + fill/vent holes
+ over every cavity. Fill both halves slightly proud, press together (pegs
+ seat in holes), cure, split, peel, trim the parting-line flash.
 
  part=mold lays BOTH plates flat and side by side (working faces up) so the
  one exported STL prints in a single job. mold_bottom / mold_top are the
- same plates alone. Nominal dims; no shrinkage. Seals NOT validated
+ same plates alone. Nominal dims; no shrinkage. Rings NOT validated
  (CLAUDE.md s8).
 
  SOURCE FILE — geometry lives in lib/silicone_ring_mold.scad + lib/params.scad.
@@ -29,60 +31,63 @@
 */
 
 /* [Output] */
-part = "mold"; // [mold,mold_bottom,mold_top,rings,oring]
-ring_count = 2;
+part = "mold"; // [mold,mold_bottom,mold_top,rings,seal_oring,oring]
+ring_count = 2;  // stations; each casts 1 seal + 1 axle O-ring
 curve_segments = 240; // [120:24:480]
 
 /* [Mold body] */
 mold_floor_thickness = 3;
-mold_spacing = 8; // gap between flat mold bodies
+mold_spacing = 8; // gap between stations
 
-/* [Flat seal ring -- the LARGE ring, for the cap insert grooves]
-   Tweak these to re-size the flat ring's mold cavity for a one-off STL
-   export without touching lib/params.scad (which also feeds the cap
-   groove geometry). Defaults below are the as-cast values that match the
-   current lib/params.scad groove spec at the 84 mm reference bottle:
-   inner Ø57.75 / outer Ø77.75 x 2.6 thick, derived from a 77 mm groove
-   root shrunk 25% for stretch-fit tension plus a 10 mm radial width.
-   These are literals, not live p_*() calls (OpenSCAD's Customizer needs a
-   literal default) -- they must be re-typed by hand after any upstream
-   change to p_bottle_d()/p_seal_groove_root_d()/p_seal_ring_radial_w()/
-   p_seal_ring_elasticity_reduction(); build/test.py's bounds check is what
-   catches a forgotten update. The nested axle O-ring (small ring, ID/OD
-   5/9, follows p_axle_round_d()) is not affected by these three values. */
-flat_ring_inner_d  = 57.75; // mm, as-cast inner diameter
-flat_ring_outer_d  = 77.75; // mm, as-cast outer diameter
-flat_ring_axial_t  = 2.6;   // mm, cast thickness
+/* [Pipe-seal O-ring -- the LARGE ring]
+   Mirrors p_cap_seal_oring_id() / p_cap_seal_oring_cs() in lib/params.scad,
+   the size the cap and plug grooves are cut for -- change both together.
+   These are literals because OpenSCAD's Customizer needs a literal default.
+   The mold refuses a size whose squeeze in the pipe or stretch on the groove
+   falls outside the cap's fit window. */
+seal_oring_id = 74; // mm, as-cast inside diameter
+seal_oring_cs = 3;  // mm, cross-section
 
 // [bundle] begin use <../../lib/silicone_ring_mold.scad>
 // ==========================================================================
-//  Turtle Body -- silicone ring mold  (lib module)
+//  Turtle Body -- silicone O-ring mold  (lib module)
 // --------------------------------------------------------------------------
-//  ONE two-part pressed mold that casts, in a single session:
+//  ONE two-part pressed mold that casts, in a single session, `ring_count`
+//  STATIONS. Each station casts two round-section O-rings, nested:
 //
-//    * `ring_count` FLAT insert-seal rings   -- Ø75 ID / Ø85 OD x 1.5, for
-//      the cap insert grooves. Tied to p_seal_groove_root_d().
-//    * `ring_count` round AXLE O-RINGS       -- one nested in the centre of
-//      EVERY flat-ring mold ("an additional mold circle" per ring), so the
-//      default 2-ring mold yields TWO O-rings and you get two chances at a
-//      good one. ID is tied to the round sail shaft,
-//      p_axle_oring_id() = p_axle_round_d() (5, steel rod); CS 2, OD 9.
+//    * a PIPE-SEAL O-RING  -- 74 ID x 3 CS (80 OD) by default, the ring the
+//      master cap (2 grooves) and the control plug (1 groove) seal the PVC
+//      control-tower pipe with. Tied to p_cap_seal_oring_id() /
+//      p_cap_seal_oring_cs(). Replaced the flat Ø75/Ø85 silicone rings in
+//      v7.5.0 (turtle v1.1): the flat rings fitted the cut bottle; the
+//      cylindrical pipe takes a standard O-ring.
+//    * an AXLE O-RING      -- 5 ID x 2 CS (9 OD), in the centre of every
+//      station. ID tied to the steel sail shaft, p_axle_oring_id() =
+//      p_axle_round_d().
 //
-//  The bottom plate carries the flat-ring channels (full depth, scrape-fill),
-//  the LOWER half of each O-ring torus, and THREE male alignment pegs. The
-//  top plate carries the UPPER half of each O-ring torus, THREE female holes,
-//  and one O-ring fill + vent per ring. Press the plates together (pegs seat
-//  in holes), fill, cure, split, peel out the rings.
+//  One turtle needs THREE pipe-seal rings (cap 2 + plug 1) and ONE axle
+//  ring. The default 2-station mold fits a 220 mm bed; cast twice for a
+//  turtle plus a spare of each.
+//
+//  Each torus is split on the parting face: the bottom plate holds the
+//  LOWER halves and three male alignment pegs; the top plate holds the
+//  UPPER halves, three female holes, and fill/vent holes over every
+//  cavity. Process: fill both halves of each cavity slightly proud, press
+//  the top plate on (pegs into holes) so the excess squeezes out of the
+//  vents, cure, split, peel, trim the parting-line flash.
 //
 //  part = "mold"        PRINTABLE layout -- both plates flat on the bed,
-//                       working faces UP, laid side by side so one STL prints
-//                       both halves in a single job.
-//  part = "mold_bottom" the bottom plate alone, printable (channels + pegs up)
-//  part = "mold_top"    the top plate alone, printable (channel + holes up)
-//  part = "rings"       every cast ring (flat rings + the O-ring tori)
-//  part = "oring"       a single bare O-ring torus
+//                       working faces UP, side by side, one STL / one job.
+//  part = "mold_bottom" the bottom plate alone (half-tori + pegs up)
+//  part = "mold_top"    the top plate alone (half-tori + holes up)
+//  part = "rings"       every cast ring, as cast (all stations)
+//  part = "seal_oring"  one bare pipe-seal O-ring torus
+//  part = "oring"       one bare axle O-ring torus
 //
-//  Nominal dimensions; no shrinkage compensation. Seals NOT validated (s8).
+//  Nominal dimensions; no shrinkage compensation. NOT validated: cure of a
+//  3 mm-section caulk/RTV ring in a closed mold, final hardness (caulk is
+//  ~20-25 Shore A against the 70 A of a bought ring), flash on the parting
+//  line, and the seal itself (CLAUDE.md s8).
 //
 //  Definitions only. Geometry is emitted by silicone_ring_molds().
 // ==========================================================================
@@ -140,7 +145,7 @@ function p_bottle_cut_height() = p_bottom_dome_h() + p_bottle_cut_extra();   // 
 // nominal bottle interior (still used by the cut-bottle mock-up)
 function p_bottle_socket_d() = p_bottle_d() - 2 * p_bottle_wall_t();          // 83 at Ø84
 
-// ---- control container (v7.1.0; CLAUDE.md s7b) ------------------------
+// ---- control tower (v7.1.0; CLAUDE.md s7b) ------------------------
 // The control unit is a length of transparent PVC pipe (bought-in, nominal,
 // not calipered), not a cut bottle. The control cap closes its top end, the
 // control plug its bottom end. Independent of the bottle size.
@@ -156,7 +161,7 @@ function p_insert_shaft_d()  = p_ctrl_pipe_id()
 
 // ---- wooden stock -----------------------------------------------------
 function p_wood_t()          = 12;    // shared board / slat thickness
-function p_fin_board_w()     = 93;    // shared fin-system stock width
+function p_fin_board_w()     = 95;    // shared fin-system stock width = the website form's "Max board width"; v7.8.0: 93 -> 95
 function p_screw_side_offset() = 17;  // mounting-hole inset from a John end (was 25 until v4.2.0)
 
 // ---- Ecojoiner port --------------------------------------------------
@@ -269,8 +274,8 @@ function p_cap_total_h()     = p_cap_roof_t() + p_cap_insert_len();           //
 function p_cap_bearing_len() = p_cap_roof_t() + p_cap_boss_depth();           // 5 (was 6.5, 7)
 
 // master control cap -- the side tabs ("legs"), buttons, USB-C hole and
-// band groove of the production cap (src/components/Bottle_Control_Cap.scad),
-// lifted here in v7.1.0 so the cap, the control container's circuit boards
+// band groove of the production cap (src/components/Control_Tower_Cap.scad),
+// lifted here in v7.1.0 so the cap, the control tower's circuit boards
 // and the full turtle read one definition. See control_cap_master().
 function p_cap_tab_width()        = 22;   // tangential; the circuit boards sandwich it
 function p_cap_tab_wall_inset()   = 6;
@@ -285,30 +290,27 @@ function p_cap_button_d()         = 16.5;
 function p_cap_button_center_r()  = 23.2; // true cap centre -> button centre
 function p_cap_button_offset()    = 6;    // both buttons slid off the axis line
 function p_cap_usbc_d()           = 11;
-// Wide silicone band groove -- since v7.4.0 (turtle v1.1) used ONLY by the
-// control plug (lib/control_container.scad). The master cap seals with two
-// off-the-shelf O-rings instead (p_cap_seal_*() below).
-function p_cap_band_count()       = 1;
-function p_cap_band_z()           = 5;    // groove centre from the insert shoulder
-function p_cap_band_w()           = 10;
-function p_cap_band_depth()       = 2;
 
-// ---- master cap pipe seal: two standard O-rings (v7.4.0, turtle v1.1) ----
-// The control container is a true cylinder (PVC pipe, bore p_ctrl_pipe_id()),
-// so the cap insert seals with two bought-in O-rings, 74 ID x 3 CS (80 OD),
-// NBR/EPDM 70 Shore A, in rectangular grooves -- a static radial (piston)
+// ---- control tower pipe seal: standard O-rings (v7.4.0, turtle v1.1) ----
+// The control tower is a true cylinder (PVC pipe, bore p_ctrl_pipe_id()),
+// so the master cap insert seals with two O-rings and the control plug with
+// one (v7.5.0; both replaced wide silicone band grooves): 74 ID x 3 CS (80 OD),
+// bought-in NBR/EPDM 70 Shore A or cast in silicone (lib/silicone_ring_mold.scad), in rectangular grooves -- a static radial (piston)
 // seal. The groove ROOT is set by the pipe bore and the squeeze, NOT by the
 // insert diameter: root = bore - 2 x CS x (1 - squeeze). The insert OD only
 // sets how deep the groove is cut (1.4 mm at Ø79). Rule-of-thumb sizing
 // (15-25 % static squeeze, 1-5 % ID stretch, width ~1.3 x CS); the pipe ID
 // is nominal, not calipered, and the seal is NOT built or tested.
-function p_cap_seal_oring_id()      = 74;   // bought-in O-ring inside diameter
-function p_cap_seal_oring_cs()      = 3;    // bought-in O-ring cross-section
+function p_cap_seal_oring_id()      = 74;   // pipe-seal O-ring inside diameter
+function p_cap_seal_oring_cs()      = 3;    // pipe-seal O-ring cross-section
 function p_cap_seal_squeeze()       = 0.20; // radial squeeze fraction in the pipe bore
 function p_cap_seal_groove_count()  = 2;
 function p_cap_seal_groove_w()      = 4;    // axial groove width (~1.33 x CS)
+function p_cap_seal_groove_chamfer() = 0.4; // 45-deg break on both outer groove edges (v7.7.1)
 function p_cap_seal_groove1_z()     = 12;   // groove centre from the insert shoulder
 function p_cap_seal_groove2_z()     = 25;   // groove centre from the insert shoulder
+function p_plug_seal_groove_z()     = 8;    // control plug's ONE groove, centre from its shoulder
+                                            // (mid straight insert: 17 - 1 chamfer = 16)
 function p_cap_seal_groove_root_d() = p_ctrl_pipe_id()
                                     - 2 * p_cap_seal_oring_cs() * (1 - p_cap_seal_squeeze()); // 76.2
 function p_cap_seal_groove_depth()  = (p_insert_shaft_d() - p_cap_seal_groove_root_d()) / 2;  // 1.4
@@ -498,25 +500,47 @@ function p_rear_shaft_hole_from_front() =
     p_rear_shaft_len() - p_rear_shaft_rear_x() - p_screw_side_offset()
     - p_bottle_h() + p_bottle_cap_h() + p_port_height();
 
-// ---- front solar holder (v7.3.0) ------------------------------------------
-// A second 3t-tall board under the panel's FRONT edge (the red crossbar
-// carries the rear edge). A notch in its bottom straddles the upper green
-// shaft; the panel's front corners screw into its top (M3, like the rear
-// corners), and two M3 screws run DOWN through its bridge into the shaft's
-// broad face, heads sunk in a counterbore so the panel still sits flat.
-// Not built or tested: M3 bite in 12 mm wood and edge-drilling a 12 mm
-// board are unverified.
-function p_solar_m3_clear_d()      = p_cage_mount_hole_d();   // 3.2 through the holder
-function p_solar_m3_pilot_d()      = p_sail_m3_pilot_d();     // 2.8 in the green shaft
-function p_solar_m3_cbore_d()      = 6.5;   // pan head 6 + 0.5
-function p_solar_m3_cbore_depth()  = 3;     // head 2 + 1 below the panel
-// M3 length: through the bridge below the counterbore (2t - counterbore,
-// ignoring the 0.1 notch clearance) + 3/4 of the shaft, rounded UP to 5 mm.
-// = 30 at t = 12 (21 through, 9 into the shaft); 40 at t = 15.
-function p_solar_front_screw_len() =
-    ceil((2.75 * p_wood_t() - p_solar_m3_cbore_depth()) / 5) * 5;
-function p_solar_front_hole_y()    = p_rear_shaft_width() / 4;   // +-15 across the shaft
-function p_solar_panel_m3_inset()  = 8;     // panel corner screw centre in from the panel side
+// ---- solar holder + panel mount (v7.3.0; full board tall v7.8.0; centre-mount v7.9.0)
+// The red solar crossbar is one full board tall, p_solar_holder_h() =
+// p_fin_board_w() (95; 3t = 36 before v7.8.0), lifting the panel 59 mm off
+// the body. The yellow fin's top follows so it stays in the panel plane.
+// v7.9.0: the panel is CENTRED on the red crossbar (no front holder, no
+// corner screws). It hangs on its own two mounting holes -- one M3 hole at the
+// middle of each long (223 mm) side, 5 mm in from the edge (user-measured
+// 2026-12-02) -- which lie on one line across the panel, 138 mm apart, right
+// over the 148 mm crossbar. Two M3s go down through them into Ø2.8 pilots in
+// the crossbar's top edge. Not built or tested: an M3 into a 12 mm board edge
+// 5 mm from its end grain may split it; the panel's fore/aft balance on one
+// slat and its windage are unverified.
+// v7.10.3: 10 mm less than the board width (user: fin + T 1 cm lower); the
+// panel and the fin top drop 10, the shafts do not move.
+function p_solar_holder_h()        = p_fin_board_w() - 10;                // 85
+function p_solar_panel_hole_inset() = 5;    // panel hole centre in from the long edge (measured)
+function p_solar_m3_pilot_d()      = p_sail_m3_pilot_d();     // 2.8 in the crossbar's top edge
+// M3 length: panel + 3/4 t of bite, rounded UP to 4 mm (12 at defaults).
+// v7.10.3: was panel + t (16); the band-end 45 deg cuts leave too little wood
+// under a 16 mm screw 5 mm from the crossbar end.
+function p_solar_panel_screw_len() = ceil((p_solar_panel_t() + 0.75 * p_wood_t()) / 4) * 4;
+// v7.10.0: the panel tilts FORWARD (its edge toward the body, rear-local -X,
+// lowest) so rain runs off -- water pooled on the flat textured panel. The
+// yellow fin's top and the red crossbar's top edge are cut to the panel
+// plane; the screws stay square to the panel. 10 deg is the usual minimum
+// for rain shedding; 15 chosen (user, 2026-12-02) because single drops pin on
+// a textured surface and salt builds up. Not tested: check runoff with a
+// spray bottle on the real panel and adjust.
+function p_solar_panel_tilt()      = 15;    // degrees from horizontal
+// v7.10.2: the red crossbar is a T ("dual L", user 2026-12-02) to cut its
+// wind profile: a full-length band p_solar_holder_band_h() deep under the
+// panel, and a central stem down to the bottom, p_solar_holder_stem_margin()
+// wide beside each fin-slot wall. Square (right-angle) cuts. (v7.10.1 cut
+// the sides at an angle with a t margin; the 1.5t bottom chamfers before.)
+function p_solar_holder_band_h()       = 2 * p_wood_t();   // 24
+function p_solar_holder_stem_margin()  = 2 * p_wood_t();   // 24
+// v7.10.3: 45 deg cut off each band arm's outer bottom corner, legs one board
+// thickness; and a radius in the two stem/band inside corners (drill a Ø2r
+// hole tangent to both edges, then saw to it) so they do not start a split.
+function p_solar_holder_end_cut()      = p_wood_t();       // 12
+function p_solar_holder_corner_r()     = p_wood_t() / 2;   // 6 (Ø12 drill)
 
 // ---- head fin: front fin (v5.8.0; triangle since v6.3.0; tested + kept v7.3.0) ---
 // The rear fin's mirror on the front (-X / physical 9 o'clock) port: two
@@ -570,48 +594,25 @@ function p_wood_shade_fin()      = [0.40, 0.26, 0.17]; // rear fin + ballast fin
 // [bundle] end   <params.scad>
 
 // ---- cast shapes ------------------------------------------------------
-// The ring is cast SMALLER than the groove it mates to (see
-// p_seal_ring_elasticity_reduction()) so the stretchy silicone is under
-// radial tension -- and therefore actually grips -- once stretched onto
-// the cap, rather than sitting at a 1:1 as-cast fit.
-function _srm_cast_inner_d(mate_d = p_seal_groove_root_d(),
-                           reduction = p_seal_ring_elasticity_reduction()) =
-    mate_d * (1 - reduction);
-
-// one flat cast ring / flat-channel cutter
-module ring_shape(height,
-                  inner_d = _srm_cast_inner_d(),          // 59.25 (79 mating x 0.75)
-                  outer_d = _srm_cast_inner_d() + 2 * p_seal_ring_radial_w(),  // 79.25
-                  fn = 240) {
-    difference() {
-        cylinder(d = outer_d, h = height, $fn = fn);
-        translate([0, 0, -p_eps()])
-            cylinder(d = inner_d, h = height + 2 * p_eps(), $fn = fn);
-    }
-}
-
-// the cast O-ring itself (round cross-section torus)
+// round cross-section torus, centred on its mid-plane (Z = 0)
 module oring_torus(mean_r = p_axle_oring_mean_r(),
                    tube_r = p_axle_oring_cs() / 2, fn = 240) {
     rotate_extrude($fn = fn)
         translate([mean_r, 0]) circle(r = tube_r, $fn = max(24, floor(fn / 4)));
 }
 
-// ---- the two-part pressed mold -------------------------------------
-function _srm_flat_od() = _srm_cast_inner_d() + 2 * p_seal_ring_radial_w();  // 79.25 at reference params
-// NOTE: outer_d is a parameter (not always _srm_flat_od()) so a caller can
-// override the flat ring's outer diameter -- the rim/peg layout must follow
-// whatever ring size is actually being cast.
-function _srm_flat_mold_d(outer_d = _srm_flat_od()) = outer_d + 2 * _srm_press_wall();  // 101 at reference params
-function _srm_press_wall() = 8;                                                 // rim for the pegs
-function _srm_top_floor() = 3;                                                  // top-plate floor over the half-torus
-function _srm_centres(n, spacing, outer_d = _srm_flat_od()) =
+// ---- layout -----------------------------------------------------------
+function _srm_press_wall() = 8;      // rim outside the seal ring, carries the pegs
+function _srm_top_floor()  = 3;      // top-plate floor over the half-tori
+function _srm_station_d(seal_od) = seal_od + 2 * _srm_press_wall();          // 96 at 80 OD
+function _srm_centres(n, spacing, seal_od) =
     [for (i = [0 : n - 1])
-        [_srm_flat_mold_d(outer_d) / 2 + i * (_srm_flat_mold_d(outer_d) + spacing),
-         _srm_flat_mold_d(outer_d) / 2]];
+        [_srm_station_d(seal_od) / 2 + i * (_srm_station_d(seal_od) + spacing),
+         _srm_station_d(seal_od) / 2]];
+function _srm_align_r(seal_od, peg_d) = seal_od / 2 + peg_d / 2 + 2;       // pegs in the rim
 
-// bottom plate: flat-ring channels (full depth), a lower half-torus in the
-// centre of EVERY flat mold, three male pegs on the parting face.
+// bottom plate: lower half of every torus, three male pegs on the parting
+// face.
 //
 // PEG ANGLES ARE MIRRORED (-90/-210/-330, i.e. 270/150/30) RELATIVE TO THE
 // TOP PLATE'S HOLE ANGLES (90/210/330) ON PURPOSE. srm_top_plate is modelled
@@ -626,141 +627,149 @@ function _srm_centres(n, spacing, outer_d = _srm_flat_od()) =
 // physically line up; using the *unmirrored* angles (matching the raw SCAD
 // coordinates of both modules) looks right on screen but the printed pegs
 // and holes end up diametrically misaligned.
-module srm_bottom_plate(ring_count = 2, floor_t = 3, spacing = 8,
-                        ring_axial_t = p_seal_ring_axial_t(),
-                        ring_inner_d = _srm_cast_inner_d(),
-                        ring_outer_d = _srm_flat_od(),
-                        tube_r = p_axle_oring_cs() / 2,
+module srm_bottom_plate(ring_count, floor_t, spacing,
+                        seal_mean_r, seal_tube_r,
+                        axle_mean_r, axle_tube_r,
                         peg_d = 4, peg_h = 4, fn = 240) {
-    cs      = _srm_centres(ring_count, spacing, ring_outer_d);
-    fmd     = _srm_flat_mold_d(ring_outer_d);
-    part_z  = floor_t + ring_axial_t;                 // parting face
-    align_r = ring_outer_d / 2 + peg_d / 2 + 2;       // pegs sit in the rim
+    seal_od = 2 * (seal_mean_r + seal_tube_r);
+    cs      = _srm_centres(ring_count, spacing, seal_od);
+    sd      = _srm_station_d(seal_od);
+    part_z  = floor_t + max(seal_tube_r, axle_tube_r);   // parting face
+    align_r = _srm_align_r(seal_od, peg_d);
 
     difference() {
         union() {
-            hull() for (c = cs) translate(c) cylinder(d = fmd, h = part_z, $fn = fn);
+            hull() for (c = cs) translate(c) cylinder(d = sd, h = part_z, $fn = fn);
             for (a = [-90, -210, -330])
                 translate(cs[0] + align_r * [cos(a), sin(a), 0])
                     translate([0, 0, part_z - p_eps()])
                         cylinder(d = peg_d, h = peg_h + p_eps(), $fn = 32);
         }
-        // flat-ring channels
-        for (c = cs) translate([c[0], c[1], floor_t])
-            ring_shape(ring_axial_t + p_eps(), ring_inner_d, ring_outer_d, fn);
-        // lower half of the O-ring torus, centre of every flat mold
-        for (c = cs) translate([c[0], c[1], part_z])
-            oring_torus(tube_r = tube_r, fn = fn);
+        for (c = cs) translate([c[0], c[1], part_z]) {
+            oring_torus(seal_mean_r, seal_tube_r, fn);
+            oring_torus(axle_mean_r, axle_tube_r, fn);
+        }
     }
 }
 
-// top plate: an upper half-torus in the centre of every flat mold, three
-// female holes, one fill + vent per O-ring cavity.
-// built parting-face-DOWN (Z = 0); "mold_top" flips it for printing.
-// Hole angles (90/210/330) are the "as modelled" pose -- see the long note
-// on srm_bottom_plate for why the bottom plate's pegs use the mirrored set.
-module srm_top_plate(ring_count = 2, top_floor = _srm_top_floor(), spacing = 8,
-                     tube_r = p_axle_oring_cs() / 2,
-                     mean_r = p_axle_oring_mean_r(),
-                     ring_axial_t = p_seal_ring_axial_t(),
-                     ring_outer_d = _srm_flat_od(),
+// top plate: upper half of every torus, three female holes, fill + vent
+// holes over every cavity. Built parting-face-DOWN (Z = 0); "mold_top"
+// flips it for printing. Hole angles (90/210/330) are the "as modelled"
+// pose -- see the note on srm_bottom_plate for the mirrored peg set.
+module srm_top_plate(ring_count, spacing,
+                     seal_mean_r, seal_tube_r,
+                     axle_mean_r, axle_tube_r,
+                     top_floor = _srm_top_floor(),
                      peg_d = 4, peg_h = 4, peg_fit = 0.35,
-                     fill_d = 2, fn = 240) {
-    cs      = _srm_centres(ring_count, spacing, ring_outer_d);
-    fmd     = _srm_flat_mold_d(ring_outer_d);
-    plate_t = top_floor + tube_r;
-    align_r = ring_outer_d / 2 + peg_d / 2 + 2;
+                     seal_fill_d = 2.5, axle_fill_d = 2, fn = 240) {
+    seal_od = 2 * (seal_mean_r + seal_tube_r);
+    cs      = _srm_centres(ring_count, spacing, seal_od);
+    sd      = _srm_station_d(seal_od);
+    plate_t = top_floor + max(seal_tube_r, axle_tube_r);
+    align_r = _srm_align_r(seal_od, peg_d);
 
     difference() {
-        hull() for (c = cs) translate(c) cylinder(d = fmd, h = plate_t, $fn = fn);
-        // upper half of the O-ring torus (recessed up from the parting face)
-        for (c = cs) translate([c[0], c[1], 0])
-            oring_torus(tube_r = tube_r, fn = fn);
+        hull() for (c = cs) translate(c) cylinder(d = sd, h = plate_t, $fn = fn);
+        for (c = cs) translate([c[0], c[1], 0]) {
+            oring_torus(seal_mean_r, seal_tube_r, fn);
+            oring_torus(axle_mean_r, axle_tube_r, fn);
+        }
         // 3 female alignment holes
         for (a = [90, 210, 330])
             translate(cs[0] + align_r * [cos(a), sin(a), 0])
                 translate([0, 0, -p_eps()])
                     cylinder(d = peg_d + peg_fit, h = peg_h + 0.5, $fn = 32);
-        // fill + vent for each O-ring cavity, 180 deg apart, over the channel
-        for (c = cs)
+        for (c = cs) {
+            // seal ring: one fill + three vents, 90 deg apart, so the
+            // squeeze-out escapes all round the long cavity
+            for (a = [0, 90, 180, 270])
+                translate([c[0], c[1], -p_eps()])
+                    rotate([0, 0, a + 45]) translate([seal_mean_r, 0, 0])
+                        cylinder(d = seal_fill_d, h = plate_t + 2 * p_eps(), $fn = 24);
+            // axle ring: fill + vent, 180 deg apart
             for (a = [45, 225])
                 translate([c[0], c[1], -p_eps()])
-                    rotate([0, 0, a]) translate([mean_r, 0, 0])
-                        cylinder(d = fill_d, h = plate_t + 2 * p_eps(), $fn = 24);
+                    rotate([0, 0, a]) translate([axle_mean_r, 0, 0])
+                        cylinder(d = axle_fill_d, h = plate_t + 2 * p_eps(), $fn = 24);
+        }
     }
 }
 
 // ---- dispatch --------------------------------------------------------
-// ring_inner_d / ring_outer_d / ring_axial_t override the FLAT insert-seal
-// ring's cast dimensions (default: derived from lib/params.scad's groove +
-// elasticity-reduction formula). The axle O-ring nested inside each flat
-// mold is not affected -- it stays tied to p_axle_oring_*().
+// seal_id / seal_cs override the pipe-seal O-ring's cast size (default:
+// p_cap_seal_oring_*(), the size the cap and plug grooves are cut for).
+// The axle O-ring always follows p_axle_oring_*().
 module silicone_ring_molds(part = "mold", ring_count = 2,
-                           floor_t = 3, outer_wall = 3, spacing = 8,
+                           floor_t = 3, spacing = 8,
                            fn = 240,
-                           ring_inner_d = _srm_cast_inner_d(),
-                           ring_outer_d = _srm_flat_od(),
-                           ring_axial_t = p_seal_ring_axial_t()) {
-    tube_r  = p_axle_oring_cs() / 2;
-    part_z  = floor_t + ring_axial_t;
-    y_gap   = 20;   // bed gap between the two plates in the "mold" print layout
-    ring_radial_w = (ring_outer_d - ring_inner_d) / 2;
+                           seal_id = p_cap_seal_oring_id(),
+                           seal_cs = p_cap_seal_oring_cs()) {
+    seal_tube_r = seal_cs / 2;
+    seal_mean_r = seal_id / 2 + seal_tube_r;
+    seal_od     = seal_id + 2 * seal_cs;
+    axle_tube_r = p_axle_oring_cs() / 2;
+    axle_mean_r = p_axle_oring_mean_r();
+    max_tube_r  = max(seal_tube_r, axle_tube_r);
+    y_gap       = 20;   // bed gap between the two plates in the "mold" layout
+    sd          = _srm_station_d(seal_od);
+    cs          = _srm_centres(ring_count, spacing, seal_od);
+    layout_x    = ring_count * sd + (ring_count - 1) * spacing;
+    layout_y    = 2 * sd + y_gap;
 
     assert(ring_count >= 1 && ring_count == floor(ring_count),
            "silicone_ring_molds: ring_count must be a positive integer.");
-    assert(ring_axial_t > 0 && ring_axial_t <= p_seal_groove_axial_h(),
-           "Cast ring must not be taller than the groove it seats in.");
-    assert(ring_outer_d > ring_inner_d,
-           "silicone_ring_molds: ring_outer_d must exceed ring_inner_d.");
-    assert(ring_radial_w > p_seal_groove_radial_depth(),
-           "Ring must project past the groove root to grip.");
-    assert(floor_t > 0 && spacing > 0);
+    assert(seal_id > 0 && seal_cs > 0 && floor_t > 0 && spacing > 0);
     assert(p_axle_oring_id() > 0 && p_axle_oring_cs() > 0);
-    assert(p_axle_oring_od() < ring_inner_d,
-           "silicone_ring_molds: O-ring must fit inside the flat-ring bore.");
-
-    cs = _srm_centres(ring_count, spacing, ring_outer_d);
+    assert(p_axle_oring_od() + 10 < seal_id,
+           "silicone_ring_molds: the axle O-ring cavity must sit well inside the seal ring (5 mm wall each side).");
+    assert(seal_cs > p_cap_seal_groove_depth(),
+           "silicone_ring_molds: the cast seal ring would sit below the cap insert surface (CS <= groove depth).");
+    // the cast ring is what goes in the cap / plug grooves -- keep it in the
+    // same fit window control_cap_master() enforces for the default ring
+    seal_squeeze = 1 - (p_ctrl_pipe_id() - p_cap_seal_groove_root_d()) / (2 * seal_cs);
+    seal_stretch = p_cap_seal_groove_root_d() / seal_id - 1;
+    assert(seal_squeeze >= 0.10 && seal_squeeze <= 0.30,
+           str("silicone_ring_molds: cast seal ring squeeze in the pipe would be ", seal_squeeze * 100, " % (keep 10-30 %)."));
+    assert(seal_stretch >= 0 && seal_stretch <= 0.06,
+           str("silicone_ring_molds: cast seal ring stretch onto the groove root would be ", seal_stretch * 100, " % (keep 0-6 %)."));
 
     if (part == "mold") {
         // PRINTABLE layout: both plates flat on the bed, working faces UP,
         // side by side -- one STL, one print job, no support.
-        srm_bottom_plate(ring_count, floor_t, spacing, ring_axial_t,
-                         ring_inner_d, ring_outer_d, fn = fn);
-        translate([0, _srm_flat_mold_d(ring_outer_d) + y_gap, 0])
-            translate([0, 0, _srm_top_floor() + tube_r]) mirror([0, 0, 1])
-                srm_top_plate(ring_count, spacing = spacing,
-                             ring_axial_t = ring_axial_t,
-                             ring_outer_d = ring_outer_d, fn = fn);
+        srm_bottom_plate(ring_count, floor_t, spacing,
+                         seal_mean_r, seal_tube_r, axle_mean_r, axle_tube_r, fn = fn);
+        translate([0, sd + y_gap, 0])
+            translate([0, 0, _srm_top_floor() + max_tube_r]) mirror([0, 0, 1])
+                srm_top_plate(ring_count, spacing,
+                              seal_mean_r, seal_tube_r, axle_mean_r, axle_tube_r, fn = fn);
     }
     else if (part == "mold_bottom")
-        srm_bottom_plate(ring_count, floor_t, spacing, ring_axial_t,
-                         ring_inner_d, ring_outer_d, fn = fn);
+        srm_bottom_plate(ring_count, floor_t, spacing,
+                         seal_mean_r, seal_tube_r, axle_mean_r, axle_tube_r, fn = fn);
     else if (part == "mold_top")
-        // flip about Z so the channel + holes face up for printing; Y stays positive
-        translate([0, 0, _srm_top_floor() + tube_r]) mirror([0, 0, 1])
-            srm_top_plate(ring_count, spacing = spacing,
-                         ring_axial_t = ring_axial_t,
-                         ring_outer_d = ring_outer_d, fn = fn);
+        // flip about Z so the half-tori + holes face up for printing; Y stays positive
+        translate([0, 0, _srm_top_floor() + max_tube_r]) mirror([0, 0, 1])
+            srm_top_plate(ring_count, spacing,
+                          seal_mean_r, seal_tube_r, axle_mean_r, axle_tube_r, fn = fn);
     else if (part == "rings") {
-        for (c = cs) {
-            translate([c[0], c[1], 0])
-                ring_shape(ring_axial_t, ring_inner_d, ring_outer_d, fn);
-            translate([c[0], c[1], tube_r]) oring_torus(fn = fn);
+        for (c = cs) translate([c[0], c[1], max_tube_r]) {
+            oring_torus(seal_mean_r, seal_tube_r, fn);
+            oring_torus(axle_mean_r, axle_tube_r, fn);
         }
     }
+    else if (part == "seal_oring")
+        oring_torus(seal_mean_r, seal_tube_r, fn);
     else if (part == "oring")
-        oring_torus(fn = fn);
+        oring_torus(axle_mean_r, axle_tube_r, fn);
     else
         assert(false, str("silicone_ring_molds: unknown part '", part, "'"));
 
-    echo("MOLD: two-part pressed, plates printed side by side. Flat ring AS-CAST ID/OD/axial = ",
-         ring_inner_d, ring_outer_d, ring_axial_t, " x ", ring_count,
-         "; mates to groove root dia ", p_seal_groove_root_d(),
-         " (elasticity_reduction ", p_seal_ring_elasticity_reduction(), ")",
-         "; one centre O-ring per ring (x ", ring_count,
-         "), ID/OD/CS = ", p_axle_oring_id(), p_axle_oring_od(),
-         p_axle_oring_cs(), " (ID tied to axle round dia ", p_axle_round_d(),
-         "). 3 pegs (bottom) + 3 holes (top) align the halves.");
+    echo(str("MOLD: two-part pressed O-ring mold, ", ring_count, " station(s). Each casts one pipe-seal O-ring ",
+             seal_id, " ID x ", seal_cs, " CS (", seal_od, " OD; squeeze ", seal_squeeze * 100,
+             " % in the Ø", p_ctrl_pipe_id(), " pipe, stretch ", seal_stretch * 100,
+             " % on the Ø", p_cap_seal_groove_root_d(), " groove root) and one axle O-ring ",
+             p_axle_oring_id(), " ID x ", p_axle_oring_cs(), " CS. One turtle needs 3 seal + 1 axle. ",
+             "Print layout ", layout_x, " x ", layout_y, " mm; 3 pegs (bottom) + 3 holes (top) align the halves."));
 }
 // [bundle] end   <../../lib/silicone_ring_mold.scad>
 
@@ -768,6 +777,5 @@ silicone_ring_molds(part = part, ring_count = ring_count,
                     floor_t = mold_floor_thickness,
                     spacing = mold_spacing,
                     fn = curve_segments,
-                    ring_inner_d = flat_ring_inner_d,
-                    ring_outer_d = flat_ring_outer_d,
-                    ring_axial_t = flat_ring_axial_t);
+                    seal_id = seal_oring_id,
+                    seal_cs = seal_oring_cs);
