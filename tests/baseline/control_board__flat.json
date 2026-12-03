@@ -1,0 +1,34 @@
+{
+  "target": "control_board",
+  "render": "flat",
+  "source": "scads_v1.1/Control_Board.scad",
+  "defines": {
+    "part": "flat"
+  },
+  "returncode": 0,
+  "timed_out": false,
+  "seconds": 0.7,
+  "bounds": {
+    "min": [
+      0.0,
+      -36.0,
+      0.0
+    ],
+    "max": [
+      6.0,
+      36.0,
+      200.0
+    ],
+    "size": [
+      6.0,
+      72.0,
+      200.0
+    ],
+    "tris": 1576
+  },
+  "warnings": [],
+  "errors": [],
+  "echoes": [
+    "ECHO: \"BOARD: 72 x 200 x 6 envelope, inner face 17 mm off the pipe axis; flat edges (corner reach r 42.72 vs bore r 40.5).\""
+  ]
+}
