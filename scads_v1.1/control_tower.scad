@@ -1,7 +1,7 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/control_tower.scad
-//  Turtle Body version 7.11.1
+//  Turtle Body version 7.14.2
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
@@ -39,7 +39,7 @@
 
  Frame: Z = 0 is the pipe's bottom end; axis on X = Y = 0.
  part = assembly (default) / section (half cut-away) / plug / pipe / boards /
- wood_spacer (the wooden block alone).
+ wood_spacer (the wooden block alone; also its own file, Control_Board_Spacer.scad).
  `plug` comes out cap-end-down on Z = 0 (print pose; the disk overhangs the
  neck and needs support). The pipe is a bought-in reference: cut it to
  pipe_length.
@@ -91,6 +91,8 @@ fn = 120; // [48:8:240]
 //  run along Y, either side of the cap's legs: centred on the legs, i.e.
 //  slid p_cap_tab_side_offset() along X (ct_board_x()), and the plug's
 //  board cheeks and the wooden board spacer (ct_wood_spacer()) slide with them.
+//  The board (lib/control_board.scad) and the spacer
+//  (lib/control_board_spacer.scad) are their own files since v7.12.1.
 //
 //  Layout chain: the cap insert's lip (pipe_len - cap insert_len) -> 1 mm
 //  -> board tops -> board_h -> board bottoms -> 1 mm -> plug insert top.
@@ -165,9 +167,10 @@ function p_ctrl_pipe_len() = 254;   // 10 in cut length; the cap and plug disks 
 
 // the cap / plug insert that enters the pipe (was the cut bottle's socket
 // until v7.1.0 -- 81 at the Ø84 bottle, 79 at Ø82)
-function p_insert_shaft_radial_clearance() = 1;
+// v7.14.2 (user): cap and plug both Ø79.5 (0.75 mm radial clearance; was 1 -> 79)
+function p_insert_shaft_radial_clearance() = 0.75;
 function p_insert_shaft_d()  = p_ctrl_pipe_id()
-                             - 2 * p_insert_shaft_radial_clearance();          // 79
+                             - 2 * p_insert_shaft_radial_clearance();          // 79.5
 
 // ---- wooden stock -----------------------------------------------------
 function p_wood_t()          = 12;    // shared board / slat thickness
@@ -242,9 +245,22 @@ function p_eco_screw_pair_offset() =
 //  bottle (2 mm deeper at the 84 default). NOMINAL: p_bottle_neck_h() (5) equals
 //  the M5 diameter, so there is no axial margin -- measure a real bottle's gap
 //  between ring underside and where the shoulder exceeds the ring diameter.
-function p_eco_lock_x() = p_port_length() - p_bottle_collar_h()
-                        - p_bottle_neck_h() / 2;                          // 78.5 from the John's outer end
-function p_eco_lock_from_clamp() = p_eco_lock_x() - p_screw_side_offset(); // 61.5 inboard of the clamp screw
+//  v7.12.0 (user, 2026-12-02): the lock is set from the Little John's top
+//  slot instead of centred on the nominal neck. Lock centre -> near slot edge
+//  = one board (the crossing Little John the ring rests on) + the collar
+//  height ROUNDED UP to 2 + half the M5 bite hole (5.2 / 2 = 2.6, rounding the
+//  5 mm shank up) = 16.6 at t = 12, and the total is then rounded UP to a whole
+//  millimetre (17) -- the rule, so the mark is always a whole mm. Every step
+//  rounds up on purpose: the screw may sit slightly HIGHER than the neck
+//  (toward the cap / dome) -- the bottle's natural slope guides it into
+//  position as it is turned in -- but it must never land on the support ring.
+//  Only the ring side is asserted.
+function p_eco_lock_collar_allow() = 2;   // p_bottle_collar_h() (1) rounded up
+function p_eco_lock_slot_clear() = ceil(p_wood_t() + p_eco_lock_collar_allow()
+                                      + p_m5_hole_d() / 2);               // 17 (16.6 rounded up) lock centre -> slot edge
+function p_eco_lock_x() = p_port_length() + p_wood_t()
+                        - p_eco_lock_slot_clear();                        // 77 from the John's outer end (was 78.5)
+function p_eco_lock_from_clamp() = p_eco_lock_x() - p_screw_side_offset(); // 60 inboard of the clamp screw
 function p_eco_lock_bolt_len()   = 55;   // M5 x 55: John 12 + reach to the neck, head ~4.5 mm off the face
 function p_eco_lock_tip_gap()    = 0.5;  // tip stops this short of the neck -- a pin, not a clamp on the PET
 
@@ -296,6 +312,33 @@ function p_cap_tab_taper_start()  = 10;
 function p_cap_tab_side_offset()  = 6;    // both legs slid sideways (boards need ~0 -- see s7b)
 function p_cap_tab_wire_hole_d()  = 5;
 function p_cap_tab_wire_exit()    = 15;
+
+// v7.14.0: the master cap's cavity and legs are copied from the earlier
+// printed cap "stls_v1.1/gear_housing/6. ctrl-cap.stl" (measured from the
+// mesh, 2026-12-02; within 0.01 mm). All radii are from the cap axis, all
+// heights from the insert lip, so the legs sit exactly where they did on
+// that cap. Only the legs' outer face differs: it stays flush with this
+// cap's Ø79 insert (that cap's insert was Ø81).
+// v7.14.1 (user): the master cap's insert grows to Ø79.5 (0.75 mm radial
+// clearance to the Ø81 pipe bore; since v7.14.2 the plug matches it -- both
+// are p_insert_shaft_d())
+// and its cavity is Ø72.5, so the wall is 3.5 and >= 2 mm under the O-ring grooves.
+function p_cap_master_insert_d()  = p_insert_shaft_d();  // 79.5
+function p_cap_master_cavity_d()  = 72.5; // 73 in v7.14.0 (the old cap), 71 before
+function p_cap_master_wall_t()    = (p_cap_master_insert_d() - p_cap_master_cavity_d()) / 2;  // 3.5
+function p_cap_leg_style()        = "channel"; // "channel" (old cap) | "solid" (v7.1.0-v7.13.1)
+function p_cap_leg_inner_r()      = 28.25; // the legs' flat inner face, from the axis
+function p_cap_leg_groove_d()     = 17;    // open wire groove down each leg's inner face,
+                                           // centred on the leg, axis on the inner face plane
+function p_cap_leg_land_r()       = 34;    // the legs' walls inside the cavity (revolved)
+// cut-back of the leg walls past the lip, revolved about the cap axis:
+// an R6 arc peaking at r 36 six mm past the lip (clears the boards' top
+// M3 screws, 7 mm past the lip), then two straight tapers to the inner face.
+function p_cap_leg_relief_r()     = 6;
+function p_cap_leg_relief_crest_r() = 36;
+function p_cap_leg_relief_crest_h() = 6;
+function p_cap_leg_relief_arc_end_h() = 7.62;
+function p_cap_leg_relief_taper()  = [[13.90, 32.71], [20.15, 28.25]];  // [h past the lip, r]
 function p_cap_button_d()         = 16.5;
 function p_cap_button_center_r()  = 23.2; // true cap centre -> button centre
 function p_cap_button_offset()    = 6;    // both buttons slid off the axis line
@@ -313,7 +356,7 @@ function p_cap_usbc_d()           = 11;
 // is nominal, not calipered, and the seal is NOT built or tested.
 function p_cap_seal_oring_id()      = 74;   // pipe-seal O-ring inside diameter
 function p_cap_seal_oring_cs()      = 3;    // pipe-seal O-ring cross-section
-function p_cap_seal_squeeze()       = 0.20; // radial squeeze fraction in the pipe bore
+function p_cap_seal_squeeze()       = 0.25; // radial squeeze fraction in the pipe bore (v7.14.1; was 0.20 -> root 76.2)
 function p_cap_seal_groove_count()  = 2;
 function p_cap_seal_groove_w()      = 4;    // axial groove width (~1.33 x CS)
 function p_cap_seal_groove_chamfer() = 0.4; // 45-deg break on both outer groove edges (v7.7.1)
@@ -322,9 +365,11 @@ function p_cap_seal_groove2_z()     = 25;   // groove centre from the insert sho
 function p_plug_seal_groove_z()     = 8;    // control plug's ONE groove, centre from its shoulder
                                             // (mid straight insert: 17 - 1 chamfer = 16)
 function p_cap_seal_groove_root_d() = p_ctrl_pipe_id()
-                                    - 2 * p_cap_seal_oring_cs() * (1 - p_cap_seal_squeeze()); // 76.2
-function p_cap_seal_groove_depth()  = (p_insert_shaft_d() - p_cap_seal_groove_root_d()) / 2;  // 1.4
-function p_cap_seal_oring_stretch() = p_cap_seal_groove_root_d() / p_cap_seal_oring_id() - 1; // 0.030
+                                    - 2 * p_cap_seal_oring_cs() * (1 - p_cap_seal_squeeze()); // 76.5
+function p_cap_seal_groove_depth()  = (p_insert_shaft_d() - p_cap_seal_groove_root_d()) / 2;  // 1.5 (plug, Ø79.5)
+function p_cap_master_seal_groove_depth() = (p_cap_master_insert_d() - p_cap_seal_groove_root_d()) / 2;  // 1.5 (master cap, Ø79.5)
+function p_cap_master_groove_min_wall() = 2;  // insert wall left under each O-ring groove (user minimum)
+function p_cap_seal_oring_stretch() = p_cap_seal_groove_root_d() / p_cap_seal_oring_id() - 1; // 0.034
 
 // buttons (through both cap and cage)
 function p_button_upper_d()  = 17;    // clearance hole in the cap
@@ -477,8 +522,8 @@ function p_c_piece_color()    = [1.0, 0.52, 0.20];  // orange, retained
 
 // ---- rear fin + solar support (CLAUDE.md s11) ----------------
 function p_solar_panel_w() = 148;
-function p_solar_panel_h() = 223;
-function p_solar_panel_t() = 2.5;    // real panel, independent of wood thickness
+function p_solar_panel_h() = 220;   // v7.12.0: was 223 (user, 2026-12-02)
+function p_solar_panel_t() = 2;      // real panel, independent of wood thickness (v7.12.0: was 2.5)
 // The green shafts overlap the yellow fin over X = 0..p_rear_shaft_rear_x()
 // (the half-lap zone, 84 mm). v5.3.0: the bottle base must ABUT the fin's
 // front edge (X = 0) so the fin holds the bottle in its port -- previously
@@ -531,14 +576,19 @@ function p_solar_m3_pilot_d()      = p_sail_m3_pilot_d();     // 2.8 in the cros
 // v7.10.3: was panel + t (16); the band-end 45 deg cuts leave too little wood
 // under a 16 mm screw 5 mm from the crossbar end.
 function p_solar_panel_screw_len() = ceil((p_solar_panel_t() + 0.75 * p_wood_t()) / 4) * 4;
-// v7.10.0: the panel tilts FORWARD (its edge toward the body, rear-local -X,
-// lowest) so rain runs off -- water pooled on the flat textured panel. The
+// v7.10.0: the panel tilts (v7.13.0: rear edge lowest, p_solar_panel_tilt_dir()) so rain runs off -- water pooled on the flat textured panel. The
 // yellow fin's top and the red crossbar's top edge are cut to the panel
 // plane; the screws stay square to the panel. 10 deg is the usual minimum
 // for rain shedding; 15 chosen (user, 2026-12-02) because single drops pin on
 // a textured surface and salt builds up. Not tested: check runoff with a
 // spray bottle on the real panel and adjust.
 function p_solar_panel_tilt()      = 15;    // degrees from horizontal
+// v7.13.0: WHICH edge is lowest (user, 2026-12-02). Tilted front-down
+// (v7.10.0-v7.12.2) the panel faced the body, where the sails shade it, so
+// it now tilts the other way: -1 = its REAR edge (away from the body,
+// rear-local +X) lowest, facing away from the sails; +1 = the front edge
+// (toward the body, -X) lowest, as before.
+function p_solar_panel_tilt_dir()  = -1;
 // v7.10.2: the red crossbar is a T ("dual L", user 2026-12-02) to cut its
 // wind profile: a full-length band p_solar_holder_band_h() deep under the
 // panel, and a central stem down to the bottom, p_solar_holder_stem_margin()
@@ -936,12 +986,15 @@ module cap_side_tabs(wall_d, outer_wall_d, roof_t, lip_h, tab_width, tab_wall_in
     // entry point and the cavity-breakout exit point, both at local
     // X = x_off, Y = sign * radius (matching the raw_block sign convention
     // above, slid the same x_off as the rest of the tab).
+    // v7.13.1: the Ø5 channel's spheres use their own 24 segments, not the
+    // tab's fn (120 on the master cap): it is a wire passage, not a fit, and
+    // at 120 the two capsules were about half of the cap's render time.
     module wire_channel(sign) {
         hull() {
             translate([x_off, sign * wire_entry_r, tip_z])
-                sphere(d = wire_hole_d, $fn = fn);
+                sphere(d = wire_hole_d, $fn = 24);
             translate([x_off, sign * wire_exit_r, wire_exit_z])
-                sphere(d = wire_hole_d, $fn = fn);
+                sphere(d = wire_hole_d, $fn = 24);
         }
     }
 
@@ -988,6 +1041,95 @@ module cap_side_tabs(wall_d, outer_wall_d, roof_t, lip_h, tab_width, tab_wall_in
 
     base_rot = (axis == "x") ? 90 : 0;
     rotate([0, 0, base_rot]) { one_tab(1); one_tab(-1); }
+}
+
+// CHANNEL LEGS (v7.14.0, the master cap's default): the leg shape of the
+// earlier printed cap "stls_v1.1/gear_housing/6. ctrl-cap.stl", rebuilt
+// from measurements of that mesh. Each leg (same footprint and slide as
+// cap_side_tabs: tab_width wide, slid `side_offset` along X, on +/-Y) is
+//   * a U in plan: an open wire GROOVE (Ø groove_d, axis on the flat inner
+//     face plane at r = inner_r, centred on the leg) runs the full height,
+//     from the cavity ceiling to the tip, between two side walls whose
+//     inner face is that flat plane. The groove floor is the cavity wall
+//     (r = cavity_d / 2), so past the lip a plate of insert wall stays
+//     behind it, out to the insert's outer wall;
+//   * cut back by one surface of revolution about the cap axis, r_in(h)
+//     (h = height past the lip): r = land_r inside the cavity, an R relief_r
+//     arc peaking at relief_crest_r relief_crest_h past the lip, then
+//     straight tapers through `relief_taper` ([h, r] points) and on, until
+//     the flat inner face takes over. The arc clears the circuit boards'
+//     top M3 screws (7 mm past the lip, r 30 +- 1.6).
+// The walls only look uneven because the +X wall is further from the axis.
+// No wire hole, no fillets (the old cap had neither). Not fitted or tested.
+module cap_channel_legs(cavity_d, insert_od, roof_t, insert_len, tab_width, tab_overhang,
+                        axis, side_offset, inner_r, groove_d, land_r,
+                        relief_r, relief_crest_r, relief_crest_h, relief_arc_end_h,
+                        relief_taper, fn = 48) {
+    e      = p_eps();
+    r_cav  = cavity_d / 2;
+    r_wall = insert_od / 2;
+    lip_z  = roof_t + insert_len;
+    tip_z  = lip_z + tab_overhang;
+    x0     = side_offset - tab_width / 2;
+
+    // revolved relief profile, h measured past the lip
+    rc     = relief_crest_r - relief_r;                      // arc centre radius
+    h_a0   = relief_crest_h - sqrt(relief_r * relief_r - (land_r - rc) * (land_r - rc));
+    arc_n  = 24;
+    arc    = [for (i = [0 : arc_n])
+                 let(h = h_a0 + (relief_arc_end_h - h_a0) * i / arc_n)
+                 [rc + sqrt(max(0, relief_r * relief_r - (h - relief_crest_h) * (h - relief_crest_h))), h]];
+    tn     = len(relief_taper);
+    pa     = relief_taper[tn - 2];
+    pb     = relief_taper[tn - 1];
+    h_end  = tip_z - lip_z + 1;                               // carry the last taper past the tip
+    r_end  = max(0, pb[1] + (pb[1] - pa[1]) / (pb[0] - pa[0]) * (h_end - pb[0]));
+    z_lo   = roof_t - 1 - lip_z;
+    profile = concat([[0, z_lo], [land_r, z_lo]],
+                     arc,
+                     [for (p = relief_taper) [p[1], p[0]]],
+                     [[r_end, h_end], [0, h_end]]);
+
+    assert(land_r - rc >= 0 && land_r < relief_crest_r,
+           "cap_channel_legs: the relief arc must rise from the land radius to its crest.");
+    assert(relief_crest_r < r_cav,
+           "cap_channel_legs: the relief crest must stay inside the cavity wall, or it cuts the plate behind the groove.");
+    assert(land_r < r_cav, "cap_channel_legs: the land radius must be inside the cavity wall.");
+    assert(groove_d / 2 + 1 <= tab_width / 2,
+           "cap_channel_legs: the groove leaves less than 1 mm of side wall.");
+    assert(inner_r < land_r && inner_r + groove_d / 2 > r_cav,
+           "cap_channel_legs: the groove must reach from the inner face to the cavity wall.");
+    assert(sqrt(pow(max(abs(x0), abs(x0 + tab_width)), 2) + inner_r * inner_r) < r_cav,
+           "cap_channel_legs: the legs' inner corners must be inside the cavity.");
+
+    module leg(sign) {
+        difference() {
+            intersection() {
+                translate([x0, sign > 0 ? inner_r : -(r_wall + 1), roof_t - e])
+                    cube([tab_width, r_wall + 1 - inner_r, tip_z - roof_t + e]);
+                union() {
+                    // rib: out to the cavity wall (overlapping it), floor to lip
+                    translate([0, 0, roof_t - e])
+                        cylinder(r = r_cav + e, h = insert_len + 2 * e);
+                    // past the lip: out to the insert's own outer wall
+                    translate([0, 0, lip_z])
+                        cylinder(r = r_wall, h = tab_overhang);
+                }
+            }
+            // the walls' cut-back, revolved about the cap axis
+            translate([0, 0, lip_z])
+                rotate_extrude($fn = fn) polygon(profile);
+            // the open groove, stopping at the cavity wall
+            intersection() {
+                translate([side_offset, sign * inner_r, roof_t - 1])
+                    cylinder(d = groove_d, h = tip_z - roof_t + 2);
+                translate([0, 0, roof_t - 1])
+                    cylinder(r = r_cav, h = tip_z - roof_t + 2);
+            }
+        }
+    }
+
+    rotate([0, 0, axis == "x" ? 90 : 0]) { leg(1); leg(-1); }
 }
 
 // USB-C port hole: a single round through-hole in the roof, automatically
@@ -1064,6 +1206,15 @@ module control_cap(disk_od       = p_cap_disk_d(),
                    tab_wire_hole_d  = 5,
                    tab_wire_hole_exit_from_lip = 15, // how far below the lip the channel breaks
                                                       // through into the hollow cavity
+                   tab_style       = "solid", // "solid" (cap_side_tabs) | "channel" (cap_channel_legs)
+                   leg_inner_r     = p_cap_leg_inner_r(),   // channel legs only (v7.14.0)
+                   leg_groove_d    = p_cap_leg_groove_d(),
+                   leg_land_r      = p_cap_leg_land_r(),
+                   leg_relief_r    = p_cap_leg_relief_r(),
+                   leg_relief_crest_r = p_cap_leg_relief_crest_r(),
+                   leg_relief_crest_h = p_cap_leg_relief_crest_h(),
+                   leg_relief_arc_end_h = p_cap_leg_relief_arc_end_h(),
+                   leg_relief_taper = p_cap_leg_relief_taper(),
                    etch_line       = false, // faint reference groove on the cavity ceiling
                    etch_line_w     = 0.6,
                    etch_line_d     = 0.2,
@@ -1186,7 +1337,13 @@ module control_cap(disk_od       = p_cap_disk_d(),
                 cylinder(d = boss_d, h = boss_depth + 2 * p_eps());
             // internal cavity side tabs, rooted at the cavity floor,
             // widening into a full-thickness lip extension past the top lip
-            if (side_tabs)
+            if (side_tabs && tab_style == "channel")
+                cap_channel_legs(inner_top_od, insert_od, roof_t, insert_len,
+                                 tab_width_p, tab_overhang_p, button_axis, tab_side_offset_p,
+                                 leg_inner_r, leg_groove_d, leg_land_r,
+                                 leg_relief_r, leg_relief_crest_r, leg_relief_crest_h,
+                                 leg_relief_arc_end_h, leg_relief_taper, nn);
+            if (side_tabs && tab_style != "channel")
                 cap_side_tabs(inner_top_od, insert_od, roof_t, insert_len,
                               tab_width_p, tab_wall_inset_p, tab_overhang_p, button_axis,
                               tab_fillet_p, tab_taper_gain_p, tab_taper_start_p, tab_side_offset_p,
@@ -1227,6 +1384,16 @@ module control_cap(disk_od       = p_cap_disk_d(),
              " mm below the outer face. Seals a ", p_axle_oring_cs(),
              " mm-CS O-ring (ID ", p_axle_oring_id(), ") on the axle round section.");
     if (side_tabs)
+        assert(tab_style == "solid" || tab_style == "channel",
+               "control_cap: tab_style must be \"solid\" or \"channel\".");
+    if (side_tabs && tab_style == "channel")
+        echo(str("CAP: channel legs (v7.14.0, copied from 6. ctrl-cap) -- ", tab_width_p,
+                 " wide, slid ", tab_side_offset_p, ", inner face r ", leg_inner_r,
+                 ", open Ø", leg_groove_d, " wire groove, walls r ", leg_land_r,
+                 " in the cavity, cut back to r ", leg_relief_crest_r, " ", leg_relief_crest_h,
+                 " mm past the lip, tip ", tab_overhang_p, " mm past the lip, cavity Ø",
+                 inner_top_od, "."));
+    if (side_tabs && tab_style != "channel")
         echo("CAP: side tabs -- width ", tab_width_p, ", inner face r_inner=", r_inner,
              " (= true outer wall ", r_wall_true, " - tab_wall_inset_p ", tab_wall_inset_p, ")",
              ", rib height ", insert_len, " (floor to lip) + ", tab_overhang_p,
@@ -1234,7 +1401,7 @@ module control_cap(disk_od       = p_cap_disk_d(),
              " mm radially starting ", tab_taper_start_p, " mm below the lip, ",
              tab_fillet_p, " mm bottom-edge fillet, on the ", button_axis,
              " axis, both tabs slid ", tab_side_offset_p, " mm the same direction (no rotation).");
-    if (side_tabs && tab_wire_hole)
+    if (side_tabs && tab_style != "channel" && tab_wire_hole)
         echo("CAP: tab wire hole -- ", tab_wire_hole_d,
              " mm dia, from the tip down to ", tab_wire_hole_exit_from_lip,
              " mm below the lip, where it breaks into the cavity.");
@@ -1262,8 +1429,8 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                           boss_d           = p_cap_boss_d(),
                           boss_depth       = p_cap_boss_depth(),
                           insert_len       = p_cap_insert_len(),
-                          insert_od        = p_insert_shaft_d(),
-                          insert_wall_t    = p_cap_insert_wall_t(),
+                          insert_od        = p_cap_master_insert_d(),  // 79.5 = p_insert_shaft_d() (v7.14.2)
+                          insert_wall_t    = p_cap_master_wall_t(),    // 3.5: Ø72.5 cavity (v7.14.1)
                           // no entry chamfer on the master cap (v7.5.1): the legs'
                           // lip extension is clipped at the full insert wall, so a
                           // narrowed lip left a step / gash all round where the
@@ -1280,7 +1447,7 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                           band_z1          = p_cap_seal_groove1_z(),
                           band_z2          = p_cap_seal_groove2_z(),
                           band_w           = p_cap_seal_groove_w(),
-                          band_depth       = p_cap_seal_groove_depth(),
+                          band_depth       = p_cap_master_seal_groove_depth(),  // 1.5 -> root Ø76.5
                           band_chamfer     = p_cap_seal_groove_chamfer(),
                           oring_gland      = true,
                           oring_gland_od   = p_cap_oring_gland_od(),
@@ -1294,9 +1461,13 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                           tab_taper_gain   = p_cap_tab_taper_gain(),
                           tab_taper_start  = p_cap_tab_taper_start(),
                           tab_side_offset  = p_cap_tab_side_offset(),
-                          tab_wire_hole    = true,
+                          tab_wire_hole    = false,  // solid legs only; the channel legs have an open groove
                           tab_wire_hole_d  = p_cap_tab_wire_hole_d(),
                           tab_wire_exit    = p_cap_tab_wire_exit(),
+                          tab_style        = p_cap_leg_style(),
+                          leg_inner_r      = p_cap_leg_inner_r(),
+                          leg_groove_d     = p_cap_leg_groove_d(),
+                          leg_land_r       = p_cap_leg_land_r(),
                           etch_line        = true,
                           etch_line_w      = 0.6,
                           etch_line_d      = 0.2,
@@ -1333,6 +1504,16 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                  seal_stretch * 100, " %."));
     }
 
+    // v7.14.0: the cavity leaves (root Ø - cavity Ø) / 2 of wall under each O-ring groove
+    groove_wall = (seal_root_d - (insert_od - 2 * insert_wall_t)) / 2;
+    if (band_enable && band_count > 0) {
+        assert(groove_wall >= p_cap_master_groove_min_wall() - 1e-6,
+               str("control_cap_master: only ", groove_wall, " mm of wall under the O-ring grooves -- keep >= ",
+                   p_cap_master_groove_min_wall(), "."));
+        echo(str("CAP: NOTE -- ", groove_wall, " mm of insert wall under each O-ring groove (Ø",
+                 insert_od - 2 * insert_wall_t, " cavity, groove root Ø", seal_root_d, ")."));
+    }
+
     control_cap(disk_od = disk_od, roof_t = roof_t,
                 boss_d = boss_d, boss_depth = boss_depth,
                 insert_len = insert_len, insert_od = insert_od,
@@ -1352,6 +1533,8 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                 tab_taper_start_p = tab_taper_start, tab_side_offset_p = tab_side_offset,
                 tab_wire_hole = tab_wire_hole, tab_wire_hole_d = tab_wire_hole_d,
                 tab_wire_hole_exit_from_lip = tab_wire_exit,
+                tab_style = tab_style, leg_inner_r = leg_inner_r,
+                leg_groove_d = leg_groove_d, leg_land_r = leg_land_r,
                 etch_line = etch_line, etch_line_w = etch_line_w, etch_line_d = etch_line_d,
                 usbc_hole = usbc_hole, usbc_hole_d = usbc_hole_d,
                 fn = fn);
@@ -1413,6 +1596,13 @@ function cage_wall_tip_z(bearing_d = p_cage_bearing_d(),
                          skirt = p_cage_skirt_depth(),
                          extension = p_cage_peak_extension()) =
     bearing_d / 2 - skirt - extension;
+
+// v7.13.1: resolution for the cage's small features (the Ø9 bearing bumps and
+// the Ø3.2 M3 holes), independent of the body's `fn`. At the body's 120 the
+// eight bumps alone were ~88 % of an 84 s CGAL render; at 32 the export takes
+// ~8 s. 32 is a multiple of 4, so the bump profile keeps a vertex at its pole
+// and the bearing height stays exact.
+function cage_detail_fn() = 32;
 
 module control_cage(inner_d       = p_cage_inner_d(),
                     outer_d       = p_cage_outer_d(),
@@ -1570,12 +1760,15 @@ module control_cage(inner_d       = p_cage_inner_d(),
         }
     }
 
+    // Lower hemisphere (pole down, flat face eps above z = 0): a revolved
+    // quarter-disc rather than sphere() minus a cube, which is both cheaper
+    // for CGAL and, unlike sphere(), has a vertex exactly at the pole.
     module hemisphere()
-        intersection() {
-            sphere(d = bump_d, $fn = nn);
-            translate([-bump_d, -bump_d, -bump_d])
-                cube([2 * bump_d, 2 * bump_d, bump_d + eps]);
-        }
+        rotate_extrude($fn = cage_detail_fn())
+            intersection() {
+                circle(d = bump_d, $fn = cage_detail_fn());
+                translate([0, -bump_d / 2 - eps]) square([bump_d / 2 + eps, bump_d / 2 + 2 * eps]);
+            }
 
     $fn = nn;
     difference() {
@@ -1615,7 +1808,7 @@ module control_cage(inner_d       = p_cage_inner_d(),
         for (a = [0 : 90 : 270]) rotate([0, 0, a])
             for (z = [mount_hole_z, lower_hole_z])
                 translate([cut_start, 0, z]) rotate([0, 90, 0])
-                    cylinder(d = m3_d, h = cut_length);
+                    cylinder(d = m3_d, h = cut_length, $fn = cage_detail_fn());
         if (roof_bevel > 0) roof_bevel_cutter();
     }
 
@@ -1631,8 +1824,46 @@ module control_cage(inner_d       = p_cage_inner_d(),
          "no downward pocket, no >45-deg overhang.");
 }
 // [bundle] end   <control_cage.scad>
+// [bundle] begin use <control_board.scad>
+// ==========================================================================
+//  Turtle Body -- control tower circuit board  (lib module, v7.12.1)
+// --------------------------------------------------------------------------
+//  One of the two circuit boards ("Turtle Board Design" v2.3) that stand in
+//  the control tower's PVC pipe, either side of the master cap's two legs.
+//  Moved here from lib/control_tower.scad so the board is its own
+//  foundation file: lib/control_tower.scad (and through it the full turtle)
+//  places two of these, src/components/Control_Board.scad exports one, and
+//  the HopeTurtles.org control tower generator renders that bundle.
+//
+//  Each board is modelled as its full `t` envelope (PCB + components), not
+//  the bare PCB.
+//
+//  CURVED EDGES. The boards follow the cap legs' sideways slide
+//  (ct_board_x() = p_cap_tab_side_offset(), 6 mm), so they sit off the pipe
+//  axis and the +X board's outer corners would run into the pipe wall
+//  (reach r 42.7 against the Ø81 bore). ct_board_fitted() trims both long
+//  edges to an arc of the pipe bore less ct_board_bore_clearance(), centred
+//  on the pipe axis -- what was knife-trimmed on the prototype (v7.7.0
+//  "shave"). The arc depends on where the board sits, so it takes
+//  `axis_d`: the distance from the pipe axis to the board's INNER face,
+//  measured outward (ct_board_axis_d(side)). A board that already fits
+//  (the -X one at the defaults) comes out unchanged.
+//
+//  Board frame (ct_board, ct_board_fitted): X = thickness, 0 at the inner
+//  face (toward the other board) .. t outward; Y = width, centred on the
+//  pipe axis; Z = 0 at the board bottom .. h at its top.
+//
+//  Nominal: board sizes from the drawing (its hole pitch sums to 210, not
+//  the 200 overall), the 6 mm envelope is an estimate, the pipe bore is not
+//  calipered. Not built, fitted or tested.
+//  Definitions only -- no top-level geometry.
+// ==========================================================================
 
-// ---- circuit boards ("Turtle Board Design" v2.3) ----------------------
+// [bundle] begin use <params.scad>
+// [bundle] already inlined: params.scad
+// [bundle] end   <params.scad>
+
+// ---- board ("Turtle Board Design" v2.3) -------------------------------
 function ct_board_w()         = 72;
 function ct_board_h()         = 200;   // drawing's overall dim (its hole pitch sums to 210)
 function ct_board_t()         = 6;     // envelope per board (PCB 1-2 mm + components)
@@ -1645,23 +1876,204 @@ function ct_board_big_n()     = 3;
 function ct_board_big_pitch() = 50;    // centred on the board height
 function ct_board_top_gap()   = 1;     // cap insert lip -> board tops
 function ct_board_plug_gap()  = 1;     // board bottoms -> plug insert top
-// v7.6.0: the boards' bottom ends are held as in the board drawing -- a
-// WOODEN spacer block between them (board-gap thick, one stock thickness
-// tall, flush with the board bottoms, the bottom M3 pair through all
-// three) -- and the plug's two printed CHEEKS press the sandwich from
-// outside, rising ct_cheek_rise() above the board bottoms.
+// radial clearance from the curved edges to the pipe bore (v7.7.0 shave)
+function ct_board_bore_clearance() = 0.5;
+
+// boards (and the wood spacer and plug cheeks) follow the cap legs' slide
+function ct_board_x() = p_cap_tab_side_offset();
+
+// Pipe axis -> a board's inner face, measured outward. side = +1 is the
+// board on +X (pushed out by the slide), -1 the one on -X.
+function ct_board_axis_d(side = 1, gap = ct_board_gap(), x_off = ct_board_x()) =
+    side > 0 ? gap / 2 + x_off : gap / 2 - x_off;
+
+// The boards must fit inside the pipe bore: the worst point is the outer
+// face's square corner (conservative -- ignores the corner rounding).
+function ct_board_reach_r(gap, w, t, x_off = 0) =
+    sqrt(pow(abs(x_off) + gap / 2 + t, 2) + pow(w / 2, 2));
+// one board's outer-corner reach, from its own axis distance
+function ct_board_corner_r(axis_d, w = ct_board_w(), t = ct_board_t()) =
+    sqrt(pow(axis_d + t, 2) + pow(w / 2, 2));
+// usable width at a face `x` mm out from the pipe axis, inside the arc
+function ct_board_face_w(x, bore_d = p_ctrl_pipe_id(), clearance = ct_board_bore_clearance(),
+                         w = ct_board_w()) =
+    let(r = bore_d / 2 - clearance)
+        x >= r ? 0 : min(w, 2 * sqrt(r * r - x * x));
+
+// The flat board envelope: rounded corners, four M3 corner holes, and the
+// big holes along the centreline (Y = 0) at big_pitch, centred on the height.
+module ct_board(w = ct_board_w(), h = ct_board_h(), t = ct_board_t(),
+                corner_r = ct_board_corner(), m3_d = ct_board_m3_d(),
+                m3_inset = ct_board_m3_inset(), big_d = ct_board_big_d(),
+                big_n = ct_board_big_n(), big_pitch = ct_board_big_pitch(),
+                fn = 48) {
+    difference() {
+        hull()
+            for (y = [-w / 2 + corner_r, w / 2 - corner_r],
+                 z = [corner_r, h - corner_r])
+                translate([0, y, z]) rotate([0, 90, 0])
+                    cylinder(r = corner_r, h = t, $fn = fn);
+        for (y = [-w / 2 + m3_inset, w / 2 - m3_inset],
+             z = [m3_inset, h - m3_inset])
+            translate([-p_eps(), y, z]) rotate([0, 90, 0])
+                cylinder(d = m3_d, h = t + 2 * p_eps(), $fn = fn);
+        for (i = [0 : big_n - 1])
+            translate([-p_eps(), 0, h / 2 + (i - (big_n - 1) / 2) * big_pitch])
+                rotate([0, 90, 0])
+                    cylinder(d = big_d, h = t + 2 * p_eps(), $fn = fn);
+    }
+}
+
+// One board with its long edges curved to the pipe bore. axis_d = pipe
+// axis -> inner face (ct_board_axis_d()); curved = false gives the flat
+// ct_board(). Same board frame as ct_board().
+module ct_board_fitted(axis_d    = ct_board_axis_d(1),
+                       bore_d    = p_ctrl_pipe_id(),
+                       clearance = ct_board_bore_clearance(),
+                       curved    = true,
+                       w = ct_board_w(), h = ct_board_h(), t = ct_board_t(),
+                       corner_r = ct_board_corner(), m3_d = ct_board_m3_d(),
+                       m3_inset = ct_board_m3_inset(), big_d = ct_board_big_d(),
+                       big_n = ct_board_big_n(), big_pitch = ct_board_big_pitch(),
+                       fn = 48, bore_fn = undef) {
+    r = bore_d / 2 - clearance;
+    reach = ct_board_corner_r(axis_d, w, t);
+    w_in  = ct_board_face_w(axis_d, bore_d, clearance, w);
+    w_out = ct_board_face_w(axis_d + t, bore_d, clearance, w);
+    m3_y  = w / 2 - m3_inset;
+    assert(axis_d >= 0, "ct_board_fitted: the board's inner face must not cross the pipe axis.");
+    assert(!curved || axis_d + t < r, "ct_board_fitted: the board's outer face lies outside the pipe bore.");
+    // the curve must not cut into the corner M3 holes; under 2 mm of envelope
+    // outside them is reported (the PCB's own layer may sit nearer the inner face)
+    m3_margin = w_out / 2 - (m3_y + m3_d / 2);
+    assert(!curved || m3_margin > 0,
+           str("ct_board_fitted: the curved edge cuts into the M3 holes (outer-face width ", w_out, ")."));
+    if (curved && m3_margin < 2)
+        echo(str("BOARD: NOTE -- only ", m3_margin, " mm of the ", t,
+                 " mm envelope left outside the M3 holes at the outer face."));
+    if (curved)
+        intersection() {
+            ct_board(w, h, t, corner_r, m3_d, m3_inset, big_d, big_n, big_pitch, fn);
+            // clip runs well past both board ends: ending 1 mm out put its end
+            // face on the plug's insert top in the tower, and the preview
+            // z-fought there
+            translate([-axis_d, 0, -h / 2])
+                cylinder(h = 2 * h, r = r, $fn = bore_fn == undef ? p_fn_plastic() : bore_fn);
+        }
+    else
+        ct_board(w, h, t, corner_r, m3_d, m3_inset, big_d, big_n, big_pitch, fn);
+    echo(str("BOARD: ", w, " x ", h, " x ", t, " envelope, inner face ", axis_d,
+             " mm off the pipe axis; ",
+             !curved ? str("flat edges (corner reach r ", reach, " vs bore r ", bore_d / 2, ")")
+             : reach <= r ? "fits the bore uncut"
+             : str("edges curved to r ", r, " (Ø", bore_d, " bore less ", clearance,
+                   "): full ", w, " wide at the inner face, ", w_in == w ? "" : str(w_in, " "),
+                   w_out, " at the outer face, up to ", reach - r, " mm off the corners"), "."));
+}
+
+// Both boards in the pair frame: inner faces at X = +-gap/2, centred on the
+// legs. x_off is the pair's own offset from the pipe axis (the tower slides
+// the pair by ct_board_x()), so each board's curve is centred on the axis.
+module ct_board_pair(gap = ct_board_gap(), w = ct_board_w(), h = ct_board_h(),
+                     t = ct_board_t(), corner_r = ct_board_corner(),
+                     m3_d = ct_board_m3_d(), m3_inset = ct_board_m3_inset(),
+                     big_d = ct_board_big_d(), big_n = ct_board_big_n(),
+                     big_pitch = ct_board_big_pitch(),
+                     x_off = ct_board_x(), bore_d = p_ctrl_pipe_id(),
+                     clearance = ct_board_bore_clearance(), curved = true,
+                     fn = 48, bore_fn = undef) {
+    translate([gap / 2, 0, 0])
+        ct_board_fitted(ct_board_axis_d(1, gap, x_off), bore_d, clearance, curved,
+                        w, h, t, corner_r, m3_d, m3_inset, big_d, big_n, big_pitch, fn, bore_fn);
+    mirror([1, 0, 0]) translate([gap / 2, 0, 0])
+        ct_board_fitted(ct_board_axis_d(-1, gap, x_off), bore_d, clearance, curved,
+                        w, h, t, corner_r, m3_d, m3_inset, big_d, big_n, big_pitch, fn, bore_fn);
+}
+// [bundle] end   <control_board.scad>
+// [bundle] begin use <control_board_spacer.scad>
+// ==========================================================================
+//  Turtle Body -- control board spacer  (lib module, v7.12.1)
+// --------------------------------------------------------------------------
+//  The wooden block between the two control tower circuit boards
+//  (v7.6.0, "Turtle Board Design" v2.3 drawing). Moved here from
+//  lib/control_tower.scad so it is its own foundation file:
+//  lib/control_tower.scad places it, src/components/Control_Board_Spacer.scad
+//  exports it, and the HopeTurtles.org control tower generator renders
+//  that bundle.
+//
+//  It is sawn from the 12 mm stock and sits BETWEEN the two boards at their
+//  bottom ends, flush with the board bottoms, so it is as thick as the
+//  board gap (p_cap_tab_width(), 22). Each board's two bottom M3 holes take
+//  a screw into the block (the heads stand ~1 mm proud of the board, hence
+//  the plug cheeks' slots). Its two corners at the board-bottom end are
+//  rounded. The drawing has no USB-C hole; this block carries one, under
+//  the plug's USB-C hole, so the cable can reach the boards.
+//
+//  Frame = the board-pair frame: thickness along X centred on X = 0,
+//  length along Y centred, Z = 0 at the board bottoms (rounded edge), up.
+//  Not built, fitted or tested; not yet in the slat inventory.
+//  Definitions only -- no top-level geometry.
+// ==========================================================================
+
+// [bundle] begin use <params.scad>
+// [bundle] already inlined: params.scad
+// [bundle] end   <params.scad>
+// [bundle] begin use <control_board.scad>
+// [bundle] already inlined: control_board.scad
+// [bundle] end   <control_board.scad>
+
 function ct_wood_spacer_len()      = ct_board_w() - 1;   // 71 (drawing)
 function ct_wood_spacer_h()        = p_wood_t();         // 12 (drawing; one stock thickness)
 function ct_wood_spacer_corner_r() = 6;                  // rounded board-end corners (drawing)
-// INTERIM (v7.7.0): with the legs' 6 mm slide the boards' outer corners run
-// into the pipe wall (see the WARNING echo), so -- as done by hand with a
-// knife on the prototype -- the boards are shaved along their whole length
-// to the pipe bore less this radial clearance. To be fixed properly later.
-function ct_board_shave_clearance() = 0.5;
+
+module ct_wood_spacer(len = ct_wood_spacer_len(), h = ct_wood_spacer_h(),
+                      t = ct_board_gap(), corner_r = ct_wood_spacer_corner_r(),
+                      m3_d = ct_board_m3_d(), m3_y = ct_board_w() / 2 - ct_board_m3_inset(),
+                      m3_z = ct_board_m3_inset(), usbc = true, usbc_d = p_cap_usbc_d(),
+                      fn = 48) {
+    r = min(corner_r, h, len / 2);
+    assert(m3_y + m3_d / 2 < len / 2, "ct_wood_spacer: the M3 holes run off the block's ends.");
+    assert(m3_z + m3_d / 2 < h, "ct_wood_spacer: the boards' bottom M3 holes miss the block.");
+    assert(!usbc || (usbc_d < t - 4 && usbc_d / 2 < m3_y - m3_d / 2 - 2),
+           "ct_wood_spacer: the USB-C hole leaves less than 2 mm of wood.");
+    difference() {
+        hull() {
+            for (y = [-len / 2 + r, len / 2 - r])
+                translate([-t / 2, y, r]) rotate([0, 90, 0]) cylinder(r = r, h = t, $fn = fn);
+            translate([-t / 2, -len / 2, h - p_eps()]) cube([t, len, p_eps()]);
+        }
+        for (y = [-m3_y, m3_y])
+            translate([-t / 2 - p_eps(), y, m3_z]) rotate([0, 90, 0])
+                cylinder(d = m3_d, h = t + 2 * p_eps(), $fn = 24);
+        if (usbc)
+            translate([0, 0, -p_eps()]) cylinder(d = usbc_d, h = h + 2 * p_eps(), $fn = fn);
+    }
+    echo(str("WOOD SPACER: ", len, " x ", t, " x ", h, " mm (12 mm stock), corners r", r,
+             ", M3 Ø", m3_d, " at Y ±", m3_y, ", ", m3_z, " up", usbc ? str(", USB-C Ø", usbc_d, " through") : "", "."));
+}
+// [bundle] end   <control_board_spacer.scad>
+
+// ---- board sandwich -------------------------------------------------
+// The boards (ct_board_*(), ct_board_fitted()) live in lib/control_board.scad
+// and the wooden spacer between them (ct_wood_spacer*()) in
+// lib/control_board_spacer.scad (v7.12.1). The boards' bottom ends are held
+// as in the board drawing -- the WOODEN spacer block between them (board-gap
+// thick, one stock thickness tall, flush with the board bottoms, the bottom
+// M3 pair through all three) -- and the plug's two printed CHEEKS press the
+// sandwich from outside, rising ct_cheek_rise() above the board bottoms.
 function ct_cheek_rise()           = 11;    // cheek top above the board bottoms
 function ct_cheek_clearance()      = 0.5;   // per side, cheek face -> board envelope: 1 mm total over the sandwich (v7.6.2; was 0.1)
 function ct_cheek_slot_w()         = 6.5;   // vertical slot for the M3 screw heads (Ø5.5-6 heads)
 function ct_cheek_slot_depth()     = 1;     // into the cheek face: the heads stand ~1 mm proud of the boards
+
+// ---- colour code (v7.12.2): one colour per piece, so the tower reads at a
+// glance. Display only -- the printed parts can be any filament colour.
+function ct_color_cap()    = [0.93, 0.36, 0.66];          // pink    -- master control cap
+function ct_color_cage()   = [0.52, 0.26, 0.82];          // purple  -- control cage
+function ct_color_plug()   = [0.16, 0.62, 0.32];          // green   -- control plug
+function ct_color_board()  = [0.56, 0.24, 0.02];          // brown   -- circuit boards (unchanged)
+function ct_color_spacer() = [0.80, 0.63, 0.40];          // light oak -- wooden board spacer
+function ct_color_pipe()   = [0.82, 0.93, 1.00, 0.22];    // clear PVC
 
 // ---- layout (tower frame) -----------------------------------------
 function ct_lip_z(pipe_len = p_ctrl_pipe_len(), cap_insert_len = p_cap_insert_len()) =
@@ -1683,23 +2095,17 @@ function ct_mouth_len() = p_bottle_neck_h() + p_bottle_collar_h() + p_bottle_cap
 function ct_overall_len(pipe_len = p_ctrl_pipe_len(), roof_t = p_cap_roof_t()) =
     ct_mouth_len() + roof_t + pipe_len + roof_t;                                         // 287
 
-// boards, wood spacer and plug cheeks follow the cap legs' sideways slide
-function ct_board_x() = p_cap_tab_side_offset();
-
-// The boards must fit inside the pipe bore: the worst point is the outer
-// face's square corner (conservative -- ignores the corner rounding).
-function ct_board_reach_r(gap, w, t, x_off = 0) =
-    sqrt(pow(abs(x_off) + gap / 2 + t, 2) + pow(w / 2, 2));
-
 // the transparent pipe, Z = 0 .. len
 module ct_pvc_pipe(od = p_ctrl_pipe_od(), id = p_ctrl_pipe_id(), len = p_ctrl_pipe_len(),
                    fn = undef) {
     nn = fn == undef ? p_fn_plastic() : fn;
     assert(od > id && id > 0 && len > 0, "ct_pvc_pipe: need od > id > 0 and a positive length.");
-    difference() {
-        cylinder(h = len, d = od, $fn = nn);
-        translate([0, 0, -p_eps()]) cylinder(h = len + 2 * p_eps(), d = id, $fn = nn);
-    }
+    // v7.12.2: swept from its wall section, not cylinder() minus cylinder().
+    // Same tube, but a single solid, so OpenSCAD's preview draws it
+    // translucent cleanly instead of breaking it into stripes (a
+    // difference() is evaluated at draw time in F5).
+    rotate_extrude($fn = nn)
+        translate([id / 2, 0]) square([(od - id) / 2, len]);
 }
 
 // The control plug: control_cap() with no side tabs, no button holes, no
@@ -1890,7 +2296,7 @@ module control_tower(pipe_od      = p_ctrl_pipe_od(),
                          show_plug    = true,
                          show_boards  = true,
                          show_spacer  = true,
-                         board_shave  = true,   // interim: trim the boards to the bore (v7.7.0)
+                         board_shave  = true,   // curve the boards' long edges to the bore (ct_board_fitted(), v7.7.0 shave)
                          show_cap     = true,   // the master control cap on the top end (v7.7.0)
                          show_cage    = true,   // the rotating control cage on the cap (v7.7.0)
                          cage_button_angle = 0, // local; the install turn below adds 90, as in the full turtle
@@ -1931,7 +2337,7 @@ module control_tower(pipe_od      = p_ctrl_pipe_od(),
     echo(str("TOWER: boards Z ", board_z0, " .. ", board_z0 + board_h,
              ", reach r ", reach, " (", pipe_id / 2 - reach, " mm to the bore); plug insert ",
              plug_h, " mm, free length between cap legs and plug ", pipe_len - cap_reach - plug_h, " mm."));
-    shave_r = pipe_id / 2 - ct_board_shave_clearance();
+    shave_r = pipe_id / 2 - ct_board_bore_clearance();
     if (wall_cut > 0 && !board_shave)
         echo(str("TOWER: WARNING -- the boards follow the cap legs' ", bx,
                  " mm sideways slide (p_cap_tab_side_offset()), so their outer corners reach r ",
@@ -1939,42 +2345,39 @@ module control_tower(pipe_od      = p_ctrl_pipe_od(),
                  " pipe wall. They fit with the legs slid at most ",
                  sqrt(pow(pipe_id / 2, 2) - pow(board_w / 2, 2)) - gap / 2 - board_t, " mm."));
     if (board_shave && reach > shave_r)
-        echo(str("TOWER: INTERIM -- boards shaved along their length to r ", shave_r,
-                 " (bore less ", ct_board_shave_clearance(), "), up to ", reach - shave_r,
-                 " mm off their outer corners, as knife-trimmed on the prototype."));
+        echo(str("TOWER: boards' long edges curved to r ", shave_r,
+                 " (bore less ", ct_board_bore_clearance(), "), up to ", reach - shave_r,
+                 " mm off their outer corners (lib/control_board.scad; knife-trimmed on the prototype)."));
 
     if (show_plug)
         ct_bottom_pose(roof_t)
             control_tower_plug(pipe_od, pipe_id, pipe_len, board_h, board_w,
                                    board_t, cheek_rise, cheek_clear, fn);
     if (show_boards)
-        color([0.56, 0.24, 0.02])
-            intersection() {
-                translate([bx, 0, board_z0])
-                    ct_board_pair(gap = gap, w = board_w, h = board_h, t = board_t);
-                if (board_shave)
-                    translate([0, 0, board_z0 - 1])
-                        cylinder(h = board_h + 2, r = shave_r, $fn = fn == undef ? p_fn_plastic() : fn);
-            }
+        color(ct_color_board())
+            translate([bx, 0, board_z0])
+                ct_board_pair(gap = gap, w = board_w, h = board_h, t = board_t,
+                              x_off = bx, bore_d = pipe_id, curved = board_shave,
+                              bore_fn = fn);
     // master cap on the top end, and the rotating cage on it -- same
     // relative pose as the full turtle (cage turned over onto the cap face,
     // bearing tips on it, plus the 90 deg install turn)
     if (show_cap)
-        color([0.78, 0.78, 0.82])
+        color(ct_color_cap())
             ct_top_pose(pipe_len, roof_t) control_cap_master(fn = fn);
     if (show_cage)
-        color([0.74, 0.77, 0.79])
+        color(ct_color_cage())
             ct_top_pose(pipe_len, roof_t)
                 rotate([0, 0, cage_mount_angle]) rotate([180, 0, 0])
                     control_cage(button_angle = cage_button_angle, fn = fn);
     if (show_spacer)
-        color([0.83, 0.55, 0.38])
+        color(ct_color_spacer())
             translate([bx, 0, board_z0])
                 ct_wood_spacer(t = gap);
     // translucent pipe LAST: OpenSCAD's preview hides anything drawn after a
     // transparent part behind it (the v7.1.0 boards vanished that way)
     if (show_pipe)
-        color([0.80, 0.92, 1.00, 0.30])
+        color(ct_color_pipe())
             ct_pvc_pipe(od = pipe_od, id = pipe_id, len = pipe_len, fn = fn);
 }
 
@@ -1989,7 +2392,7 @@ module control_tower_plug(pipe_od     = p_ctrl_pipe_od(),
                               cheek_rise  = ct_cheek_rise(),
                               cheek_clear = ct_cheek_clearance(),
                               fn          = undef) {
-    color([0.55, 0.60, 0.66])
+    color(ct_color_plug())
         control_plug(disk_od    = pipe_od,
                      insert_len = ct_plug_insert_h(pipe_len, p_cap_insert_len(),
                                                    ct_board_top_gap(), board_h,
@@ -2003,90 +2406,10 @@ module control_tower_plug(pipe_od     = p_ctrl_pipe_od(),
                      cheek_clear = cheek_clear,
                      fn          = fn);
 }
-
-// --------------------------------------------------------------------------
-// Circuit boards ("Turtle Board Design" v2.3). Two boards stand upright in
-// the pipe, one each side of the cap's two legs, inner faces `gap` apart
-// (= the legs' tangential width, p_cap_tab_width()) so the pair sandwiches
-// both legs. Pair frame centred on the legs (the tower slides it by
-// ct_board_x()). Each is
-// modelled as its full `t` envelope (PCB + components), not the bare PCB.
-// Pair frame: boards' inner faces at X = +-gap/2, width along Y centred on
-// the pipe axis, Z = 0 .. h (top edge at h). Big holes run along the board
-// centreline (Y = 0) at `big_pitch`, centred on the board height.
-// --------------------------------------------------------------------------
-module ct_board(w = ct_board_w(), h = ct_board_h(), t = ct_board_t(),
-                corner_r = ct_board_corner(), m3_d = ct_board_m3_d(),
-                m3_inset = ct_board_m3_inset(), big_d = ct_board_big_d(),
-                big_n = ct_board_big_n(), big_pitch = ct_board_big_pitch(),
-                fn = 48) {
-    // local: X = thickness 0..t, Y = width -w/2..w/2, Z = 0..h
-    difference() {
-        hull()
-            for (y = [-w / 2 + corner_r, w / 2 - corner_r],
-                 z = [corner_r, h - corner_r])
-                translate([0, y, z]) rotate([0, 90, 0])
-                    cylinder(r = corner_r, h = t, $fn = fn);
-        for (y = [-w / 2 + m3_inset, w / 2 - m3_inset],
-             z = [m3_inset, h - m3_inset])
-            translate([-p_eps(), y, z]) rotate([0, 90, 0])
-                cylinder(d = m3_d, h = t + 2 * p_eps(), $fn = fn);
-        for (i = [0 : big_n - 1])
-            translate([-p_eps(), 0, h / 2 + (i - (big_n - 1) / 2) * big_pitch])
-                rotate([0, 90, 0])
-                    cylinder(d = big_d, h = t + 2 * p_eps(), $fn = fn);
-    }
-}
-
-module ct_board_pair(gap = ct_board_gap(), w = ct_board_w(), h = ct_board_h(),
-                     t = ct_board_t(), corner_r = ct_board_corner(),
-                     m3_d = ct_board_m3_d(), m3_inset = ct_board_m3_inset(),
-                     big_d = ct_board_big_d(), big_n = ct_board_big_n(),
-                     big_pitch = ct_board_big_pitch(), fn = 48) {
-    translate([gap / 2, 0, 0])
-        ct_board(w, h, t, corner_r, m3_d, m3_inset, big_d, big_n, big_pitch, fn);
-    mirror([1, 0, 0]) translate([gap / 2, 0, 0])
-        ct_board(w, h, t, corner_r, m3_d, m3_inset, big_d, big_n, big_pitch, fn);
-}
-
-
-// --------------------------------------------------------------------------
-// Wooden board spacer (v7.6.0, "Turtle Board Design" v2.3 drawing): a block
-// sawn from the 12 mm stock that sits BETWEEN the two boards at their
-// bottom ends, flush with the board bottoms, so it is as thick as the board
-// gap. Each board's two bottom M3 holes take a screw into the block (the
-// heads stand ~1 mm proud of the board, hence the cheek slots). Its two
-// corners at the board end are rounded.
-// The drawing has no USB-C hole; this block carries one, under the plug's
-// USB-C hole, so the cable can reach the boards (usbc = false drops it).
-// Local frame = the board-pair frame: thickness along X centred on X = 0,
-// length along Y centred, Z = 0 at the board bottoms (rounded edge), up.
-// --------------------------------------------------------------------------
-module ct_wood_spacer(len = ct_wood_spacer_len(), h = ct_wood_spacer_h(),
-                      t = ct_board_gap(), corner_r = ct_wood_spacer_corner_r(),
-                      m3_d = ct_board_m3_d(), m3_y = ct_board_w() / 2 - ct_board_m3_inset(),
-                      m3_z = ct_board_m3_inset(), usbc = true, usbc_d = p_cap_usbc_d(),
-                      fn = 48) {
-    r = min(corner_r, h, len / 2);
-    assert(m3_y + m3_d / 2 < len / 2, "ct_wood_spacer: the M3 holes run off the block's ends.");
-    assert(!usbc || (usbc_d < t - 4 && usbc_d / 2 < m3_y - m3_d / 2 - 2),
-           "ct_wood_spacer: the USB-C hole leaves less than 2 mm of wood.");
-    difference() {
-        hull() {
-            for (y = [-len / 2 + r, len / 2 - r])
-                translate([-t / 2, y, r]) rotate([0, 90, 0]) cylinder(r = r, h = t, $fn = fn);
-            translate([-t / 2, -len / 2, h - p_eps()]) cube([t, len, p_eps()]);
-        }
-        for (y = [-m3_y, m3_y])
-            translate([-t / 2 - p_eps(), y, m3_z]) rotate([0, 90, 0])
-                cylinder(d = m3_d, h = t + 2 * p_eps(), $fn = 24);
-        if (usbc)
-            translate([0, 0, -p_eps()]) cylinder(d = usbc_d, h = h + 2 * p_eps(), $fn = fn);
-    }
-    echo(str("WOOD SPACER: ", len, " x ", t, " x ", h, " mm (12 mm stock), corners r", r,
-             ", M3 Ø", m3_d, " at Y ±", m3_y, ", ", m3_z, " up", usbc ? str(", USB-C Ø", usbc_d, " through") : "", "."));
-}
 // [bundle] end   <../../lib/control_tower.scad>
+// [bundle] begin use <../../lib/control_board_spacer.scad>
+// [bundle] already inlined: control_board_spacer.scad
+// [bundle] end   <../../lib/control_board_spacer.scad>
 
 module the_tower(pipe = true, plug = true, boards = show_boards, head = true)
     control_tower(pipe_od = pipe_od, pipe_id = pipe_id, pipe_len = pipe_length,

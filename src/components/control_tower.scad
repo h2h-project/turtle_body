@@ -33,7 +33,7 @@
 
  Frame: Z = 0 is the pipe's bottom end; axis on X = Y = 0.
  part = assembly (default) / section (half cut-away) / plug / pipe / boards /
- wood_spacer (the wooden block alone).
+ wood_spacer (the wooden block alone; also its own file, Control_Board_Spacer.scad).
  `plug` comes out cap-end-down on Z = 0 (print pose; the disk overhangs the
  neck and needs support). The pipe is a bought-in reference: cut it to
  pipe_length.
@@ -68,6 +68,7 @@ cheek_clearance = 0.5;  // ct_cheek_clearance(): per side, cheek face -> board e
 fn = 120; // [48:8:240]
 
 use <../../lib/control_tower.scad>
+use <../../lib/control_board_spacer.scad>   // ct_wood_spacer() for part = "wood_spacer"
 
 module the_tower(pipe = true, plug = true, boards = show_boards, head = true)
     control_tower(pipe_od = pipe_od, pipe_id = pipe_id, pipe_len = pipe_length,

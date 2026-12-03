@@ -1482,7 +1482,7 @@ rear_panel_y0 = -solar_panel_width / 2;
 rear_panel_mount_z = rear_fin_height;
 
 // Visual M3 fasteners through the panel's two centre holes into the crossbar.
-rear_panel_m3_x = rf_panel_hole_x();   // v7.10.0: ~2 mm forward of the crossbar centre (tilted screws)
+rear_panel_m3_x = rf_panel_hole_x();   // v7.10.0: ~2 mm off the crossbar centre (tilted screws; aft of it since v7.13.0)
 rear_panel_m3_y = rf_panel_hole_y();
 rear_panel_m3_shaft_diameter = 3;
 rear_panel_m3_head_diameter = 5.5;
@@ -1566,7 +1566,7 @@ module rear_solar_panel() {
     // It follows the rear-fin installation transform, not the rotating sails.
     // v7.9.0: its own two M3 mounting holes, one at the middle of each long
     // side, p_solar_panel_hole_inset() (5) in from the edge.
-    // v7.10.0: tilted front-down in the panel frame (lib rf_panel_frame()).
+    // v7.10.0: tilted in the panel frame (lib rf_panel_frame()); rear edge low since v7.13.0.
     color([0.20, 0.22, 0.24])
         rf_panel_frame() translate([-solar_panel_height / 2, rear_panel_y0, 0])
             linear_extrude(height = solar_panel_thickness) difference() {

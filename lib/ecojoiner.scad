@@ -134,9 +134,10 @@ module eco_assert_valid() {
            "Ecojoiner: crossing Little John face is not at p_port_length() -- p_eco_lock_x() datum is wrong.");
     assert(p_collar_d() > p_bottle_neck_d(),
            "Ecojoiner: support ring is no wider than the neck -- nothing for the lock to catch.");
-    assert(p_eco_lock_x() - p_m5_bolt_d() / 2 >= eco_neck_x0() - 0.001
-           && p_eco_lock_x() + p_m5_bolt_d() / 2 <= eco_neck_x1() + 0.001,
-           "Ecojoiner: collar-lock shank does not fit the neck gap between dome and support ring.");
+    // v7.12.0: only the ring side is checked. The lock may ride slightly
+    // high, onto the dome's slope (which guides it down onto the neck).
+    assert(p_eco_lock_x() + p_m5_bolt_d() / 2 <= eco_neck_x1() + 0.001,
+           "Ecojoiner: collar-lock shank lands on the support ring -- it must sit on the neck side.");
     assert(eco_lock_ring_overlap() > 0,
            "Ecojoiner: collar-lock tip does not overlap the support ring -- it cannot stop the bottle.");
     assert(eco_lock_head_standoff() >= 0,

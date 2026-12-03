@@ -1,5 +1,5 @@
 {
-  "version": "7.11.1",
+  "version": "7.14.2",
   "turtle_version": "1.1",
   "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, commit 7fe0d65); v1.1 is developed on main (merged from branch turtle-v1.1, PR #1) with outputs in Full_Turtle_v1.1.scad, scads_v1.1/, stls_v1.1/. The set-level version above keeps counting per the bump rules.",
   "updated": "2026-12-02",
@@ -10,6 +10,90 @@
     "major": "+1.0.0  bottle / board / hardware interface break (existing builds no longer fit)"
   },
   "changelog": [
+    {
+      "version": "7.14.2",
+      "date": "2026-12-02",
+      "files": [
+        "lib/params.scad",
+        "lib/control_cap.scad",
+        "src/components/Control_Tower_Cap.scad",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-02: the control plug insert is Ø79.5 too. p_insert_shaft_radial_clearance() 1 -> 0.75, so p_insert_shaft_d() = 79.5 for the plug (and the tower's plug call), and p_cap_master_insert_d() now reads it, so the cap and plug share one definition. The plug's groove keeps the Ø76.5 root, now 1.5 deep (mesh-measured: insert Ø79.5, root Ø76.5). The master cap is unchanged. Side effect: the inert v1 control_cap() reference in lib/sail_frame.scad draws 0.5 mm larger. Not printed or fitted."
+    },
+    {
+      "version": "7.14.1",
+      "date": "2026-12-02",
+      "files": [
+        "lib/params.scad",
+        "lib/control_cap.scad",
+        "src/components/Control_Tower_Cap.scad",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-02: a stronger master-cap wall, at least 2 mm under the O-ring grooves. Master insert Ø79 -> Ø79.5 (new p_cap_master_insert_d(); 0.75 mm radial clearance to the Ø81 pipe bore), cavity Ø73 -> Ø72.5 (wall 3 -> 3.5). The groove root is set by the pipe bore and squeeze, not the insert, so Ø76.2 would have left 1.85 mm; p_cap_seal_squeeze() 0.20 -> 0.25 moves the root to Ø76.5 (master groove 1.5 deep, new p_cap_master_seal_groove_depth(); 2.00 mm of wall, mesh-measured; asserted >= p_cap_master_groove_min_wall() = 2). O-ring stretch 3.4 %, gland fill ~79 %. The control plug keeps its Ø79 insert; its one groove follows the same Ø76.5 root (1.25 deep). The mold's O-ring geometry is unchanged. Legs unchanged in position; their groove floor follows the cavity (r 36.25) and their outer face the insert (r 39.75). Not printed or fitted."
+    },
+    {
+      "version": "7.14.0",
+      "date": "2026-12-02",
+      "files": [
+        "lib/params.scad",
+        "lib/control_cap.scad",
+        "src/components/Control_Tower_Cap.scad",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-02: the master cap takes the legs and inner diameter of the earlier printed cap stls_v1.1/gear_housing/6. ctrl-cap.stl, positioned exactly as on that cap (measured from its mesh; slices match to ~0.25 mm2 per section). Cavity Ø71 -> Ø73 (p_cap_master_cavity_d(), wall 4 -> 3; leaves 1.6 mm under each O-ring groove, asserted >= 1.2). New cap_channel_legs() (p_cap_leg_style() = \"channel\"; the v7.1.0 solid legs stay as \"solid\"): same 22 mm width, 6 mm slide and 28 mm overhang; flat inner face at r 28.25; an open Ø17 wire groove down each leg's inner face from the cavity ceiling to the tip, floor = cavity wall; walls at r 34 in the cavity, cut back past the lip by one revolved profile (R6 arc to r 36 at 6 mm past the lip, then tapers through (13.90, 32.71) and (20.15, 28.25)), which clears the boards' top M3 screws. No Ø5 wire hole and no root fillets (the old cap had neither). Only difference from the old legs: their outer face stays flush with this cap's Ø79 insert (r 39.5; old r 40.4 on its Ø81 insert). Plain control_cap() and the control plug are unchanged. Not printed or fitted."
+    },
+    {
+      "version": "7.13.1",
+      "date": "2026-12-02",
+      "files": [
+        "lib/control_cage.scad",
+        "lib/control_cap.scad"
+      ],
+      "reason": "Export speed (HopeTurtles.org STL generation): the cage's small features rendered at the body's fn 120, so its eight Ø9 bearing bumps (sphere minus cube, ~7,000 facets each) were ~88% of an 84.5 s CGAL render. New cage_detail_fn() = 32 for the bumps and the Ø3.2 M3 holes; each bump is now a revolved quarter-disc (vertex exactly at the pole, so the bearing height is exact; sphere() had none). The cap's Ø5 wire-channel capsules use 24 segments instead of the tab fn. Renders (OpenSCAD 2021.01): cage 84.5 -> 9.1 s (67,836 -> 9,612 facets), cap 13.6 -> 7.1 s. Bounding boxes unchanged (0.000 mm); the shaft bore, button opening, body and seal grooves keep their full resolution. No fit or interface changes."
+    },
+    {
+      "version": "7.13.0",
+      "date": "2026-12-02",
+      "files": [
+        "lib/params.scad",
+        "lib/rear_fin.scad",
+        "src/Full_Turtle.scad"
+      ],
+      "reason": "User, 2026-12-02: the solar panel tilted front-down faced the body, where the sails shade it, so it now tilts the other way. New p_solar_panel_tilt_dir() = -1 (rear edge, away from the body, lowest; +1 = the v7.10.0 front-down tilt); rf_panel_tilt() is now the signed slope (-15). The yellow fin's top runs 321.6 at its front edge down to 296.2 at its rear (was 280.4 -> 305.8); the red crossbar's top bevel and the panel pilots follow (hole line 78.6, ~1.6 mm aft of the crossbar centre; pilot leans the other way). Fixed for the sign: the tilt-range and pilot-breakout asserts use magnitudes, the low-edge-clears-the-upper-shaft check uses whichever edge is lowest (rf_panel_low_z(), rear edge 272.1), the crossbar's pre-bevel height uses |tan|, and the fin's solar slot is cut up to the fin top over the slot (rf_fin_top_at_slot()), not the rear top. Shafts, joints and the bottle datum do not move. Panel X extent -27.7 .. 184.8. Not tested: runoff and sun angle on the real panel."
+    },
+    {
+      "version": "7.12.2",
+      "date": "2026-12-02",
+      "files": [
+        "lib/control_tower.scad",
+        "lib/control_board.scad"
+      ],
+      "reason": "User, 2026-12-02: colour-code the control tower and clean up its preview. New ct_color_*() functions: cap pink, cage purple, plug green, boards brown (unchanged), wood spacer light oak, pipe clear PVC (alpha 0.30 -> 0.22). ct_pvc_pipe() is now a rotate_extrude of its wall section instead of cylinder() minus cylinder(): same tube, but OpenSCAD's F5 preview no longer breaks the translucent pipe into stripes. ct_board_fitted()'s bore clip cylinder now runs h/2 past both board ends (was 1 mm, which put its end face on the plug insert top and z-fought in the preview). Display only: no part outline changes; control_tower and control_board renders still match their baselines. The full turtle's plug, boards and spacer pick up the new colours (its own cap and cage colours are unchanged)."
+    },
+    {
+      "version": "7.12.1",
+      "date": "2026-12-02",
+      "files": [
+        "lib/control_board.scad",
+        "lib/control_board_spacer.scad",
+        "lib/control_tower.scad",
+        "src/components/Control_Board.scad",
+        "src/components/Control_Board_Spacer.scad",
+        "src/components/control_tower.scad",
+        "build/manifest.json"
+      ],
+      "reason": "User, 2026-12-02: the circuit-board sandwich gets its own foundation files, for the HopeTurtles.org control tower generator. The board (ct_board_*(), ct_board(), ct_board_pair()) moves to lib/control_board.scad and the wooden spacer (ct_wood_spacer*()) to lib/control_board_spacer.scad; lib/control_tower.scad uses both. The v7.7.0 bore shave becomes part of the board: ct_board_fitted(axis_d) curves the long edges to the pipe bore less ct_board_bore_clearance() (0.5; was ct_board_shave_clearance()), centred on the pipe axis; ct_board_pair() curves each board about the axis. New wrappers/bundles Control_Board.scad (parts board_pos_x / board_neg_x / pair / flat) and Control_Board_Spacer.scad (spacer). Tower geometry unchanged: the boards and spacer render with the same bounds and triangle counts as before."
+    },
+    {
+      "version": "7.12.0",
+      "date": "2026-12-02",
+      "files": [
+        "lib/params.scad",
+        "lib/ecojoiner.scad"
+      ],
+      "reason": "User, 2026-12-02. (1) Collar lock set from the Little John's top slot: lock centre -> near slot edge = p_eco_lock_slot_clear() = ceil(t + p_eco_lock_collar_allow() (2, the 1 mm collar rounded up) + p_m5_hole_d()/2 (2.6)) = ceil(16.6) = 17, so p_eco_lock_x() = PL + t - 17 = 77 (was 78.5, centred on the nominal neck) and p_eco_lock_from_clamp() = 60 (was 61.5). Every step rounds up on purpose, the total to a whole mm: the screw may sit slightly high toward the dome, whose slope guides it onto the neck, but never on the support ring; eco_assert_valid() now checks only the ring side. Moves the lock hole on every Little/Master John, rear shaft, head-fin slat and ballast core slat. (2) Default solar panel 148 x 220 x 2 (was 148 x 223 x 2.5); p_solar_panel_screw_len() stays 12."
+    },
     {
       "version": "7.11.1",
       "date": "2026-12-02",

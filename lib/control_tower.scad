@@ -15,6 +15,8 @@
 //  run along Y, either side of the cap's legs: centred on the legs, i.e.
 //  slid p_cap_tab_side_offset() along X (ct_board_x()), and the plug's
 //  board cheeks and the wooden board spacer (ct_wood_spacer()) slide with them.
+//  The board (lib/control_board.scad) and the spacer
+//  (lib/control_board_spacer.scad) are their own files since v7.12.1.
 //
 //  Layout chain: the cap insert's lip (pipe_len - cap insert_len) -> 1 mm
 //  -> board tops -> board_h -> board bottoms -> 1 mm -> plug insert top.
@@ -29,37 +31,30 @@
 use <params.scad>
 use <control_cap.scad>
 use <control_cage.scad>
+use <control_board.scad>
+use <control_board_spacer.scad>
 
-// ---- circuit boards ("Turtle Board Design" v2.3) ----------------------
-function ct_board_w()         = 72;
-function ct_board_h()         = 200;   // drawing's overall dim (its hole pitch sums to 210)
-function ct_board_t()         = 6;     // envelope per board (PCB 1-2 mm + components)
-function ct_board_gap()       = p_cap_tab_width();   // inner faces apart = the legs' width (22)
-function ct_board_corner()    = 3;
-function ct_board_m3_d()      = 3.2;
-function ct_board_m3_inset()  = 6;     // M3 centres from each edge
-function ct_board_big_d()     = 17;
-function ct_board_big_n()     = 3;
-function ct_board_big_pitch() = 50;    // centred on the board height
-function ct_board_top_gap()   = 1;     // cap insert lip -> board tops
-function ct_board_plug_gap()  = 1;     // board bottoms -> plug insert top
-// v7.6.0: the boards' bottom ends are held as in the board drawing -- a
-// WOODEN spacer block between them (board-gap thick, one stock thickness
-// tall, flush with the board bottoms, the bottom M3 pair through all
-// three) -- and the plug's two printed CHEEKS press the sandwich from
-// outside, rising ct_cheek_rise() above the board bottoms.
-function ct_wood_spacer_len()      = ct_board_w() - 1;   // 71 (drawing)
-function ct_wood_spacer_h()        = p_wood_t();         // 12 (drawing; one stock thickness)
-function ct_wood_spacer_corner_r() = 6;                  // rounded board-end corners (drawing)
-// INTERIM (v7.7.0): with the legs' 6 mm slide the boards' outer corners run
-// into the pipe wall (see the WARNING echo), so -- as done by hand with a
-// knife on the prototype -- the boards are shaved along their whole length
-// to the pipe bore less this radial clearance. To be fixed properly later.
-function ct_board_shave_clearance() = 0.5;
+// ---- board sandwich -------------------------------------------------
+// The boards (ct_board_*(), ct_board_fitted()) live in lib/control_board.scad
+// and the wooden spacer between them (ct_wood_spacer*()) in
+// lib/control_board_spacer.scad (v7.12.1). The boards' bottom ends are held
+// as in the board drawing -- the WOODEN spacer block between them (board-gap
+// thick, one stock thickness tall, flush with the board bottoms, the bottom
+// M3 pair through all three) -- and the plug's two printed CHEEKS press the
+// sandwich from outside, rising ct_cheek_rise() above the board bottoms.
 function ct_cheek_rise()           = 11;    // cheek top above the board bottoms
 function ct_cheek_clearance()      = 0.5;   // per side, cheek face -> board envelope: 1 mm total over the sandwich (v7.6.2; was 0.1)
 function ct_cheek_slot_w()         = 6.5;   // vertical slot for the M3 screw heads (Ø5.5-6 heads)
 function ct_cheek_slot_depth()     = 1;     // into the cheek face: the heads stand ~1 mm proud of the boards
+
+// ---- colour code (v7.12.2): one colour per piece, so the tower reads at a
+// glance. Display only -- the printed parts can be any filament colour.
+function ct_color_cap()    = [0.93, 0.36, 0.66];          // pink    -- master control cap
+function ct_color_cage()   = [0.52, 0.26, 0.82];          // purple  -- control cage
+function ct_color_plug()   = [0.16, 0.62, 0.32];          // green   -- control plug
+function ct_color_board()  = [0.56, 0.24, 0.02];          // brown   -- circuit boards (unchanged)
+function ct_color_spacer() = [0.80, 0.63, 0.40];          // light oak -- wooden board spacer
+function ct_color_pipe()   = [0.82, 0.93, 1.00, 0.22];    // clear PVC
 
 // ---- layout (tower frame) -----------------------------------------
 function ct_lip_z(pipe_len = p_ctrl_pipe_len(), cap_insert_len = p_cap_insert_len()) =
@@ -81,23 +76,17 @@ function ct_mouth_len() = p_bottle_neck_h() + p_bottle_collar_h() + p_bottle_cap
 function ct_overall_len(pipe_len = p_ctrl_pipe_len(), roof_t = p_cap_roof_t()) =
     ct_mouth_len() + roof_t + pipe_len + roof_t;                                         // 287
 
-// boards, wood spacer and plug cheeks follow the cap legs' sideways slide
-function ct_board_x() = p_cap_tab_side_offset();
-
-// The boards must fit inside the pipe bore: the worst point is the outer
-// face's square corner (conservative -- ignores the corner rounding).
-function ct_board_reach_r(gap, w, t, x_off = 0) =
-    sqrt(pow(abs(x_off) + gap / 2 + t, 2) + pow(w / 2, 2));
-
 // the transparent pipe, Z = 0 .. len
 module ct_pvc_pipe(od = p_ctrl_pipe_od(), id = p_ctrl_pipe_id(), len = p_ctrl_pipe_len(),
                    fn = undef) {
     nn = fn == undef ? p_fn_plastic() : fn;
     assert(od > id && id > 0 && len > 0, "ct_pvc_pipe: need od > id > 0 and a positive length.");
-    difference() {
-        cylinder(h = len, d = od, $fn = nn);
-        translate([0, 0, -p_eps()]) cylinder(h = len + 2 * p_eps(), d = id, $fn = nn);
-    }
+    // v7.12.2: swept from its wall section, not cylinder() minus cylinder().
+    // Same tube, but a single solid, so OpenSCAD's preview draws it
+    // translucent cleanly instead of breaking it into stripes (a
+    // difference() is evaluated at draw time in F5).
+    rotate_extrude($fn = nn)
+        translate([id / 2, 0]) square([(od - id) / 2, len]);
 }
 
 // The control plug: control_cap() with no side tabs, no button holes, no
@@ -288,7 +277,7 @@ module control_tower(pipe_od      = p_ctrl_pipe_od(),
                          show_plug    = true,
                          show_boards  = true,
                          show_spacer  = true,
-                         board_shave  = true,   // interim: trim the boards to the bore (v7.7.0)
+                         board_shave  = true,   // curve the boards' long edges to the bore (ct_board_fitted(), v7.7.0 shave)
                          show_cap     = true,   // the master control cap on the top end (v7.7.0)
                          show_cage    = true,   // the rotating control cage on the cap (v7.7.0)
                          cage_button_angle = 0, // local; the install turn below adds 90, as in the full turtle
@@ -329,7 +318,7 @@ module control_tower(pipe_od      = p_ctrl_pipe_od(),
     echo(str("TOWER: boards Z ", board_z0, " .. ", board_z0 + board_h,
              ", reach r ", reach, " (", pipe_id / 2 - reach, " mm to the bore); plug insert ",
              plug_h, " mm, free length between cap legs and plug ", pipe_len - cap_reach - plug_h, " mm."));
-    shave_r = pipe_id / 2 - ct_board_shave_clearance();
+    shave_r = pipe_id / 2 - ct_board_bore_clearance();
     if (wall_cut > 0 && !board_shave)
         echo(str("TOWER: WARNING -- the boards follow the cap legs' ", bx,
                  " mm sideways slide (p_cap_tab_side_offset()), so their outer corners reach r ",
@@ -337,42 +326,39 @@ module control_tower(pipe_od      = p_ctrl_pipe_od(),
                  " pipe wall. They fit with the legs slid at most ",
                  sqrt(pow(pipe_id / 2, 2) - pow(board_w / 2, 2)) - gap / 2 - board_t, " mm."));
     if (board_shave && reach > shave_r)
-        echo(str("TOWER: INTERIM -- boards shaved along their length to r ", shave_r,
-                 " (bore less ", ct_board_shave_clearance(), "), up to ", reach - shave_r,
-                 " mm off their outer corners, as knife-trimmed on the prototype."));
+        echo(str("TOWER: boards' long edges curved to r ", shave_r,
+                 " (bore less ", ct_board_bore_clearance(), "), up to ", reach - shave_r,
+                 " mm off their outer corners (lib/control_board.scad; knife-trimmed on the prototype)."));
 
     if (show_plug)
         ct_bottom_pose(roof_t)
             control_tower_plug(pipe_od, pipe_id, pipe_len, board_h, board_w,
                                    board_t, cheek_rise, cheek_clear, fn);
     if (show_boards)
-        color([0.56, 0.24, 0.02])
-            intersection() {
-                translate([bx, 0, board_z0])
-                    ct_board_pair(gap = gap, w = board_w, h = board_h, t = board_t);
-                if (board_shave)
-                    translate([0, 0, board_z0 - 1])
-                        cylinder(h = board_h + 2, r = shave_r, $fn = fn == undef ? p_fn_plastic() : fn);
-            }
+        color(ct_color_board())
+            translate([bx, 0, board_z0])
+                ct_board_pair(gap = gap, w = board_w, h = board_h, t = board_t,
+                              x_off = bx, bore_d = pipe_id, curved = board_shave,
+                              bore_fn = fn);
     // master cap on the top end, and the rotating cage on it -- same
     // relative pose as the full turtle (cage turned over onto the cap face,
     // bearing tips on it, plus the 90 deg install turn)
     if (show_cap)
-        color([0.78, 0.78, 0.82])
+        color(ct_color_cap())
             ct_top_pose(pipe_len, roof_t) control_cap_master(fn = fn);
     if (show_cage)
-        color([0.74, 0.77, 0.79])
+        color(ct_color_cage())
             ct_top_pose(pipe_len, roof_t)
                 rotate([0, 0, cage_mount_angle]) rotate([180, 0, 0])
                     control_cage(button_angle = cage_button_angle, fn = fn);
     if (show_spacer)
-        color([0.83, 0.55, 0.38])
+        color(ct_color_spacer())
             translate([bx, 0, board_z0])
                 ct_wood_spacer(t = gap);
     // translucent pipe LAST: OpenSCAD's preview hides anything drawn after a
     // transparent part behind it (the v7.1.0 boards vanished that way)
     if (show_pipe)
-        color([0.80, 0.92, 1.00, 0.30])
+        color(ct_color_pipe())
             ct_pvc_pipe(od = pipe_od, id = pipe_id, len = pipe_len, fn = fn);
 }
 
@@ -387,7 +373,7 @@ module control_tower_plug(pipe_od     = p_ctrl_pipe_od(),
                               cheek_rise  = ct_cheek_rise(),
                               cheek_clear = ct_cheek_clearance(),
                               fn          = undef) {
-    color([0.55, 0.60, 0.66])
+    color(ct_color_plug())
         control_plug(disk_od    = pipe_od,
                      insert_len = ct_plug_insert_h(pipe_len, p_cap_insert_len(),
                                                    ct_board_top_gap(), board_h,
@@ -400,87 +386,4 @@ module control_tower_plug(pipe_od     = p_ctrl_pipe_od(),
                      cheek_h     = ct_board_plug_gap() + cheek_rise,
                      cheek_clear = cheek_clear,
                      fn          = fn);
-}
-
-// --------------------------------------------------------------------------
-// Circuit boards ("Turtle Board Design" v2.3). Two boards stand upright in
-// the pipe, one each side of the cap's two legs, inner faces `gap` apart
-// (= the legs' tangential width, p_cap_tab_width()) so the pair sandwiches
-// both legs. Pair frame centred on the legs (the tower slides it by
-// ct_board_x()). Each is
-// modelled as its full `t` envelope (PCB + components), not the bare PCB.
-// Pair frame: boards' inner faces at X = +-gap/2, width along Y centred on
-// the pipe axis, Z = 0 .. h (top edge at h). Big holes run along the board
-// centreline (Y = 0) at `big_pitch`, centred on the board height.
-// --------------------------------------------------------------------------
-module ct_board(w = ct_board_w(), h = ct_board_h(), t = ct_board_t(),
-                corner_r = ct_board_corner(), m3_d = ct_board_m3_d(),
-                m3_inset = ct_board_m3_inset(), big_d = ct_board_big_d(),
-                big_n = ct_board_big_n(), big_pitch = ct_board_big_pitch(),
-                fn = 48) {
-    // local: X = thickness 0..t, Y = width -w/2..w/2, Z = 0..h
-    difference() {
-        hull()
-            for (y = [-w / 2 + corner_r, w / 2 - corner_r],
-                 z = [corner_r, h - corner_r])
-                translate([0, y, z]) rotate([0, 90, 0])
-                    cylinder(r = corner_r, h = t, $fn = fn);
-        for (y = [-w / 2 + m3_inset, w / 2 - m3_inset],
-             z = [m3_inset, h - m3_inset])
-            translate([-p_eps(), y, z]) rotate([0, 90, 0])
-                cylinder(d = m3_d, h = t + 2 * p_eps(), $fn = fn);
-        for (i = [0 : big_n - 1])
-            translate([-p_eps(), 0, h / 2 + (i - (big_n - 1) / 2) * big_pitch])
-                rotate([0, 90, 0])
-                    cylinder(d = big_d, h = t + 2 * p_eps(), $fn = fn);
-    }
-}
-
-module ct_board_pair(gap = ct_board_gap(), w = ct_board_w(), h = ct_board_h(),
-                     t = ct_board_t(), corner_r = ct_board_corner(),
-                     m3_d = ct_board_m3_d(), m3_inset = ct_board_m3_inset(),
-                     big_d = ct_board_big_d(), big_n = ct_board_big_n(),
-                     big_pitch = ct_board_big_pitch(), fn = 48) {
-    translate([gap / 2, 0, 0])
-        ct_board(w, h, t, corner_r, m3_d, m3_inset, big_d, big_n, big_pitch, fn);
-    mirror([1, 0, 0]) translate([gap / 2, 0, 0])
-        ct_board(w, h, t, corner_r, m3_d, m3_inset, big_d, big_n, big_pitch, fn);
-}
-
-
-// --------------------------------------------------------------------------
-// Wooden board spacer (v7.6.0, "Turtle Board Design" v2.3 drawing): a block
-// sawn from the 12 mm stock that sits BETWEEN the two boards at their
-// bottom ends, flush with the board bottoms, so it is as thick as the board
-// gap. Each board's two bottom M3 holes take a screw into the block (the
-// heads stand ~1 mm proud of the board, hence the cheek slots). Its two
-// corners at the board end are rounded.
-// The drawing has no USB-C hole; this block carries one, under the plug's
-// USB-C hole, so the cable can reach the boards (usbc = false drops it).
-// Local frame = the board-pair frame: thickness along X centred on X = 0,
-// length along Y centred, Z = 0 at the board bottoms (rounded edge), up.
-// --------------------------------------------------------------------------
-module ct_wood_spacer(len = ct_wood_spacer_len(), h = ct_wood_spacer_h(),
-                      t = ct_board_gap(), corner_r = ct_wood_spacer_corner_r(),
-                      m3_d = ct_board_m3_d(), m3_y = ct_board_w() / 2 - ct_board_m3_inset(),
-                      m3_z = ct_board_m3_inset(), usbc = true, usbc_d = p_cap_usbc_d(),
-                      fn = 48) {
-    r = min(corner_r, h, len / 2);
-    assert(m3_y + m3_d / 2 < len / 2, "ct_wood_spacer: the M3 holes run off the block's ends.");
-    assert(!usbc || (usbc_d < t - 4 && usbc_d / 2 < m3_y - m3_d / 2 - 2),
-           "ct_wood_spacer: the USB-C hole leaves less than 2 mm of wood.");
-    difference() {
-        hull() {
-            for (y = [-len / 2 + r, len / 2 - r])
-                translate([-t / 2, y, r]) rotate([0, 90, 0]) cylinder(r = r, h = t, $fn = fn);
-            translate([-t / 2, -len / 2, h - p_eps()]) cube([t, len, p_eps()]);
-        }
-        for (y = [-m3_y, m3_y])
-            translate([-t / 2 - p_eps(), y, m3_z]) rotate([0, 90, 0])
-                cylinder(d = m3_d, h = t + 2 * p_eps(), $fn = 24);
-        if (usbc)
-            translate([0, 0, -p_eps()]) cylinder(d = usbc_d, h = h + 2 * p_eps(), $fn = fn);
-    }
-    echo(str("WOOD SPACER: ", len, " x ", t, " x ", h, " mm (12 mm stock), corners r", r,
-             ", M3 Ø", m3_d, " at Y ±", m3_y, ", ", m3_z, " up", usbc ? str(", USB-C Ø", usbc_d, " through") : "", "."));
 }

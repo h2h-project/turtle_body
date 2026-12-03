@@ -132,6 +132,25 @@
       ]
     },
     {
+      "id": "control_board",
+      "src": "src/components/Control_Board.scad",
+      "out": "scads_v1.1/Control_Board.scad",
+      "renders": [
+        { "name": "board_pos_x", "defines": { "part": "board_pos_x" } },
+        { "name": "board_neg_x", "defines": { "part": "board_neg_x" } },
+        { "name": "pair", "defines": { "part": "pair" } },
+        { "name": "flat", "defines": { "part": "flat" } }
+      ]
+    },
+    {
+      "id": "control_board_spacer",
+      "src": "src/components/Control_Board_Spacer.scad",
+      "out": "scads_v1.1/Control_Board_Spacer.scad",
+      "renders": [
+        { "name": "spacer", "defines": { "part": "spacer" } }
+      ]
+    },
+    {
       "id": "full_turtle",
       "src": "src/Full_Turtle.scad",
       "out": "Full_Turtle_v1.1.scad",

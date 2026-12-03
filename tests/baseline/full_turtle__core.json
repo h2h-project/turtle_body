@@ -7,7 +7,7 @@
   },
   "returncode": 0,
   "timed_out": false,
-  "seconds": 40.4,
+  "seconds": 42.3,
   "bounds": {
     "min": [
       -299.0,
@@ -15,16 +15,16 @@
       -474.0
     ],
     "max": [
-      683.2125,
+      685.3224,
       382.0,
-      97.8744
+      96.9858
     ],
     "size": [
-      982.2125,
+      984.3224,
       704.0,
-      571.8744
+      570.9858
     ],
-    "tris": 46698
+    "tris": 46594
   },
   "warnings": [
     "WARNING: Object may not be a valid 2-manifold and may need repair!"
@@ -61,7 +61,7 @@
     "ECHO: \"Little John count across 3 rectangles = 6\"",
     "ECHO: \"M5 clamp bolts = 12 (1 centred per Little/Master John port end); acorn-capped except where a fin/ballast slat fills the port | M5 collar-lock bolts = 12 (bare)\"",
     "ECHO: \"ECOJOINER M5 clamp: black M5x\", 25, \" cap screw, 1 per John end, centred\", \" | bite hole d = \", 5.2, \" | port gap = \", 12, \" | acorn reach = \", 12, \" | head stand-off = \", 4, \" | fin/ballast ports: tip past slat = \", 0, \", head stand-off = \", 1",
-    "ECHO: \"ECOJOINER M5 collar lock: black M5x\", 55, \" cap screw, 1 per John end, centred, \", 78.5, \" mm from the John end (neck \", 76, \"..\", 81, \")\", \" | reach to neck = \", 40, \" | tip = \", 39.5, \" | ring overlap = \", 2.5, \" | head stand-off = \", 3.5",
+    "ECHO: \"ECOJOINER M5 collar lock: black M5x\", 55, \" cap screw, 1 per John end, centred, \", 77, \" mm from the John end (neck \", 76, \"..\", 81, \")\", \" | reach to neck = \", 40, \" | tip = \", 39.5, \" | ring overlap = \", 2.5, \" | head stand-off = \", 3.5",
     "ECHO: \"Final Key length = \", 132, \" mm\"",
     "ECHO: \"Final Key width = \", 24, \" mm\"",
     "ECHO: \"Final Key thickness = \", 12, \" mm\"",
@@ -69,7 +69,7 @@
     "ECHO: \"Final Key Z offset = \", 36, \" mm\"",
     "ECHO: \"Long John count = 2\"",
     "ECHO: \"Little John count = 2\"",
-    "ECHO: \"Collar lock axis, bottle-local Z = \", 282.5, \" | mock-up neck = \", 282, \"..\", 287, \" | mock-up seated deeper than the ring stop by \", 2, \" mm\"",
+    "ECHO: \"Collar lock axis, bottle-local Z = \", 281, \" | mock-up neck = \", 282, \"..\", 287, \" | mock-up seated deeper than the ring stop by \", 2, \" mm\"",
     "ECHO: \"Ordinary Ecojoiner bottles shown = 5\"",
     "ECHO: \"Integrated sail-apparatus bottles shown = 1\"",
     "ECHO: \"Total Hope Turtle bottle count = 6\"",
@@ -101,7 +101,7 @@
     "ECHO: \"Rear green/yellow nominal slot depth = \", 35.5, \" mm\"",
     "ECHO: \"Rear green/yellow slot width = \", 12.2, \" mm\"",
     "ECHO: \"Rear solar slot width / total clearance = \", 12.2, 0.2, \" mm\"",
-    "ECHO: \"Rear panel width / height / thickness = \", 148, 223, 2.5, \" mm\"",
+    "ECHO: \"Rear panel width / height / thickness = \", 148, 220, 2, \" mm\"",
     "ECHO: \"Rear fin uses shared wood thickness = \", 12, \" mm\"",
     "ECHO: \"Rear fin uses shared bottle diameter = \", 84, \" mm\"",
     "ECHO: \"Rear fin uses shared bottle height = \", 305, \" mm\"",

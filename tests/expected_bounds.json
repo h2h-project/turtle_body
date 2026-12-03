@@ -169,12 +169,12 @@
         "max": [
           95.0,
           74.0,
-          305.8231
+          321.6321
         ]
       },
-      "tris": 7390,
+      "tris": 7350,
       "warnings": [],
-      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0); v7.9.0-v7.10.3 centre-mounted tilted panel on a T crossbar: shaft 403 -> 406.33, fin top 252 -> 305.82 (rear). | earlier: v6.3.5 re-record: v5.3.0 shaft +fin overlap, v5.4.0 shaft width 59 -> 60, v5.7.0 fin one board wide (108 -> 93); shafts 403."
+      "note": "v7.13.0 re-record: panel tilt reversed (rear edge lowest, p_solar_panel_tilt_dir() = -1): fin front top 321.63 is now the Z max (was rear 305.82); crossbar bevel flipped. | earlier: v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0); v7.9.0-v7.10.3 centre-mounted tilted panel on a T crossbar: shaft 403 -> 406.33, fin top 252 -> 305.82 (rear). | earlier: v6.3.5 re-record: v5.3.0 shaft +fin overlap, v5.4.0 shaft width 59 -> 60, v5.7.0 fin one board wide (108 -> 93); shafts 403."
     },
     "rear_fin__fin": {
       "bounds": {
@@ -186,12 +186,12 @@
         "max": [
           95.0,
           6.0,
-          305.8231
+          321.6321
         ]
       },
       "tris": 6720,
       "warnings": [],
-      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0); fin top follows the 15\u00b0 panel tilt, 280.4 front -> 305.82 rear (v7.10.0/v7.10.3). | earlier: v6.3.5 re-record: v5.7.0 fin width 108 -> 93 (one board)."
+      "note": "v7.13.0 re-record: panel tilt reversed: fin top 321.63 at the front edge -> 296.18 at the rear (was 280.4 -> 305.82). | earlier: v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0); fin top follows the 15\u00b0 panel tilt, 280.4 front -> 305.82 rear (v7.10.0/v7.10.3). | earlier: v6.3.5 re-record: v5.7.0 fin width 108 -> 93 (one board)."
     },
     "rear_fin__solar_holder": {
       "bounds": {
@@ -206,9 +206,9 @@
           302.6077
         ]
       },
-      "tris": 332,
+      "tris": 292,
       "warnings": [],
-      "note": "v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0); T crossbar 85 tall + top bevel (v7.10.3), notch X 69 -> 71. | earlier: v6.3.5 re-record: v5.7.0 solar notch X 84 -> 69."
+      "note": "v7.13.0 re-record: top bevel flipped with the panel tilt (bounds unchanged, triangle count only). | earlier: v7.11.1 re-record: board 93 -> 95 (p_fin_board_w(), v7.8.0); T crossbar 85 tall + top bevel (v7.10.3), notch X 69 -> 71. | earlier: v6.3.5 re-record: v5.7.0 solar notch X 84 -> 69."
     },
     "rear_fin__shaft": {
       "bounds": {
@@ -390,16 +390,16 @@
           -474.0
         ],
         "max": [
-          683.2125,
+          685.3224,
           382.0,
           321.5
         ]
       },
-      "tris": 83262,
+      "tris": 83158,
       "warnings": [
         "WARNING: Object may not be a valid 2-manifold and may need repair!"
       ],
-      "note": "v7.11.1 re-record: control tower raises the head 7 mm (v7.1.0); board 93 -> 95 (p_fin_board_w(), v7.8.0); tilted panel on the rear T (v7.9.0-v7.10.3) -> X max 593 -> 683.2, Z max 314.5 -> 321.5. | earlier: v6.3.5 re-record: X min -204 -> -297 (new head fin, 93 forward of the front bottle base); X max 524 -> 593 (rear fin re-seated at the bottle base v5.3.0, one board wide v5.7.0); Z max 302.5 -> 314.5 (sail battens +12, v6.0/6.1)."
+      "note": "v7.13.0 re-record: rear solar panel tilts rear-edge-down: its plan extent shifts, X max 683.21 -> 685.32. | earlier: v7.11.1 re-record: control tower raises the head 7 mm (v7.1.0); board 93 -> 95 (p_fin_board_w(), v7.8.0); tilted panel on the rear T (v7.9.0-v7.10.3) -> X max 593 -> 683.2, Z max 314.5 -> 321.5. | earlier: v6.3.5 re-record: X min -204 -> -297 (new head fin, 93 forward of the front bottle base); X max 524 -> 593 (rear fin re-seated at the bottle base v5.3.0, one board wide v5.7.0); Z max 302.5 -> 314.5 (sail battens +12, v6.0/6.1)."
     },
     "full_turtle__top_sail": {
       "bounds": {
@@ -428,16 +428,16 @@
           -474.0
         ],
         "max": [
-          683.2125,
+          685.3224,
           382.0,
-          97.8744
+          96.9858
         ]
       },
-      "tris": 46698,
+      "tris": 46594,
       "warnings": [
         "WARNING: Object may not be a valid 2-manifold and may need repair!"
       ],
-      "note": "v7.11.1 re-record: tilted rear panel (v7.9.0-v7.10.3) -> X max 683.2, Z max 97.87; board 93 -> 95 (p_fin_board_w(), v7.8.0). | earlier: v6.3.5 re-record: head fin (-93 X) and rear-fin re-seating (+69 X); core Z unchanged."
+      "note": "v7.13.0 re-record: rear solar panel tilts rear-edge-down: X max 683.21 -> 685.32, Z max 97.87 -> 96.99. | earlier: v7.11.1 re-record: tilted rear panel (v7.9.0-v7.10.3) -> X max 683.2, Z max 97.87; board 93 -> 95 (p_fin_board_w(), v7.8.0). | earlier: v6.3.5 re-record: head fin (-93 X) and rear-fin re-seating (+69 X); core Z unchanged."
     },
     "silicone_ring_mold__oring": {
       "warnings": [],
@@ -727,6 +727,91 @@
       },
       "tris": 504,
       "note": "v7.11.1 re-record: first baseline: 71 x 22 x 12 wood spacer."
+    },
+    "control_board__board_pos_x": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          0.0,
+          -36.0,
+          0.0
+        ],
+        "max": [
+          6.0,
+          36.0,
+          200.0
+        ]
+      },
+      "tris": 1608,
+      "note": "v7.12.1: first baseline: +X board, long edges curved to the \u00d881 bore less 0.5 (65.45 wide at the outer face; bounds stay 72 at the inner face)."
+    },
+    "control_board__board_neg_x": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          0.0,
+          -36.0,
+          0.0
+        ],
+        "max": [
+          6.0,
+          36.0,
+          200.0
+        ]
+      },
+      "tris": 1576,
+      "note": "v7.12.1: first baseline: -X board, fits the bore uncut at the defaults."
+    },
+    "control_board__pair": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          -17.0,
+          -36.0,
+          0.0
+        ],
+        "max": [
+          17.0,
+          36.0,
+          200.0
+        ]
+      },
+      "tris": 3488,
+      "note": "v7.12.1: first baseline: both boards + wood spacer in the pair frame (pipe ghost is % background, excluded)."
+    },
+    "control_board__flat": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          0.0,
+          -36.0,
+          0.0
+        ],
+        "max": [
+          6.0,
+          36.0,
+          200.0
+        ]
+      },
+      "tris": 1576,
+      "note": "v7.12.1: first baseline: square-edged board for reference."
+    },
+    "control_board_spacer__spacer": {
+      "warnings": [],
+      "bounds": {
+        "min": [
+          -11.0,
+          -35.5,
+          0.0
+        ],
+        "max": [
+          11.0,
+          35.5,
+          12.0
+        ]
+      },
+      "tris": 792,
+      "note": "v7.12.1: first baseline: 71 x 22 x 12 wood spacer; same bounds as control_tower__wood_spacer, finer mesh (wrapper fn 96 vs 48)."
     }
   }
 }

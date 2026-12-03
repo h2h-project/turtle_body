@@ -1,7 +1,7 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/Turtle_Rear_Fin.scad
-//  Turtle Body version 7.11.1
+//  Turtle Body version 7.14.2
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
@@ -117,9 +117,10 @@ function p_ctrl_pipe_len() = 254;   // 10 in cut length; the cap and plug disks 
 
 // the cap / plug insert that enters the pipe (was the cut bottle's socket
 // until v7.1.0 -- 81 at the Ø84 bottle, 79 at Ø82)
-function p_insert_shaft_radial_clearance() = 1;
+// v7.14.2 (user): cap and plug both Ø79.5 (0.75 mm radial clearance; was 1 -> 79)
+function p_insert_shaft_radial_clearance() = 0.75;
 function p_insert_shaft_d()  = p_ctrl_pipe_id()
-                             - 2 * p_insert_shaft_radial_clearance();          // 79
+                             - 2 * p_insert_shaft_radial_clearance();          // 79.5
 
 // ---- wooden stock -----------------------------------------------------
 function p_wood_t()          = 12;    // shared board / slat thickness
@@ -194,9 +195,22 @@ function p_eco_screw_pair_offset() =
 //  bottle (2 mm deeper at the 84 default). NOMINAL: p_bottle_neck_h() (5) equals
 //  the M5 diameter, so there is no axial margin -- measure a real bottle's gap
 //  between ring underside and where the shoulder exceeds the ring diameter.
-function p_eco_lock_x() = p_port_length() - p_bottle_collar_h()
-                        - p_bottle_neck_h() / 2;                          // 78.5 from the John's outer end
-function p_eco_lock_from_clamp() = p_eco_lock_x() - p_screw_side_offset(); // 61.5 inboard of the clamp screw
+//  v7.12.0 (user, 2026-12-02): the lock is set from the Little John's top
+//  slot instead of centred on the nominal neck. Lock centre -> near slot edge
+//  = one board (the crossing Little John the ring rests on) + the collar
+//  height ROUNDED UP to 2 + half the M5 bite hole (5.2 / 2 = 2.6, rounding the
+//  5 mm shank up) = 16.6 at t = 12, and the total is then rounded UP to a whole
+//  millimetre (17) -- the rule, so the mark is always a whole mm. Every step
+//  rounds up on purpose: the screw may sit slightly HIGHER than the neck
+//  (toward the cap / dome) -- the bottle's natural slope guides it into
+//  position as it is turned in -- but it must never land on the support ring.
+//  Only the ring side is asserted.
+function p_eco_lock_collar_allow() = 2;   // p_bottle_collar_h() (1) rounded up
+function p_eco_lock_slot_clear() = ceil(p_wood_t() + p_eco_lock_collar_allow()
+                                      + p_m5_hole_d() / 2);               // 17 (16.6 rounded up) lock centre -> slot edge
+function p_eco_lock_x() = p_port_length() + p_wood_t()
+                        - p_eco_lock_slot_clear();                        // 77 from the John's outer end (was 78.5)
+function p_eco_lock_from_clamp() = p_eco_lock_x() - p_screw_side_offset(); // 60 inboard of the clamp screw
 function p_eco_lock_bolt_len()   = 55;   // M5 x 55: John 12 + reach to the neck, head ~4.5 mm off the face
 function p_eco_lock_tip_gap()    = 0.5;  // tip stops this short of the neck -- a pin, not a clamp on the PET
 
@@ -248,6 +262,33 @@ function p_cap_tab_taper_start()  = 10;
 function p_cap_tab_side_offset()  = 6;    // both legs slid sideways (boards need ~0 -- see s7b)
 function p_cap_tab_wire_hole_d()  = 5;
 function p_cap_tab_wire_exit()    = 15;
+
+// v7.14.0: the master cap's cavity and legs are copied from the earlier
+// printed cap "stls_v1.1/gear_housing/6. ctrl-cap.stl" (measured from the
+// mesh, 2026-12-02; within 0.01 mm). All radii are from the cap axis, all
+// heights from the insert lip, so the legs sit exactly where they did on
+// that cap. Only the legs' outer face differs: it stays flush with this
+// cap's Ø79 insert (that cap's insert was Ø81).
+// v7.14.1 (user): the master cap's insert grows to Ø79.5 (0.75 mm radial
+// clearance to the Ø81 pipe bore; since v7.14.2 the plug matches it -- both
+// are p_insert_shaft_d())
+// and its cavity is Ø72.5, so the wall is 3.5 and >= 2 mm under the O-ring grooves.
+function p_cap_master_insert_d()  = p_insert_shaft_d();  // 79.5
+function p_cap_master_cavity_d()  = 72.5; // 73 in v7.14.0 (the old cap), 71 before
+function p_cap_master_wall_t()    = (p_cap_master_insert_d() - p_cap_master_cavity_d()) / 2;  // 3.5
+function p_cap_leg_style()        = "channel"; // "channel" (old cap) | "solid" (v7.1.0-v7.13.1)
+function p_cap_leg_inner_r()      = 28.25; // the legs' flat inner face, from the axis
+function p_cap_leg_groove_d()     = 17;    // open wire groove down each leg's inner face,
+                                           // centred on the leg, axis on the inner face plane
+function p_cap_leg_land_r()       = 34;    // the legs' walls inside the cavity (revolved)
+// cut-back of the leg walls past the lip, revolved about the cap axis:
+// an R6 arc peaking at r 36 six mm past the lip (clears the boards' top
+// M3 screws, 7 mm past the lip), then two straight tapers to the inner face.
+function p_cap_leg_relief_r()     = 6;
+function p_cap_leg_relief_crest_r() = 36;
+function p_cap_leg_relief_crest_h() = 6;
+function p_cap_leg_relief_arc_end_h() = 7.62;
+function p_cap_leg_relief_taper()  = [[13.90, 32.71], [20.15, 28.25]];  // [h past the lip, r]
 function p_cap_button_d()         = 16.5;
 function p_cap_button_center_r()  = 23.2; // true cap centre -> button centre
 function p_cap_button_offset()    = 6;    // both buttons slid off the axis line
@@ -265,7 +306,7 @@ function p_cap_usbc_d()           = 11;
 // is nominal, not calipered, and the seal is NOT built or tested.
 function p_cap_seal_oring_id()      = 74;   // pipe-seal O-ring inside diameter
 function p_cap_seal_oring_cs()      = 3;    // pipe-seal O-ring cross-section
-function p_cap_seal_squeeze()       = 0.20; // radial squeeze fraction in the pipe bore
+function p_cap_seal_squeeze()       = 0.25; // radial squeeze fraction in the pipe bore (v7.14.1; was 0.20 -> root 76.2)
 function p_cap_seal_groove_count()  = 2;
 function p_cap_seal_groove_w()      = 4;    // axial groove width (~1.33 x CS)
 function p_cap_seal_groove_chamfer() = 0.4; // 45-deg break on both outer groove edges (v7.7.1)
@@ -274,9 +315,11 @@ function p_cap_seal_groove2_z()     = 25;   // groove centre from the insert sho
 function p_plug_seal_groove_z()     = 8;    // control plug's ONE groove, centre from its shoulder
                                             // (mid straight insert: 17 - 1 chamfer = 16)
 function p_cap_seal_groove_root_d() = p_ctrl_pipe_id()
-                                    - 2 * p_cap_seal_oring_cs() * (1 - p_cap_seal_squeeze()); // 76.2
-function p_cap_seal_groove_depth()  = (p_insert_shaft_d() - p_cap_seal_groove_root_d()) / 2;  // 1.4
-function p_cap_seal_oring_stretch() = p_cap_seal_groove_root_d() / p_cap_seal_oring_id() - 1; // 0.030
+                                    - 2 * p_cap_seal_oring_cs() * (1 - p_cap_seal_squeeze()); // 76.5
+function p_cap_seal_groove_depth()  = (p_insert_shaft_d() - p_cap_seal_groove_root_d()) / 2;  // 1.5 (plug, Ø79.5)
+function p_cap_master_seal_groove_depth() = (p_cap_master_insert_d() - p_cap_seal_groove_root_d()) / 2;  // 1.5 (master cap, Ø79.5)
+function p_cap_master_groove_min_wall() = 2;  // insert wall left under each O-ring groove (user minimum)
+function p_cap_seal_oring_stretch() = p_cap_seal_groove_root_d() / p_cap_seal_oring_id() - 1; // 0.034
 
 // buttons (through both cap and cage)
 function p_button_upper_d()  = 17;    // clearance hole in the cap
@@ -429,8 +472,8 @@ function p_c_piece_color()    = [1.0, 0.52, 0.20];  // orange, retained
 
 // ---- rear fin + solar support (CLAUDE.md s11) ----------------
 function p_solar_panel_w() = 148;
-function p_solar_panel_h() = 223;
-function p_solar_panel_t() = 2.5;    // real panel, independent of wood thickness
+function p_solar_panel_h() = 220;   // v7.12.0: was 223 (user, 2026-12-02)
+function p_solar_panel_t() = 2;      // real panel, independent of wood thickness (v7.12.0: was 2.5)
 // The green shafts overlap the yellow fin over X = 0..p_rear_shaft_rear_x()
 // (the half-lap zone, 84 mm). v5.3.0: the bottle base must ABUT the fin's
 // front edge (X = 0) so the fin holds the bottle in its port -- previously
@@ -483,14 +526,19 @@ function p_solar_m3_pilot_d()      = p_sail_m3_pilot_d();     // 2.8 in the cros
 // v7.10.3: was panel + t (16); the band-end 45 deg cuts leave too little wood
 // under a 16 mm screw 5 mm from the crossbar end.
 function p_solar_panel_screw_len() = ceil((p_solar_panel_t() + 0.75 * p_wood_t()) / 4) * 4;
-// v7.10.0: the panel tilts FORWARD (its edge toward the body, rear-local -X,
-// lowest) so rain runs off -- water pooled on the flat textured panel. The
+// v7.10.0: the panel tilts (v7.13.0: rear edge lowest, p_solar_panel_tilt_dir()) so rain runs off -- water pooled on the flat textured panel. The
 // yellow fin's top and the red crossbar's top edge are cut to the panel
 // plane; the screws stay square to the panel. 10 deg is the usual minimum
 // for rain shedding; 15 chosen (user, 2026-12-02) because single drops pin on
 // a textured surface and salt builds up. Not tested: check runoff with a
 // spray bottle on the real panel and adjust.
 function p_solar_panel_tilt()      = 15;    // degrees from horizontal
+// v7.13.0: WHICH edge is lowest (user, 2026-12-02). Tilted front-down
+// (v7.10.0-v7.12.2) the panel faced the body, where the sails shade it, so
+// it now tilts the other way: -1 = its REAR edge (away from the body,
+// rear-local +X) lowest, facing away from the sails; +1 = the front edge
+// (toward the body, -X) lowest, as before.
+function p_solar_panel_tilt_dir()  = -1;
 // v7.10.2: the red crossbar is a T ("dual L", user 2026-12-02) to cut its
 // wind profile: a full-length band p_solar_holder_band_h() deep under the
 // panel, and a central stem down to the bottom, p_solar_holder_stem_margin()
@@ -722,7 +770,8 @@ function rf_fin_width()     = p_fin_board_w();   // 95 -- one board wide (v5.7.0
 // 3d - 3t (the pre-v7.8.0 fin top less the old 3t holder).
 // v7.10.0: the panel plane is tilted (rf_panel_z_at()); rf_fin_height() is
 // now its height over the red crossbar's centre line (the pivot). The fin
-// top is cut to that plane: lower at its front edge, higher at its rear.
+// top is cut to that plane: since v7.13.0 higher at its front edge (toward
+// the body), lower at its rear -- the panel's rear edge is lowest.
 function rf_fin_height()    = rf_upper_shaft_z0() + rf_solar_holder_h();          // 311 (252 before v7.8.0)
 function rf_diag()          = (2/3) * p_bottle_d();                              // 54.667
 function rf_shaft_length()  = p_rear_shaft_len();                               // 403 (418 v5.3.0-v5.6.0)
@@ -751,17 +800,28 @@ function rf_solar_meet_z()     = rf_upper_shaft_z0() + rf_solar_slot_depth();
 function rf_panel_cx()         = rf_solar_notch_x0() + rf_t() / 2;                   // 77 (crossbar centre = tilt pivot)
 function rf_panel_hole_y()     = p_solar_panel_w() / 2 - p_solar_panel_hole_inset(); // 69
 function rf_panel_pilot_depth() = p_solar_panel_screw_len() - p_solar_panel_t() + 2; // 15.5
-// v7.10.0 tilt: panel underside plane, rising toward +X (aft); front lower.
-function rf_panel_tilt()       = p_solar_panel_tilt();                                // 15
+// v7.10.0 tilt: panel underside plane. rf_panel_tilt() is the SIGNED slope
+// angle, positive rising toward +X (aft). v7.13.0: p_solar_panel_tilt_dir()
+// = -1, so it falls toward the rear (-15) and the panel faces away from the
+// sails; +1 restores the v7.10.0 front-down tilt.
+function rf_panel_tilt()       = p_solar_panel_tilt_dir() * p_solar_panel_tilt();   // -15
 function rf_panel_z_at(x)      = rf_fin_height() + (x - rf_panel_cx()) * tan(rf_panel_tilt());
 // The screws are square to the panel, so they lean 15 deg inside the 12 mm
-// crossbar. The hole line is set forward of the crossbar centre by half the
-// pilot's horizontal drift, so each pilot crosses the centre at mid-depth.
-function rf_panel_pilot_drift() = rf_panel_pilot_depth() * sin(rf_panel_tilt());    // 4.0
-function rf_panel_hole_x()     = rf_panel_cx() - rf_panel_pilot_drift() / 2;        // 75.0
+// crossbar. The hole line is set off the crossbar centre by half the pilot's
+// horizontal drift (aft of it when the rear is low), so each pilot crosses
+// the centre at mid-depth.
+function rf_panel_pilot_drift() = rf_panel_pilot_depth() * sin(rf_panel_tilt());    // -3.1 (signed; M3 x 12 pilot)
+function rf_panel_hole_x()     = rf_panel_cx() - rf_panel_pilot_drift() / 2;        // 78.6 (75.4 front-down)
 function rf_panel_x0()         = rf_panel_hole_x() - p_solar_panel_h() / 2 * cos(rf_panel_tilt()); // front edge (plan)
-function rf_fin_top_front()    = rf_panel_z_at(0);                                   // 290.4
-function rf_fin_top_rear()     = rf_panel_z_at(rf_fin_width());                      // 315.8
+function rf_fin_top_front()    = rf_panel_z_at(0);                                   // 321.6 (280.4 front-down)
+function rf_fin_top_rear()     = rf_panel_z_at(rf_fin_width());                      // 296.2 (305.8 front-down)
+// the fin's top over the solar slot (the slot must open through it)
+function rf_fin_top_at_slot(clear = 0) =
+    max(rf_panel_z_at(rf_solar_notch_x0() - clear / 2),
+        rf_panel_z_at(rf_solar_notch_x0() + rf_t() + clear / 2));
+// the panel's lowest edge, whichever end it is (plan X, and height)
+function rf_panel_x1()         = rf_panel_x0() + p_solar_panel_h() * cos(rf_panel_tilt()); // rear edge (plan)
+function rf_panel_low_z()      = min(rf_panel_z_at(rf_panel_x0()), rf_panel_z_at(rf_panel_x1()));
 
 // Place children in the panel's own frame: origin on its underside at the
 // middle of its hole line, X along the panel (aft), Z normal to it (up).
@@ -811,12 +871,13 @@ module rf_assert_valid(half_lap, solar_clear, hole_from_front, hole_d) {
     assert(p_solar_m3_pilot_d() < t / 2,
            "rear_fin: panel M3 pilot too wide for the crossbar edge.");
     // tilt: the leaning pilot keeps >= 2 mm of wood each side in the crossbar
-    assert(rf_panel_tilt() >= 0 && rf_panel_tilt() < 45, "rear_fin: panel tilt out of range.");
-    assert(rf_panel_pilot_drift() / 2 + p_solar_m3_pilot_d() / 2 <= t / 2 - 2,
+    assert(p_solar_panel_tilt() >= 0 && p_solar_panel_tilt() < 45, "rear_fin: panel tilt out of range.");
+    assert(abs(p_solar_panel_tilt_dir()) == 1, "rear_fin: p_solar_panel_tilt_dir() must be +1 or -1.");
+    assert(abs(rf_panel_pilot_drift()) / 2 + p_solar_m3_pilot_d() / 2 <= t / 2 - 2,
            "rear_fin: tilted panel M3 pilot breaks out of the crossbar faces.");
-    // the panel's low (front) edge stays clear above the upper green shaft
-    assert(rf_panel_z_at(rf_panel_x0()) > rf_upper_shaft_z0() + t + 10,
-           "rear_fin: tilted panel's front edge comes down onto the upper shaft.");
+    // the panel's low edge stays clear above the upper green shaft
+    assert(rf_panel_low_z() > rf_upper_shaft_z0() + t + 10,
+           "rear_fin: tilted panel's low edge comes down onto the upper shaft.");
 }
 
 module rear_fin_blank(half_lap = p_fit_clearance(), solar_clear = p_fit_clearance(),
@@ -837,7 +898,7 @@ module rear_fin_blank(half_lap = p_fit_clearance(), solar_clear = p_fit_clearanc
             translate([rf_solar_notch_x0() - solar_clear / 2,
                        rf_solar_meet_z() - solar_clear / 2])
                 square([t + solar_clear,
-                        rf_fin_top_rear() - rf_solar_meet_z() + solar_clear / 2 + eps]);
+                        rf_fin_top_at_slot(solar_clear) - rf_solar_meet_z() + solar_clear / 2 + eps]);
         }
 }
 
@@ -875,7 +936,7 @@ module solar_panel_holder(solar_clear = p_fit_clearance(), fn = undef,
     t = rf_t(); eps = p_eps();
     nn = fn == undef ? p_fn_wood() : fn;
     L = rf_solar_holder_len(); H = rf_solar_holder_h();
-    Ht = H + t * tan(rf_panel_tilt());            // before the top bevel
+    Ht = H + t * abs(tan(rf_panel_tilt()));       // before the top bevel
     zt = rf_solar_band_z(); f = rf_solar_stem_half(solar_clear);
     c = p_solar_holder_end_cut(); r = p_solar_holder_corner_r();
     wood_color("red", colored, p_wood_shade_rear_fin()) difference() {
