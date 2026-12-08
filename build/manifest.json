@@ -10,6 +10,25 @@
       ]
     },
     {
+      "id": "wood_control_cap",
+      "src": "src/components/wood_control_cap.scad",
+      "out": "scads_v1.1/wood_control_cap.scad",
+      "renders": [
+        { "name": "cap", "defines": { "part": "cap" } }
+      ]
+    },
+    {
+      "id": "wood_bottom_plug",
+      "src": "src/components/wood_bottom_plug.scad",
+      "out": "scads_v1.1/wood_bottom_plug.scad",
+      "renders": [
+        { "name": "plug", "defines": { "part": "plug" } },
+        { "name": "cheek_thin", "defines": { "part": "cheek_thin" } },
+        { "name": "cheek_wide", "defines": { "part": "cheek_wide" } },
+        { "name": "spacer", "defines": { "part": "spacer" } }
+      ]
+    },
+    {
       "id": "control_cage",
       "src": "src/components/Control_Tower_Cage.scad",
       "out": "scads_v1.1/Control_Tower_Cage.scad",

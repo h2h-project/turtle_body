@@ -27,7 +27,7 @@
 //  pipe axis; Z = 0 at the board bottom .. h at its top.
 //
 //  Nominal: board sizes from the drawing (its hole pitch sums to 210, not
-//  the 200 overall), the 6 mm envelope is an estimate, the pipe bore is not
+//  the 200 overall), the 5 mm thickness is the user's, the pipe bore is not
 //  calipered. Not built, fitted or tested.
 //  Definitions only -- no top-level geometry.
 // ==========================================================================
@@ -37,7 +37,7 @@ use <params.scad>
 // ---- board ("Turtle Board Design" v2.3) -------------------------------
 function ct_board_w()         = 72;
 function ct_board_h()         = 200;   // drawing's overall dim (its hole pitch sums to 210)
-function ct_board_t()         = 6;     // envelope per board (PCB 1-2 mm + components)
+function ct_board_t()         = 5;     // board thickness (user, v7.15.0; was a 6 mm PCB + components envelope)
 function ct_board_gap()       = p_cap_tab_width();   // inner faces apart = the legs' width (22)
 function ct_board_corner()    = 3;
 function ct_board_m3_d()      = 3.2;

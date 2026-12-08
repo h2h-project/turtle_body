@@ -133,6 +133,7 @@ module control_plug(disk_od       = p_ctrl_pipe_od(),
                     band_depth    = p_cap_seal_groove_depth(),
                     band_chamfer  = p_cap_seal_groove_chamfer(),
                     usbc_hole_d   = p_cap_usbc_d(),
+                    usbc_at_x     = undef,  // undef: under the board gap (board_x)
                     solid         = true,
                     cheeks        = true,
                     board_x       = 0,
@@ -158,7 +159,7 @@ module control_plug(disk_od       = p_ctrl_pipe_od(),
     e = p_eps();
     // the USB-C hole sits under the middle of the board gap, so it follows
     // the boards' slide (v7.2.1) and lines up with the wood spacer's hole
-    usbc_x = board_x;
+    usbc_x = usbc_at_x == undef ? board_x : usbc_at_x;
     // cheek inner faces (X), each cheek_clear off a board's outer face
     cheek_xp = board_x + board_gap / 2 + board_t + cheek_clear;   // +X cheek, runs outward
     cheek_xn = board_x - board_gap / 2 - board_t - cheek_clear;   // -X cheek, runs outward
@@ -228,7 +229,7 @@ module control_plug(disk_od       = p_ctrl_pipe_od(),
                      d = usbc_hole_d, $fn = nn);
         // full-height screw-head slots in each cheek's board-facing side,
         // open at the top so the heads slide down with the boards
-        if (cheeks)
+        if (cheeks && slot_depth > 0)
             for (y = [-board_m3_y, board_m3_y]) {
                 translate([cheek_xp - e, y - slot_w / 2, top_z])
                     cube([slot_depth + e, slot_w, cheek_h + e]);

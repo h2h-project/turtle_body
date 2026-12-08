@@ -1,7 +1,7 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/Control_Board_Spacer.scad
-//  Turtle Body version 7.14.2
+//  Turtle Body version 7.15.0
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
@@ -18,6 +18,8 @@
 
  Frame (as installed, the board-pair frame): thickness along X centred,
  length along Y centred, Z = 0 at the board bottoms (rounded corners down).
+ part = "print" turns it over for 3D printing: flat face on the bed, rounded
+ corners up, so it needs no supports.
  The boards are Control_Board.scad; the whole tower is control_tower.scad.
 
  SOURCE FILE -- geometry lives in lib/control_board_spacer.scad +
@@ -26,7 +28,7 @@
 */
 
 /* [Display] */
-part = "spacer"; // [spacer]
+part = "spacer"; // [spacer,print]
 
 /* [Spacer] */
 spacer_len      = 71;    // ct_wood_spacer_len() = board width - 1
@@ -646,7 +648,7 @@ function p_wood_shade_fin()      = [0.40, 0.26, 0.17]; // rear fin + ballast fin
 //  pipe axis; Z = 0 at the board bottom .. h at its top.
 //
 //  Nominal: board sizes from the drawing (its hole pitch sums to 210, not
-//  the 200 overall), the 6 mm envelope is an estimate, the pipe bore is not
+//  the 200 overall), the 5 mm thickness is the user's, the pipe bore is not
 //  calipered. Not built, fitted or tested.
 //  Definitions only -- no top-level geometry.
 // ==========================================================================
@@ -658,7 +660,7 @@ function p_wood_shade_fin()      = [0.40, 0.26, 0.17]; // rear fin + ballast fin
 // ---- board ("Turtle Board Design" v2.3) -------------------------------
 function ct_board_w()         = 72;
 function ct_board_h()         = 200;   // drawing's overall dim (its hole pitch sums to 210)
-function ct_board_t()         = 6;     // envelope per board (PCB 1-2 mm + components)
+function ct_board_t()         = 5;     // board thickness (user, v7.15.0; was a 6 mm PCB + components envelope)
 function ct_board_gap()       = p_cap_tab_width();   // inner faces apart = the legs' width (22)
 function ct_board_corner()    = 3;
 function ct_board_m3_d()      = 3.2;
@@ -814,10 +816,15 @@ module ct_wood_spacer(len = ct_wood_spacer_len(), h = ct_wood_spacer_h(),
 }
 // [bundle] end   <../../lib/control_board_spacer.scad>
 
-if (part == "spacer") {
+module spacer()
     ct_wood_spacer(len = spacer_len, h = spacer_h, t = spacer_t, corner_r = corner_r,
                    m3_d = m3_d, m3_y = board_w / 2 - m3_inset, m3_z = m3_inset,
                    usbc = usbc_hole, fn = fn);
+
+if (part == "spacer") {
+    spacer();
+} else if (part == "print") {
+    translate([0, 0, spacer_h]) rotate([180, 0, 0]) spacer();
 } else {
     assert(false, str("Unknown part: ", part));
 }

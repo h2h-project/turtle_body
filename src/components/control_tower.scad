@@ -21,7 +21,7 @@
      bottom M3 pair screws into it. It carries a
      USB-C hole (not in the drawing) over the plug's.
    - CIRCUIT BOARDS ("Turtle Board Design" v2.3): two 72 x 200 boards
-     (6 mm envelopes), inner faces 22 mm apart, either side of the cap's
+     (5 mm thick), inner faces 22 mm apart, either side of the cap's
      legs, top edges 1 mm below the cap insert's lip.
    - The TOP end takes the master control cap (Control_Tower_Cap.scad),
      with the rotating control cage on it (Control_Tower_Cage.scad); both
@@ -58,7 +58,7 @@ pipe_length = 254;  // p_ctrl_pipe_len(): 10 in; the cap and plug disks add to t
 /* [Circuit boards] */
 board_w = 72;
 board_h = 200;
-board_t = 6;     // envelope per board (PCB 1-2 mm + components)
+board_t = 5;     // ct_board_t(): board thickness
 
 /* [Plug board cheeks] */
 cheek_rise      = 11;   // ct_cheek_rise(): cheek top above the board bottoms

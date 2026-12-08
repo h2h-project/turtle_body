@@ -1,7 +1,7 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/Control_Board.scad
-//  Turtle Body version 7.14.2
+//  Turtle Body version 7.15.0
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
@@ -9,7 +9,7 @@
  v7.12.1. Not built, fitted or tested.
 
  One of the two circuit boards ("Turtle Board Design" v2.3, 72 x 200,
- modelled as a 6 mm envelope: PCB + components) that stand in the control
+ 5 mm thick since v7.15.0) that stand in the control
  tower's PVC pipe, either side of the master cap's two legs. The boards
  follow the legs' sideways slide (6 mm), so they sit off the pipe axis.
  Their long edges are CURVED to the pipe bore less 0.5 mm, centred on the
@@ -20,6 +20,9 @@
    board_neg_x  the board on -X -- fits the bore uncut at the defaults
    pair         both boards and the wooden spacer as installed (pair frame)
    flat         the board with square edges, for reference
+   print_pos_x  board_pos_x laid flat for 3D printing: inner (wider) face on
+                the bed, so the curved edges lean inward and need no supports
+   print_neg_x  board_neg_x laid flat for 3D printing
 
  Frame: X = thickness, 0 at the inner face (toward the other board) .. t
  outward; Y = width, centred on the pipe axis; Z = 0 at the board bottom.
@@ -31,12 +34,12 @@
 */
 
 /* [Display] */
-part = "board_pos_x"; // [board_pos_x,board_neg_x,pair,flat]
+part = "board_pos_x"; // [board_pos_x,board_neg_x,pair,flat,print_pos_x,print_neg_x]
 
 /* [Board] */
 board_w = 72;    // ct_board_w()
 board_h = 200;   // ct_board_h()
-board_t = 6;     // ct_board_t(): envelope per board (PCB 1-2 mm + components)
+board_t = 5;     // ct_board_t(): board thickness
 
 /* [Fit in the tower] */
 pipe_id         = 81;    // p_ctrl_pipe_id(): PVC pipe bore
@@ -77,7 +80,7 @@ fn = 120; // [48:8:240]
 //  pipe axis; Z = 0 at the board bottom .. h at its top.
 //
 //  Nominal: board sizes from the drawing (its hole pitch sums to 210, not
-//  the 200 overall), the 6 mm envelope is an estimate, the pipe bore is not
+//  the 200 overall), the 5 mm thickness is the user's, the pipe bore is not
 //  calipered. Not built, fitted or tested.
 //  Definitions only -- no top-level geometry.
 // ==========================================================================
@@ -634,7 +637,7 @@ function p_wood_shade_fin()      = [0.40, 0.26, 0.17]; // rear fin + ballast fin
 // ---- board ("Turtle Board Design" v2.3) -------------------------------
 function ct_board_w()         = 72;
 function ct_board_h()         = 200;   // drawing's overall dim (its hole pitch sums to 210)
-function ct_board_t()         = 6;     // envelope per board (PCB 1-2 mm + components)
+function ct_board_t()         = 5;     // board thickness (user, v7.15.0; was a 6 mm PCB + components envelope)
 function ct_board_gap()       = p_cap_tab_width();   // inner faces apart = the legs' width (22)
 function ct_board_corner()    = 3;
 function ct_board_m3_d()      = 3.2;
@@ -826,12 +829,20 @@ module board(side, curved = true)
                     bore_d = pipe_id, clearance = bore_clearance, curved = curved,
                     w = board_w, h = board_h, t = board_t, bore_fn = fn);
 
+// Lay a board on its inner face (X = 0 -> the bed), centred on the origin.
+module print_pose()
+    translate([board_h / 2, 0, 0]) rotate([0, -90, 0]) children();
+
 if (part == "board_pos_x") {
     board(1);
 } else if (part == "board_neg_x") {
     board(-1);
 } else if (part == "flat") {
     board(1, curved = false);
+} else if (part == "print_pos_x") {
+    print_pose() board(1);
+} else if (part == "print_neg_x") {
+    print_pose() board(-1);
 } else if (part == "pair") {
     color([0.56, 0.24, 0.02])
         ct_board_pair(gap = board_gap, w = board_w, h = board_h, t = board_t,

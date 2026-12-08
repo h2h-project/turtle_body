@@ -1,8 +1,8 @@
 {
-  "version": "7.14.2",
+  "version": "7.15.0",
   "turtle_version": "1.1",
   "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, commit 7fe0d65); v1.1 is developed on main (merged from branch turtle-v1.1, PR #1) with outputs in Full_Turtle_v1.1.scad, scads_v1.1/, stls_v1.1/. The set-level version above keeps counting per the bump rules.",
-  "updated": "2026-12-02",
+  "updated": "2026-12-04",
   "source_commit": "015a162f2bcac592a70c50a740c1671a10352732",
   "bump_rules": {
     "patch": "+0.0.1  component-scoped change (one lib/<subsystem>.scad or one src/components/*.scad)",
@@ -10,6 +10,99 @@
     "major": "+1.0.0  bottle / board / hardware interface break (existing builds no longer fit)"
   },
   "changelog": [
+    {
+      "version": "7.15.0",
+      "date": "2026-12-04",
+      "files": [
+        "lib/control_board.scad",
+        "src/components/Control_Board.scad",
+        "src/components/control_tower.scad",
+        "lib/wood_bottom_plug.scad",
+        "build/export_wood_drawings.py",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-04: circuit boards 6 -> 5 mm thick (ct_board_t()). The cheek openings follow: printed plug 35 -> 33, wooden plug 36 -> 34. New drawing circuit_board_and_spacer.pdf. Not built, fitted or tested."
+    },
+    {
+      "version": "7.14.9",
+      "date": "2026-12-04",
+      "files": [
+        "lib/wood_bottom_plug.scad",
+        "src/components/wood_bottom_plug.scad",
+        "build/export_wood_drawings.py",
+        "build/manifest.json",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-04: a board spacer for the wooden bottom plug, with openings over the plug's USB-C and wire holes (the USB opening is a slot open to one side). Control_Board_Spacer.scad is unchanged. Drawings gain a third plug sheet. Not built, fitted or tested."
+    },
+    {
+      "version": "7.14.8",
+      "date": "2026-12-04",
+      "files": [
+        "lib/wood_control_cap.scad",
+        "src/components/wood_control_cap.scad",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-04: wooden control cap hollow 73 -> 71 (4.5 mm wall, 2.75 under the O-ring groove). Drawings updated. Not built, fitted or tested."
+    },
+    {
+      "version": "7.14.7",
+      "date": "2026-12-04",
+      "files": [
+        "lib/wood_control_cap.scad",
+        "src/components/wood_control_cap.scad",
+        "build/export_wood_drawings.py",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-04, wooden control cap: one O-ring groove centred on the insert wall (was two), button holes 16.5 -> 17, hollow 72 -> 73 (3.5 mm wall, 1.75 under the groove). Drawings updated. The printed cap is unchanged. Not built, fitted or tested."
+    },
+    {
+      "version": "7.14.6",
+      "date": "2026-12-04",
+      "files": [
+        "lib/wood_bottom_plug.scad",
+        "lib/control_tower.scad",
+        "src/components/wood_bottom_plug.scad",
+        "build/export_wood_drawings.py",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-04, wooden bottom plug: cheeks without screw-head slots and a 1 mm wider opening (35 -> 36); USB-C hole moved to the centre; new 6 mm wire hole 20 mm from it. control_plug() gains an optional usbc_at_x (default unchanged, so the printed plug is the same). Drawings updated. Not built, fitted or tested."
+    },
+    {
+      "version": "7.14.5",
+      "date": "2026-12-04",
+      "files": [
+        "lib/wood_bottom_plug.scad",
+        "src/components/wood_bottom_plug.scad",
+        "build/export_wood_drawings.py",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-04: the wooden bottom plug loses its bottle mouth and gets a plain base, 5 -> 20 mm thick. The port's collar-lock screws no longer hold it. Drawings updated. The printed plug is unchanged. Not built, fitted or tested."
+    },
+    {
+      "version": "7.14.4",
+      "date": "2026-12-04",
+      "files": [
+        "lib/wood_control_cap.scad",
+        "src/components/wood_control_cap.scad",
+        "lib/wood_bottom_plug.scad",
+        "src/components/wood_bottom_plug.scad",
+        "build/export_wood_drawings.py",
+        "build/manifest.json",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-04: first draft of a simplified wooden control cap, turned on a lathe / routed, without legs. Top 10 thick, insert Ø80 / hollow Ø72, shaft and button holes as the printed cap, no USB-C hole. Plus a wooden bottom plug: the printed control plug as a solid turning (Ø80 insert) with two glued cheeks. New standalone components; no existing geometry changed. Not built, fitted or tested."
+    },
+    {
+      "version": "7.14.3",
+      "date": "2026-12-03",
+      "files": [
+        "src/components/Control_Board.scad",
+        "src/components/Control_Board_Spacer.scad",
+        "CLAUDE.md"
+      ],
+      "reason": "User, 2026-12-03: print poses for the control tower's boards and spacer, for the website's STL export. Control_Board part=print_pos_x / print_neg_x lie on the inner face; Control_Board_Spacer part=print is turned over, rounded corners up. No shape change; existing parts and defaults unchanged. The new parts are not in build/manifest.json (they have no regression baseline). Not printed."
+    },
     {
       "version": "7.14.2",
       "date": "2026-12-02",

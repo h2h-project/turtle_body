@@ -3,7 +3,7 @@
  v7.12.1. Not built, fitted or tested.
 
  One of the two circuit boards ("Turtle Board Design" v2.3, 72 x 200,
- modelled as a 6 mm envelope: PCB + components) that stand in the control
+ 5 mm thick since v7.15.0) that stand in the control
  tower's PVC pipe, either side of the master cap's two legs. The boards
  follow the legs' sideways slide (6 mm), so they sit off the pipe axis.
  Their long edges are CURVED to the pipe bore less 0.5 mm, centred on the
@@ -14,6 +14,9 @@
    board_neg_x  the board on -X -- fits the bore uncut at the defaults
    pair         both boards and the wooden spacer as installed (pair frame)
    flat         the board with square edges, for reference
+   print_pos_x  board_pos_x laid flat for 3D printing: inner (wider) face on
+                the bed, so the curved edges lean inward and need no supports
+   print_neg_x  board_neg_x laid flat for 3D printing
 
  Frame: X = thickness, 0 at the inner face (toward the other board) .. t
  outward; Y = width, centred on the pipe axis; Z = 0 at the board bottom.
@@ -25,12 +28,12 @@
 */
 
 /* [Display] */
-part = "board_pos_x"; // [board_pos_x,board_neg_x,pair,flat]
+part = "board_pos_x"; // [board_pos_x,board_neg_x,pair,flat,print_pos_x,print_neg_x]
 
 /* [Board] */
 board_w = 72;    // ct_board_w()
 board_h = 200;   // ct_board_h()
-board_t = 6;     // ct_board_t(): envelope per board (PCB 1-2 mm + components)
+board_t = 5;     // ct_board_t(): board thickness
 
 /* [Fit in the tower] */
 pipe_id         = 81;    // p_ctrl_pipe_id(): PVC pipe bore
@@ -49,12 +52,20 @@ module board(side, curved = true)
                     bore_d = pipe_id, clearance = bore_clearance, curved = curved,
                     w = board_w, h = board_h, t = board_t, bore_fn = fn);
 
+// Lay a board on its inner face (X = 0 -> the bed), centred on the origin.
+module print_pose()
+    translate([board_h / 2, 0, 0]) rotate([0, -90, 0]) children();
+
 if (part == "board_pos_x") {
     board(1);
 } else if (part == "board_neg_x") {
     board(-1);
 } else if (part == "flat") {
     board(1, curved = false);
+} else if (part == "print_pos_x") {
+    print_pose() board(1);
+} else if (part == "print_neg_x") {
+    print_pose() board(-1);
 } else if (part == "pair") {
     color([0.56, 0.24, 0.02])
         ct_board_pair(gap = board_gap, w = board_w, h = board_h, t = board_t,
