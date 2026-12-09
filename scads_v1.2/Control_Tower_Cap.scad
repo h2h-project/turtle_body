@@ -5,13 +5,15 @@
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
- Hope Turtle — control cap for the current full-turtle sine cage. Units: mm.
+ Hope Turtle — master control cap, top end of the control tower. Units: mm.
  License: CERN-OHL-S-2.0.
- Cap disk 102 mm (was 100); matching cage cavity 104 mm (1 mm radial clearance).
- Print bearing face down at Z=0, open insert facing up.
- 5 mm roof, flat inside -- no internal boss since v6.5.1 (TB-03 had a 2 mm boss).
- The axle bore carries an O-ring gland (rotary seal on the spinning axle
- round section) -- waterproofs the bore. O-ring is cast in Silicone_Ring_Mold.
+ v8.0.0 (turtle v1.2, no cage): disk Ø93 (4 mm grip lip past the Ø85 pipe;
+ 102 when it carried the cage), roof 7 (was 5). The PTFE washer and the
+ sail frame's flange coupling ride on the outer face.
+ Print outer face down at Z=0, open insert facing up.
+ Flat inside -- no internal boss since v6.5.1 (TB-03 had a 2 mm boss).
+ The axle bore carries an O-ring gland, mid-roof, for a bought NBR 5 ID x
+ 1.5 CS O-ring (~10 % squeeze) -- the rotary seal on the spinning axle.
  Side tabs (two internal cavity ribs + lip extension, on by default) are a
  fit/registration experiment -- not validated. See lib/control_cap.scad.
  Each tab carries a 5 mm wire-routing channel down to the cavity, for
@@ -29,9 +31,6 @@
  floor-edge fillets, wire channel and insert-wrap O-ring grooves are kept
  as production had them.
 
- Disk diameter 102 mm (was 100, +2 mm -- the cage's matching cavity tracks
- it automatically via p_cage_inner_d()/p_cage_bearing_pcd() in params.scad,
- so re-check the cage bundle if it was built against the old diameter).
  One insert-wrap seal groove (was two): starts flush at the insert
  shoulder, where it meets the underside of the disk, and runs 10 mm down.
 
@@ -58,7 +57,8 @@
 */
 
 /* [Cap body] */
-top_disk_thickness  = 5;   // roof / disk thickness
+disk_diameter       = 93;  // p_cap_master_disk_d(): pipe OD 85 + 2 x 4 lip (v8.0.0; 102 with the cage)
+top_disk_thickness  = 7;   // p_cap_master_roof_t(): roof / disk thickness (v8.0.0; was 5)
 centre_boss_depth   = 0;   // extra projection of the boss into the hollow cap; 0 = no boss, flat inside (v6.5.1; was 1.5)
 centre_boss_diameter = 18;
 insert_diameter     = 79.5; // p_cap_master_insert_d(): 0.75 mm radial clearance to the Ø81 pipe (v7.14.1; was 79)
@@ -80,9 +80,9 @@ button_axis_offset = 6; // slides BOTH button centres off the etched axle line, 
 
 /* [Axle O-ring gland] */
 oring_gland_enable = true;
-oring_gland_od = 8.5;       // groove bottom diameter in the bore (p_cap_oring_gland_od(): Ø9 O-ring - 0.25 squeeze; was 11.5)
-oring_gland_width = 2.6;    // groove axial width
-oring_gland_from_face = 2.5; // groove centre, below the cap outer face (mid-roof now there is no boss; was 3.5)
+oring_gland_od = 7.7;       // groove root diameter (p_cap_oring_gland_od(): 8 OD ring - 2 x 0.15 squeeze; 8.5 before v8.0.0)
+oring_gland_width = 2.0;    // groove axial width (p_cap_oring_gland_w(); 2.6 before v8.0.0)
+oring_gland_from_face = 3.5; // groove centre below the outer face: mid-roof (p_cap_master_oring_gland_from_face())
 
 /* [Pipe seal O-ring grooves] */
 // Two grooves for bought-in O-rings, 74 ID x 3 CS (80 OD), NBR/EPDM 70A
@@ -719,6 +719,15 @@ function p_sail_rail_tip_r()     = p_bottle_d() / 2 + p_bottom_rail_bottle_clear
 function p_sail_rail_inner_r()   = p_hugger_r_out();                                          // 49: to the Hugger ring
 function p_sail_batten_top_margin() = 15;  // sail batten above the crossbar notch
 function p_sail_connector_gap()  = p_ptfe_washer_t() + p_flange_t();   // 4: cap face -> connector underside
+// Master cap outer face above the Ecojoiner's top face, in the full turtle:
+// the printed plug's bottle mouth seats like a bottle (cap tip a cap height
+// + a port height inside the port's outer face), then plug disk + pipe +
+// master cap roof. The frame's low end (rails, Hugger, batten bottoms) is
+// set from this; src/Full_Turtle.scad asserts it against its own placement.
+function p_ctrl_cap_face_above_eco() =
+    p_cap_roof_t() + p_ctrl_pipe_len() + p_cap_master_roof_t()
+    + (p_bottle_neck_h() + p_bottle_collar_h() + p_bottle_cap_h())
+    - p_bottle_cap_h() - p_port_height();                                  // 188
 // 45 deg corner braces (rail top -> sail batten outer face), one per side
 function p_sail_brace_leg()      = 30;    // corner -> the brace's INNER edge, along rail / batten
 function p_sail_brace_w()        = 22;    // across the brace, in the sail plane
@@ -923,6 +932,21 @@ module m6_bolt_placeholder(grip_length, tip_extension = 1,
 module hex_prism_af(across_flats, h, center = false) {
     cylinder(d = across_flats / cos(30), h = h, $fn = 6, center = center);
 }
+
+// ---- 3D segment distance (v8.0.0: sail-frame screw-clash check) ----------
+function v_sub(a, b) = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+function v_add(a, b) = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+function v_mul(a, k) = [a[0] * k, a[1] * k, a[2] * k];
+function clamp01(x) = min(1, max(0, x));
+// Closest distance between segments p1-q1 and p2-q2
+// (Ericson, Real-Time Collision Detection 5.1.9).
+function seg_dist(p1, q1, p2, q2) =
+    let(d1 = v_sub(q1, p1), d2 = v_sub(q2, p2), rr = v_sub(p1, p2),
+        a = d1 * d1, e = d2 * d2, f = d2 * rr, c = d1 * rr, b = d1 * d2, den = a * e - b * b,
+        s0 = den > 1e-9 ? clamp01((b * f - c * e) / den) : 0,
+        t0 = (b * s0 + f) / e,
+        st = t0 < 0 ? [clamp01(-c / a), 0] : t0 > 1 ? [clamp01((b - c) / a), 1] : [s0, t0])
+    norm(v_sub(v_add(p1, v_mul(d1, st[0])), v_add(p2, v_mul(d2, st[1]))));
 // [bundle] end   <util.scad>
 
 function cap_taper_od_at(z_local, top_od, bot_od, insert_len) =
@@ -1580,8 +1604,8 @@ module control_cap(disk_od       = p_cap_disk_d(),
 // standalone cap wrapper (which overrides from its customizer), the full
 // turtle (control tower top end) and anything else that needs "the"
 // cap. Same local frame as control_cap(): outer face on Z = 0, insert +Z.
-module control_cap_master(disk_od          = p_cap_disk_d(),
-                          roof_t           = p_cap_roof_t(),
+module control_cap_master(disk_od          = p_cap_master_disk_d(),   // 93 (v8.0.0; was 102)
+                          roof_t           = p_cap_master_roof_t(),   // 7  (v8.0.0; was 5)
                           boss_d           = p_cap_boss_d(),
                           boss_depth       = p_cap_boss_depth(),
                           insert_len       = p_cap_insert_len(),
@@ -1608,7 +1632,7 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                           oring_gland      = true,
                           oring_gland_od   = p_cap_oring_gland_od(),
                           oring_gland_w    = p_cap_oring_gland_w(),
-                          oring_gland_z    = p_cap_oring_gland_from_face(),
+                          oring_gland_z    = p_cap_master_oring_gland_from_face(),   // mid-roof
                           side_tabs        = true,
                           tab_width        = p_cap_tab_width(),
                           tab_wall_inset   = p_cap_tab_wall_inset(),
@@ -1698,7 +1722,8 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
 // [bundle] end   <../../lib/control_cap.scad>
 
 color([0.74, 0.77, 0.79])
-control_cap_master(roof_t          = top_disk_thickness,
+control_cap_master(disk_od         = disk_diameter,
+                   roof_t          = top_disk_thickness,
                    boss_d          = centre_boss_diameter,
                    boss_depth      = centre_boss_depth,
                    insert_len      = insert_total_h,

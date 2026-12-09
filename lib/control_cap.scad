@@ -718,8 +718,8 @@ module control_cap(disk_od       = p_cap_disk_d(),
 // standalone cap wrapper (which overrides from its customizer), the full
 // turtle (control tower top end) and anything else that needs "the"
 // cap. Same local frame as control_cap(): outer face on Z = 0, insert +Z.
-module control_cap_master(disk_od          = p_cap_disk_d(),
-                          roof_t           = p_cap_roof_t(),
+module control_cap_master(disk_od          = p_cap_master_disk_d(),   // 93 (v8.0.0; was 102)
+                          roof_t           = p_cap_master_roof_t(),   // 7  (v8.0.0; was 5)
                           boss_d           = p_cap_boss_d(),
                           boss_depth       = p_cap_boss_depth(),
                           insert_len       = p_cap_insert_len(),
@@ -746,7 +746,7 @@ module control_cap_master(disk_od          = p_cap_disk_d(),
                           oring_gland      = true,
                           oring_gland_od   = p_cap_oring_gland_od(),
                           oring_gland_w    = p_cap_oring_gland_w(),
-                          oring_gland_z    = p_cap_oring_gland_from_face(),
+                          oring_gland_z    = p_cap_master_oring_gland_from_face(),   // mid-roof
                           side_tabs        = true,
                           tab_width        = p_cap_tab_width(),
                           tab_wall_inset   = p_cap_tab_wall_inset(),

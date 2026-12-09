@@ -556,6 +556,15 @@ function p_sail_rail_tip_r()     = p_bottle_d() / 2 + p_bottom_rail_bottle_clear
 function p_sail_rail_inner_r()   = p_hugger_r_out();                                          // 49: to the Hugger ring
 function p_sail_batten_top_margin() = 15;  // sail batten above the crossbar notch
 function p_sail_connector_gap()  = p_ptfe_washer_t() + p_flange_t();   // 4: cap face -> connector underside
+// Master cap outer face above the Ecojoiner's top face, in the full turtle:
+// the printed plug's bottle mouth seats like a bottle (cap tip a cap height
+// + a port height inside the port's outer face), then plug disk + pipe +
+// master cap roof. The frame's low end (rails, Hugger, batten bottoms) is
+// set from this; src/Full_Turtle.scad asserts it against its own placement.
+function p_ctrl_cap_face_above_eco() =
+    p_cap_roof_t() + p_ctrl_pipe_len() + p_cap_master_roof_t()
+    + (p_bottle_neck_h() + p_bottle_collar_h() + p_bottle_cap_h())
+    - p_bottle_cap_h() - p_port_height();                                  // 188
 // 45 deg corner braces (rail top -> sail batten outer face), one per side
 function p_sail_brace_leg()      = 30;    // corner -> the brace's INNER edge, along rail / batten
 function p_sail_brace_w()        = 22;    // across the brace, in the sail plane
@@ -760,6 +769,21 @@ module m6_bolt_placeholder(grip_length, tip_extension = 1,
 module hex_prism_af(across_flats, h, center = false) {
     cylinder(d = across_flats / cos(30), h = h, $fn = 6, center = center);
 }
+
+// ---- 3D segment distance (v8.0.0: sail-frame screw-clash check) ----------
+function v_sub(a, b) = [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+function v_add(a, b) = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+function v_mul(a, k) = [a[0] * k, a[1] * k, a[2] * k];
+function clamp01(x) = min(1, max(0, x));
+// Closest distance between segments p1-q1 and p2-q2
+// (Ericson, Real-Time Collision Detection 5.1.9).
+function seg_dist(p1, q1, p2, q2) =
+    let(d1 = v_sub(q1, p1), d2 = v_sub(q2, p2), rr = v_sub(p1, p2),
+        a = d1 * d1, e = d2 * d2, f = d2 * rr, c = d1 * rr, b = d1 * d2, den = a * e - b * b,
+        s0 = den > 1e-9 ? clamp01((b * f - c * e) / den) : 0,
+        t0 = (b * s0 + f) / e,
+        st = t0 < 0 ? [clamp01(-c / a), 0] : t0 > 1 ? [clamp01((b - c) / a), 1] : [s0, t0])
+    norm(v_sub(v_add(p1, v_mul(d1, st[0])), v_add(p2, v_mul(d2, st[1]))));
 // [bundle] end   <util.scad>
 
 // ---- derived dimensions (shared contract in, one definition each) -------

@@ -1,11 +1,13 @@
 /*
- Hope Turtle — control cap for the current full-turtle sine cage. Units: mm.
+ Hope Turtle — master control cap, top end of the control tower. Units: mm.
  License: CERN-OHL-S-2.0.
- Cap disk 102 mm (was 100); matching cage cavity 104 mm (1 mm radial clearance).
- Print bearing face down at Z=0, open insert facing up.
- 5 mm roof, flat inside -- no internal boss since v6.5.1 (TB-03 had a 2 mm boss).
- The axle bore carries an O-ring gland (rotary seal on the spinning axle
- round section) -- waterproofs the bore. O-ring is cast in Silicone_Ring_Mold.
+ v8.0.0 (turtle v1.2, no cage): disk Ø93 (4 mm grip lip past the Ø85 pipe;
+ 102 when it carried the cage), roof 7 (was 5). The PTFE washer and the
+ sail frame's flange coupling ride on the outer face.
+ Print outer face down at Z=0, open insert facing up.
+ Flat inside -- no internal boss since v6.5.1 (TB-03 had a 2 mm boss).
+ The axle bore carries an O-ring gland, mid-roof, for a bought NBR 5 ID x
+ 1.5 CS O-ring (~10 % squeeze) -- the rotary seal on the spinning axle.
  Side tabs (two internal cavity ribs + lip extension, on by default) are a
  fit/registration experiment -- not validated. See lib/control_cap.scad.
  Each tab carries a 5 mm wire-routing channel down to the cavity, for
@@ -23,9 +25,6 @@
  floor-edge fillets, wire channel and insert-wrap O-ring grooves are kept
  as production had them.
 
- Disk diameter 102 mm (was 100, +2 mm -- the cage's matching cavity tracks
- it automatically via p_cage_inner_d()/p_cage_bearing_pcd() in params.scad,
- so re-check the cage bundle if it was built against the old diameter).
  One insert-wrap seal groove (was two): starts flush at the insert
  shoulder, where it meets the underside of the disk, and runs 10 mm down.
 
@@ -52,7 +51,8 @@
 */
 
 /* [Cap body] */
-top_disk_thickness  = 5;   // roof / disk thickness
+disk_diameter       = 93;  // p_cap_master_disk_d(): pipe OD 85 + 2 x 4 lip (v8.0.0; 102 with the cage)
+top_disk_thickness  = 7;   // p_cap_master_roof_t(): roof / disk thickness (v8.0.0; was 5)
 centre_boss_depth   = 0;   // extra projection of the boss into the hollow cap; 0 = no boss, flat inside (v6.5.1; was 1.5)
 centre_boss_diameter = 18;
 insert_diameter     = 79.5; // p_cap_master_insert_d(): 0.75 mm radial clearance to the Ø81 pipe (v7.14.1; was 79)
@@ -74,9 +74,9 @@ button_axis_offset = 6; // slides BOTH button centres off the etched axle line, 
 
 /* [Axle O-ring gland] */
 oring_gland_enable = true;
-oring_gland_od = 8.5;       // groove bottom diameter in the bore (p_cap_oring_gland_od(): Ø9 O-ring - 0.25 squeeze; was 11.5)
-oring_gland_width = 2.6;    // groove axial width
-oring_gland_from_face = 2.5; // groove centre, below the cap outer face (mid-roof now there is no boss; was 3.5)
+oring_gland_od = 7.7;       // groove root diameter (p_cap_oring_gland_od(): 8 OD ring - 2 x 0.15 squeeze; 8.5 before v8.0.0)
+oring_gland_width = 2.0;    // groove axial width (p_cap_oring_gland_w(); 2.6 before v8.0.0)
+oring_gland_from_face = 3.5; // groove centre below the outer face: mid-roof (p_cap_master_oring_gland_from_face())
 
 /* [Pipe seal O-ring grooves] */
 // Two grooves for bought-in O-rings, 74 ID x 3 CS (80 OD), NBR/EPDM 70A
@@ -147,7 +147,8 @@ fn = 120; // [48:8:240]
 use <../../lib/control_cap.scad>
 
 color([0.74, 0.77, 0.79])
-control_cap_master(roof_t          = top_disk_thickness,
+control_cap_master(disk_od         = disk_diameter,
+                   roof_t          = top_disk_thickness,
                    boss_d          = centre_boss_diameter,
                    boss_depth      = centre_boss_depth,
                    insert_len      = insert_total_h,

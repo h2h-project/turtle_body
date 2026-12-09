@@ -503,6 +503,15 @@ function p_sail_rail_tip_r()     = p_bottle_d() / 2 + p_bottom_rail_bottle_clear
 function p_sail_rail_inner_r()   = p_hugger_r_out();                                          // 49: to the Hugger ring
 function p_sail_batten_top_margin() = 15;  // sail batten above the crossbar notch
 function p_sail_connector_gap()  = p_ptfe_washer_t() + p_flange_t();   // 4: cap face -> connector underside
+// Master cap outer face above the Ecojoiner's top face, in the full turtle:
+// the printed plug's bottle mouth seats like a bottle (cap tip a cap height
+// + a port height inside the port's outer face), then plug disk + pipe +
+// master cap roof. The frame's low end (rails, Hugger, batten bottoms) is
+// set from this; src/Full_Turtle.scad asserts it against its own placement.
+function p_ctrl_cap_face_above_eco() =
+    p_cap_roof_t() + p_ctrl_pipe_len() + p_cap_master_roof_t()
+    + (p_bottle_neck_h() + p_bottle_collar_h() + p_bottle_cap_h())
+    - p_bottle_cap_h() - p_port_height();                                  // 188
 // 45 deg corner braces (rail top -> sail batten outer face), one per side
 function p_sail_brace_leg()      = 30;    // corner -> the brace's INNER edge, along rail / batten
 function p_sail_brace_w()        = 22;    // across the brace, in the sail plane

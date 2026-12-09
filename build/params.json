@@ -250,6 +250,7 @@
   "p_sail_rail_inner_r": 49,
   "p_sail_batten_top_margin": 15,
   "p_sail_connector_gap": 4,
+  "p_ctrl_cap_face_above_eco": 188,
   "p_sail_brace_leg": 30,
   "p_sail_brace_w": 22,
   "p_sail_brace_screw_len": 20,

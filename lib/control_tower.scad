@@ -30,7 +30,8 @@
 
 use <params.scad>
 use <control_cap.scad>
-use <control_cage.scad>
+use <control_cage.scad>    // retired in v8.0.0: drawn only with show_cage = true
+use <sail_shaft.scad>
 use <control_board.scad>
 use <control_board_spacer.scad>
 
@@ -73,8 +74,10 @@ function ct_plug_insert_h(pipe_len = p_ctrl_pipe_len(), cap_insert_len = p_cap_i
 // bottle-mouth length below the plug disk (neck + ring + cap)
 function ct_mouth_len() = p_bottle_neck_h() + p_bottle_collar_h() + p_bottle_cap_h();   // 23
 // mouth tip -> cap outer face: the whole closed tower, end to end
-function ct_overall_len(pipe_len = p_ctrl_pipe_len(), roof_t = p_cap_roof_t()) =
-    ct_mouth_len() + roof_t + pipe_len + roof_t;                                         // 287
+// v8.0.0: the master cap's roof (7) differs from the plug's (5)
+function ct_overall_len(pipe_len = p_ctrl_pipe_len(), roof_t = p_cap_roof_t(),
+                        cap_roof_t = p_cap_master_roof_t()) =
+    ct_mouth_len() + roof_t + pipe_len + cap_roof_t;                                     // 289
 
 // the transparent pipe, Z = 0 .. len
 module ct_pvc_pipe(od = p_ctrl_pipe_od(), id = p_ctrl_pipe_id(), len = p_ctrl_pipe_len(),
@@ -254,7 +257,7 @@ module control_plug(disk_od       = p_ctrl_pipe_od(),
 
 // Pose the cap (local frame: outer face Z = 0, insert +Z) in the TOP end of
 // the pipe: flipped so the insert points down, disk resting on the pipe end.
-module ct_top_pose(pipe_len = p_ctrl_pipe_len(), roof_t = p_cap_roof_t())
+module ct_top_pose(pipe_len = p_ctrl_pipe_len(), roof_t = p_cap_master_roof_t())
     translate([0, 0, pipe_len + roof_t]) mirror([0, 0, 1]) children();
 
 // Pose the plug in the BOTTOM end: insert up, disk under the pipe end.
@@ -280,11 +283,13 @@ module control_tower(pipe_od      = p_ctrl_pipe_od(),
                          show_spacer  = true,
                          board_shave  = true,   // curve the boards' long edges to the bore (ct_board_fitted(), v7.7.0 shave)
                          show_cap     = true,   // the master control cap on the top end (v7.7.0)
-                         show_cage    = true,   // the rotating control cage on the cap (v7.7.0)
+                         show_cage    = false,  // the RETIRED rotating control cage (v7.7.0; off since v8.0.0)
+                         show_axle_hardware = true,   // v8.0.0: axle, PTFE washer, flange coupling, lower collar
                          cage_button_angle = 0, // local; the install turn below adds 90, as in the full turtle
                          cage_mount_angle  = 90,
                          fn           = undef) {
-    roof_t     = p_cap_roof_t();
+    roof_t     = p_cap_roof_t();          // plug disk
+    cap_roof   = p_cap_master_roof_t();   // master cap disk (v8.0.0)
     insert_od  = pipe_id - 2 * p_insert_shaft_radial_clearance();
     plug_h     = ct_plug_insert_h(pipe_len, p_cap_insert_len(), ct_board_top_gap(),
                                   board_h, ct_board_plug_gap());
@@ -299,7 +304,7 @@ module control_tower(pipe_od      = p_ctrl_pipe_od(),
     assert(insert_od < pipe_id, "control tower: plug insert does not fit the pipe bore.");
     assert(p_insert_shaft_d() < pipe_id,
            "control tower: the cap insert (p_insert_shaft_d()) does not fit the pipe bore.");
-    assert(p_cap_disk_d() >= pipe_od,
+    assert(p_cap_master_disk_d() >= pipe_od,
            "control tower: the cap disk must cover the pipe's top end.");
     assert(plug_h >= p_plug_seal_groove_z() + p_cap_seal_groove_w() / 2 + 1,
            str("control tower: only ", plug_h, " mm left below the boards for the plug insert -- ",
@@ -346,10 +351,12 @@ module control_tower(pipe_od      = p_ctrl_pipe_od(),
     // bearing tips on it, plus the 90 deg install turn)
     if (show_cap)
         color(ct_color_cap())
-            ct_top_pose(pipe_len, roof_t) control_cap_master(fn = fn);
+            ct_top_pose(pipe_len, cap_roof) control_cap_master(fn = fn);
+    if (show_axle_hardware)
+        translate([0, 0, pipe_len + cap_roof]) axle_hardware(roof_t = cap_roof, fn = fn);
     if (show_cage)
         color(ct_color_cage())
-            ct_top_pose(pipe_len, roof_t)
+            ct_top_pose(pipe_len, cap_roof)
                 rotate([0, 0, cage_mount_angle]) rotate([180, 0, 0])
                     control_cage(button_angle = cage_button_angle, fn = fn);
     if (show_spacer)

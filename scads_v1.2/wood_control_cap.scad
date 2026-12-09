@@ -63,8 +63,10 @@ fn = 120; // [48:8:240]
 //  inside the shaft bore, so THE SHAFT BORE IS NOT SEALED.
 //
 //  The shaft and button holes are exactly where the printed cap has them.
-//  The disk is 10 thick (printed: 5), so the cage sits 5 mm higher on the
-//  pipe and the steel shaft must be cut 5 mm longer (wcc_shaft_len()).
+//  The disk is 10 thick (printed master cap: 7 since v8.0.0), so the face
+//  the PTFE washer and flange ride on sits higher on the pipe and the steel
+//  axle must be cut that much longer to keep its reach below the roof
+//  (wcc_shaft_len(); v1.1: the cage sat on it and the rod was 59 + 5).
 //
 //  Frame = control_cap(): outer face at Z = 0, insert towards +Z.
 //  Definitions only. Not built, fitted or tested.
@@ -576,6 +578,15 @@ function p_sail_rail_tip_r()     = p_bottle_d() / 2 + p_bottom_rail_bottle_clear
 function p_sail_rail_inner_r()   = p_hugger_r_out();                                          // 49: to the Hugger ring
 function p_sail_batten_top_margin() = 15;  // sail batten above the crossbar notch
 function p_sail_connector_gap()  = p_ptfe_washer_t() + p_flange_t();   // 4: cap face -> connector underside
+// Master cap outer face above the Ecojoiner's top face, in the full turtle:
+// the printed plug's bottle mouth seats like a bottle (cap tip a cap height
+// + a port height inside the port's outer face), then plug disk + pipe +
+// master cap roof. The frame's low end (rails, Hugger, batten bottoms) is
+// set from this; src/Full_Turtle.scad asserts it against its own placement.
+function p_ctrl_cap_face_above_eco() =
+    p_cap_roof_t() + p_ctrl_pipe_len() + p_cap_master_roof_t()
+    + (p_bottle_neck_h() + p_bottle_collar_h() + p_bottle_cap_h())
+    - p_bottle_cap_h() - p_port_height();                                  // 188
 // 45 deg corner braces (rail top -> sail batten outer face), one per side
 function p_sail_brace_leg()      = 30;    // corner -> the brace's INNER edge, along rail / batten
 function p_sail_brace_w()        = 22;    // across the brace, in the sail plane
@@ -738,7 +749,7 @@ function wcc_insert_d() = 80;   // 0.5 per side in the Ø81 pipe
 function wcc_cavity_d() = 71;   // 4.5 mm wall, 2.75 under the groove
 function wcc_button_d() = 17;   // printed cap: 16.5
 function wcc_groove_z() = p_cap_insert_len() / 2;   // ONE groove, mid-wall, from the disk
-function wcc_shaft_len(disk_t = wcc_disk_t()) = p_axle_total_len() + disk_t - p_cap_roof_t();
+function wcc_shaft_len(disk_t = wcc_disk_t()) = p_axle_len() + disk_t - p_cap_master_roof_t();   // 103
 
 module wood_control_cap(disk_d    = p_cap_disk_d(),
                         disk_t    = wcc_disk_t(),

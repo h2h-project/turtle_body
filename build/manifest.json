@@ -30,10 +30,11 @@
     },
     {
       "id": "control_cage",
+      "_comment": "RETIRED in v8.0.0 (turtle v1.2 has no cage). Still built and linted; no longer in the printable STL set.",
       "src": "src/components/Control_Tower_Cage.scad",
       "out": "scads_v1.2/Control_Tower_Cage.scad",
       "renders": [
-        { "name": "print", "defines": { "part": "print" }, "export_stl": true, "stl": "Control_Tower_Cage" },
+        { "name": "print", "defines": { "part": "print" }, "export_stl": false, "stl": "Control_Tower_Cage" },
         { "name": "upright", "defines": { "part": "upright" } }
       ]
     },
@@ -42,7 +43,17 @@
       "src": "src/components/Sail_Shaft.scad",
       "out": "scads_v1.2/Sail_Shaft.scad",
       "renders": [
-        { "name": "default", "defines": {}, "export_stl": false, "stl": "Sail_Shaft" }
+        { "name": "default", "defines": {}, "export_stl": false, "stl": "Sail_Shaft" },
+        { "name": "hardware", "defines": { "part": "hardware" } }
+      ]
+    },
+    {
+      "id": "hugger",
+      "src": "src/components/Hugger.scad",
+      "out": "scads_v1.2/Hugger.scad",
+      "renders": [
+        { "name": "print", "defines": { "part": "print" }, "export_stl": true, "stl": "Hugger" },
+        { "name": "assembly", "defines": { "part": "assembly" } }
       ]
     },
     {
@@ -117,10 +128,8 @@
         { "name": "top_bar_half", "defines": { "part": "top_bar_half" } },
         { "name": "top_bar_connector", "defines": { "part": "top_bar_connector" } },
         { "name": "sail_batten", "defines": { "part": "sail_batten" } },
-        { "name": "non_sail_batten", "defines": { "part": "non_sail_batten" } },
         { "name": "bottom_bars", "defines": { "part": "bottom_bars" } },
-        { "name": "strengtheners", "defines": { "part": "strengtheners" } },
-        { "name": "c_end_pieces", "defines": { "part": "c_end_pieces" } },
+        { "name": "braces", "defines": { "part": "braces" } },
         { "name": "sails", "defines": { "part": "sails" } }
       ]
     },

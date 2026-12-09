@@ -2,7 +2,7 @@
   Hope Turtle — Comprehensive Parametric Assembly, revision 11 (self-contained)
   Ecojoiner body, shared bottles, ballast, rear fin, and sail apparatus
   Rear-fin update: complementary half-laps and centered 0.2 mm fit clearance.
-  Sine cage: four continuous peaks, two M3 mounts per peak, 6 mm roof.
+  Top (turtle v1.2): PVC control tower + cage-less sail frame + Hugger.
   License: CERN-OHL-S-2.0
 
   The bottle specification and wood thickness below are the single source
@@ -16,7 +16,7 @@
 // parts used their own 120). Fabrication files come from the component
 // bundles, which keep their own (higher) resolution.
 $fn = 48;
-printed_part_fn = 48;   // cap, cage, control tower in this assembly only
+printed_part_fn = 48;   // cap, control tower, axle hardware in this assembly only
 
 // Use top_sail to inspect the installed bottle and sail apparatus by itself.
 // Use core to inspect the remaining turtle without the top apparatus.
@@ -41,24 +41,13 @@ show_water = true;
 water_cube_size = 2000;
 water_transparency = 0.63; // 63% transparent = alpha 0.37; increase for a clearer view.
 
-// Top apparatus controls. Full turtle is self-contained; no companion required.
-// Rotates only the cage, axle and connected sail frame. Bottle/cap stay fixed.
-// 0 preserves the installed pose; positive = counterclockwise viewed from above.
+// Top apparatus controls.
+// Rotates the sail frame, Hugger, axle and flange about the axle; the control
+// tower stays fixed. 0 = the installed pose (sails along the turtle's
+// length, as in v1.1); positive = counterclockwise viewed from above.
 // This is the input for future animation or control code (for example 360*$t).
-cage_rotation_angle = 0; // [0:1:360]
-side_batten_height = p_side_batten_h();  // 217 sail battens (v6.1.0: 205 + t); non-sail battens are cage-roof flush
-cage_vertical_position = 0;
-sail_frame_rotation_angle = 90;
-cage_exploded_view = 0;
+sail_rotation_angle = 0; // [0:1:360]
 sail_curve_segments = 90;   // v7.2.0: was 180; sets $fn for the whole sail frame
-
-// Continuous sine cage: shared controls passed to the sail apparatus.
-cage_wave_segments = 120;   // v7.2.0: was 240 (and the cage itself ignored it)
-cage_valley_wall_height = 10;
-cage_peak_extension = 20;
-cage_lower_hole_from_tip = 10;
-cage_mount_hole_diameter = 3.2;
-cage_button_angle = 0; // Local angle; installation adds 90 degrees
 
 
 // ============================================================================
@@ -231,9 +220,9 @@ use <../lib/fin_ruler.scad>
 use <../lib/head_fin.scad>      // v5.8.0 EXPERIMENTAL: front (head) fin on the -X port
 use <../lib/control_cap.scad>   // v7.1.0: control_cap_master() -- the production cap
 use <../lib/control_tower.scad>   // v7.1.0: PVC control tower (replaces the cut bottle)
-use <../lib/sail_shaft.scad>    // TB-04/TB-08: 59 mm uniform round shaft + magnet recess
-use <../lib/control_cage.scad>
-use <../lib/sail_frame.scad>   // wooden sail frame (TB-01/TB-02)
+use <../lib/sail_shaft.scad>      // v8.0.0: axle + flange coupling + PTFE washer + lower collar
+use <../lib/hugger.scad>
+use <../lib/sail_frame.scad>   // cage-less wooden sail frame (v8.0.0)
 
 
 // ============================================================================
@@ -290,7 +279,6 @@ ecojoiner_cap_diameter = cap_diameter;
 // collar-lock hole per John end; this alias only feeds the alignment asserts
 // + echoes below.
 screw_diameter = p_m5_hole_d();
-m6_clearance_diameter = p_m6_clearance_d();   // sail-batten <-> cage bolts (unchanged)
 fit_clearance = 0.200;
 
 
@@ -1869,812 +1857,53 @@ echo("Rear fin rotated 180 deg around 3-o’clock bottle axis; yellow fin points
 
 
 // ============================================================================
-// SELF-CONTAINED TOP SAIL APPARATUS
+// TOP: CONTROL TOWER + CAGE-LESS SAIL FRAME (turtle v1.2, v8.0.0)
 // ============================================================================
-// The module is embedded below: no include, companion file, or global aliases.
-// Every shared dimension is passed explicitly from the canonical turtle values.
-
-// BEGIN SELF-CONTAINED SAIL MODULE — fixed body / rotating cage split
-// Explicit parameters isolate all sail dimensions and helper modules.
-// Full-assembly datum: blue-cap tip = [0,0,0]; bottle points upward (+Z).
-module hope_turtle_sail_apparatus(
-    bottle_diameter = 82,
-    bottle_height = 305,
-    cap_diameter = 31,
-    cap_height = 17,
-    collar_diameter = 34,
-    top_dome_height = 62,
-    bottom_dome_height = 25,
-    board_width = 12,
-    batten_cage_m6_hole_diameter = 6.4,
-    cage_mount_hole_diameter = 3.2,
-    cage_wave_segments = 240,
-    cage_valley_wall_height = 10,
-    cage_peak_extension = 20,
-    cage_lower_hole_from_tip = 10,
-    cage_button_angle = 0,
-    side_batten_height = p_side_batten_h(),
-    cage_vertical_position = 0,
-    cage_rotation_angle = 0,
-    sail_frame_rotation_angle = 90,
-    cage_exploded_view = 0,
-    bottle_dome_power = 2.5,
-    bottle_neck_height = 5,
-    bottle_collar_height = 1,
-    bottle_bottom_base_ratio = 0.88,
-    bottle_profile_steps = 16,
-    curve_segments = 180,
-    part = "full_assembly"
-) {
-    $fn = curve_segments;
-    cage_epsilon = 0.02;
-    m6_bolt_shaft_diameter = 6;
-    m6_bolt_head_diameter = 12;
-    m6_bolt_head_thickness = 4;
-    // Assembly alignment, independent of the user-controlled rotor angle.
-    cage_mount_alignment_angle = 90;
-
-    assert(curve_segments >= 12, "Use at least 12 curve segments.");
-    assert(board_width > 0, "Board thickness must be positive.");
-    if (part == "full_assembly") {
-        echo("SAIL: fixed control tower and independently rotating cage/sails");
-        echo("SAIL shared bottle / wood dimensions = ", bottle_diameter, board_width);
-    }
-
-    // Integration controls
-    bottle_cut_extra_height = 5;
-    bottle_wall_thickness = 0.5;
-    insert_shaft_radial_clearance = 1.0;
-
-    bottle_cut_height =
-        bottom_dome_height + bottle_cut_extra_height;
-
-    bottle_socket_diameter =
-        bottle_diameter - 2 * bottle_wall_thickness;
-
-    // ============================================================
-    // TOP SAIL BAR
-    // ============================================================
-    top_sail_bar_length = p_top_crossbar_len();   // 504 tip to tip (split into halves + connector)
-    top_sail_bar_width = 22;
-    top_sail_bar_thickness = board_width;
-
-    top_sail_bar_slot_depth = 11;
-    // v6.5.0: battens are board stock -> slot = board thickness (was 10).
-    top_sail_bar_slot_width = board_width;
-    // TB-08: round shaft + running clearance (was Ø12 for the hex corners).
-    // v6.0.0: the shaft now passes the split crossbar's centre connector.
-    top_sail_bar_axle_hole_diameter = p_sail_connector_axle_hole_d();
-
-    // ============================================================
-    // SIDE BATTENS
-    // ============================================================
-    side_batten_width = 20;
-    side_batten_thickness = top_sail_bar_slot_width;
-
-    // Both end slots match the board width exactly.
-    side_batten_notch_height = board_width;
-    side_batten_notch_depth = side_batten_width / 2;
-    side_batten_end_margin = 15;
-    side_batten_upper_notch_height = 2 * top_sail_bar_thickness;   // v6.0.0: connector + half
-    side_batten_top_margin = side_batten_end_margin;   // v6.1.0
-
-    // ============================================================
-    // BOTTOM SAIL BARS
-    // ============================================================
-    bottom_sail_bar_length = p_bottom_rail_len();   // 264 (v6.3.0: 3 x bottle_d + t)
-    bottom_sail_bar_width = top_sail_bar_width;
-    bottom_sail_bar_thickness = board_width;
-
-    bottom_sail_bar_slot_width = side_batten_thickness;
-    bottom_sail_bar_slot_depth = bottom_sail_bar_width / 2;
-    bottom_sail_bar_bottle_clearance = 1;
-
-    // Compact C-shaped retainers for the perpendicular battens.
-    c_end_piece_width = bottom_sail_bar_width;
-    c_end_piece_thickness = board_width;
-    c_end_piece_outer_extension = 15;
-
-    // Lower sail-bar / batten joint strengtheners from the PNG.
-    joint_strengthener_width = 24;
-    joint_strengthener_above_bar = 24;
-    joint_strengthener_below_bar = 15;
-    joint_strengthener_thickness = board_width;
-    joint_strengthener_slot_depth = 12;
-    joint_strengthener_slot_height = bottom_sail_bar_thickness;
-    joint_strengthener_height =
-        joint_strengthener_above_bar
-        + bottom_sail_bar_thickness
-        + joint_strengthener_below_bar;
-
-    // Front-facing M6 bolt through the centre of the solid upper section.
-    joint_strengthener_m6_z_local =
-        joint_strengthener_below_bar + joint_strengthener_slot_height
-        + joint_strengthener_above_bar / 2;
-    side_batten_strengthener_m6_z_local =
-        side_batten_end_margin + bottom_sail_bar_thickness
-        + joint_strengthener_above_bar / 2;
-
-    // ============================================================
-    // SAILS
-    // ============================================================
-    sail_thickness = 0.1;
-
-    // ============================================================
-    // MASTER REFERENCE
-    // ============================================================
-    cx = 0;
-    cy = 0;
-
-    // ============================================================
-    // CAP TOP / CUP SHELL CONTROL
-    // ============================================================
-    insert_shaft_diameter =
-        bottle_socket_diameter
-        - 2 * insert_shaft_radial_clearance;
-
-    // Increased by 9 mm to strengthen the inner closures of the
-    // lower sail bars and C end pieces.
-    insert_shaft_to_top_disk_diameter_step = 21;
-
-    control_cap_diameter =
-        insert_shaft_diameter
-        + insert_shaft_to_top_disk_diameter_step;
-
-    top_disk_od = control_cap_diameter;
-
-    top_disk_thickness = p_cap_roof_t();   // TB-03: 5 mm (was 8.0). control_assembly_z follows.
-    cup_wall_thickness = 4;   // adjustable
-
-    // v7.1.0: the control unit is the PVC control tower, not a cut
-    // bottle. Its plug's bottle mouth replaces the bottle's, so the mouth tip
-    // stays at the old cap tip (native Z = bottle_height) and the cap's outer
-    // face sits one closed-tower length below it (18; was the bottle cut
-    // plane minus the roof, 25 -- the head and sails rise 7 mm).
-    control_assembly_z =
-        bottle_height - ct_overall_len();
-
-    // ============================================================
-    // INSERT SHAFT (OUTER SHAPE)
-    // ============================================================
-    insert_total_h      = 35.0;
-
-    plug_top_od = insert_shaft_diameter;
-    plug_bottom_od = plug_top_od;
-
-    entry_chamfer_h     = 1.0;
-    entry_chamfer_delta = 1.0;
-
-    // ============================================================
-    // SILICONE BAND CHANNEL SYSTEM
-    // ============================================================
-    //
-    // Two indented circumferential channels on the OUTSIDE of the shaft.
-    //
-    band_channels_enable = true;
-    band_count           = 1;
-
-    band1_center_z_local = 16.0;
-    band2_center_z_local = 36.0;
-
-    band_channel_w       = 13.0;  // axial height
-    band_channel_depth   = 1.1;   // radial depth inward from outer surface
-
-    // ============================================================
-    // BUTTONS
-    // ============================================================
-    // v7.1.0: follow the master cap (control_cap_master()): Ø16.5 at a true
-    // 23.2 mm radius, both slid 6 mm off the axis line
-    button_upper_d      = p_cap_button_d();
-    button_axis         = "y";
-    button_offset       = p_cap_button_offset();
-    hole_spacing_cc     = sqrt(pow(p_cap_button_center_r(), 2) - pow(button_offset, 2));
-
-    button_preview_height_above_cap = 2;
-
-    // ============================================================
-    // CENTER SHAFT / SERVO TOP HOLE
-    // ============================================================
-    shaft_hole_d        = 8.6;
-
-    // ============================================================
-    // SAIL SHAFT (TB-08: uniform round, no hex)
-    // ============================================================
-    round_shaft_diameter   = p_axle_round_d();   // 5, steel rod (v6.4.0; was a literal 8.0)
-    round_shaft_length     = 30.0;  // length inside the cap cavity
-    round_shaft_extension_above_cap = 1.0;
-    shaft_upper_length     = 23.0; // continues up through the cage hub + sail bar (was hex_shaft_length)
-
-    // ============================================================
-    // DERIVED
-    // ============================================================
-    plug_total_h = top_disk_thickness + insert_total_h;
-    disk_r       = top_disk_od / 2;
-
-    // Inner cavity diameters for cup shell
-    inner_top_od_raw    = plug_top_od    - 2 * cup_wall_thickness;
-    inner_bottom_od_raw = plug_bottom_od - 2 * cup_wall_thickness;
-
-    inner_top_od        = max(1.0, inner_top_od_raw);
-    inner_bottom_od     = max(1.0, inner_bottom_od_raw);
-
-    inner_chamfer_delta = max(0, entry_chamfer_delta);
-    inner_tip_od        = max(0.5, inner_bottom_od - inner_chamfer_delta);
-
-    // ============================================================
-    // HELPERS
-    // ============================================================
-// [M7] function clamp() -> lib/util.scad
-
-// [M7] function taper_od_at() -> lib/control_cap.scad (cap_taper_od_at)
-
-    // ============================================================
-    // WARNINGS
-    // ============================================================
-    if (hole_spacing_cc + button_upper_d/2 > disk_r)
-        echo("WARNING: button holes may exceed top disk.");
-
-    if (plug_top_od < plug_bottom_od)
-        echo("WARNING: plug_top_od should not be smaller than plug_bottom_od.");
-
-    if (entry_chamfer_h > insert_total_h)
-        echo("WARNING: entry_chamfer_h exceeds insert_total_h.");
-
-    if (inner_top_od_raw <= 0)
-        echo("WARNING: cup_wall_thickness too large for plug_top_od.");
-
-    if (inner_bottom_od_raw <= 0)
-        echo("WARNING: cup_wall_thickness too large for plug_bottom_od.");
-
-    // ============================================================
-    // BASE BODY
-    // ============================================================
-// [M7] module removed -> lib/control_cap.scad
-
-    // ============================================================
-    // OUTER SILICONE BAND CHANNEL CUTS
-    // ============================================================
-    //
-    // These remove material only in the OUTER annular shell region.
-    // They do not cut the whole shaft away.
-    //
-// [M7] module removed -> lib/control_cap.scad
-
-// [M7] module removed -> lib/control_cap.scad
-
-    // ============================================================
-    // OUTER BODY
-    // ============================================================
-// [M7] module removed -> lib/control_cap.scad
-
-    // ============================================================
-    // CUP INTERIOR CAVITY
-    // ============================================================
-// [M7] module removed -> lib/control_cap.scad
-
-    // ============================================================
-    // SERVO AXLE / CENTER HOLE CUT
-    // ============================================================
-// [M7] module removed -> lib/control_cap.scad
-
-    // ============================================================
-    // BUTTON HOLES
-    // ============================================================
-// [M7] module removed -> lib/control_cap.scad
-
-// [M7] module removed -> lib/control_cap.scad
-
-    module button_preview_cylinders() {
-        color([1.0, 0.25, 0.65])
-            if (button_axis == "x") {
-                button_preview_cylinder_at(cx + hole_spacing_cc, cy + button_offset);
-                button_preview_cylinder_at(cx - hole_spacing_cc, cy + button_offset);
-            } else {
-                button_preview_cylinder_at(cx + button_offset, cy + hole_spacing_cc);
-                button_preview_cylinder_at(cx + button_offset, cy - hole_spacing_cc);
-            }
-    }
-
-    module button_preview_cylinder_at(x, y) {
-        translate([
-            x,
-            y,
-            -button_preview_height_above_cap
-        ])
-            cylinder(
-                h = top_disk_thickness
-                    + button_preview_height_above_cap,
-                d = button_upper_d
-            );
-    }
-
-    // ============================================================
-    // SAIL SHAFT (TB-08: uniform round, no hex)
-    // ============================================================
-    //
-    // Installed orientation:
-    // - Ø8 mm round shaft extends 30 mm into the cup cavity
-    // - shaft passes through the 8 mm cap roof
-    // - shaft projects 1 mm beyond the cap's outer face
-    // - same Ø8 shaft continues on up through the cage hub + sail bar,
-    //   locked to the cage by a radial M3 set screw
-    //
-// [M7] module turtle_control_axle() -> lib/sail_shaft.scad sail_shaft()
-
-// [M7] module printable_turtle_control_axle() -> lib/sail_shaft.scad sail_shaft()
-
-    // ============================================================
-    // CONTROL CAP
-    // ============================================================
-// [M7] module removed -> lib/control_cap.scad
-
-    // ============================================================
-    // TURTLE CONTROL CAGE
-    // ============================================================
-
-    cage_surface_thickness = p_cage_roof_t();   // roof underside fixed; top drops as this thins
-    cage_side_wall_thickness = 6.5;
-
-    // Preserve 1 mm radial running clearance around the top disk.
-    control_cap_to_cage_diametral_clearance = 2;
-    cage_inner_cavity_diameter =
-        control_cap_diameter
-        + control_cap_to_cage_diametral_clearance;
-
-    cage_outer_diameter =
-        cage_inner_cavity_diameter
-        + 2 * cage_side_wall_thickness;
-
-    // TB-08: plain round shaft bore through the hub (was a hex bore).
-    cage_shaft_hole_diameter = p_axle_shaft_hole_d();
-
-    cage_top_hole_diameter = p_cage_top_hole_d();
-    cage_top_hole_angle = cage_button_angle;
-
-    cage_bearing_diameter = 9;
-    cage_bearing_count = 8;
-    cage_bearing_contact_edge_overhang = 0.25;
-    cage_bearing_pcd =
-        control_cap_diameter
-        - cage_bearing_diameter
-        + 2 * cage_bearing_contact_edge_overhang;
-
-    cage_total_height = p_cage_total_h(); // skirt depth + roof thickness (48 at defaults)
-    cage_hub_diameter = 29;
-    // Recessed clip pocket around the axle: removed for prototyping
-    // (lib/control_cage.scad top_pocket = false). Constants kept for the
-    // day a shaft clip returns.
-    cage_clip_pocket_diameter = 26;
-    cage_clip_pocket_depth = 4;
-
-    cage_notch_count = 4;
-    cage_notch_width = 22.5;
-    cage_notch_depth = 3.7;
-
-    cage_outer_radius = cage_outer_diameter / 2;
-    cage_inner_cavity_radius = cage_inner_cavity_diameter / 2;
-    cage_notch_root_radius = cage_outer_radius - cage_notch_depth;
-
-    // Clean radial relationship between bottle, battens, and lower bars.
-    bottle_outer_radius = bottle_diameter / 2;
-    side_batten_to_bottle_clearance =
-        cage_notch_root_radius - bottle_outer_radius;
-    bottom_sail_bar_inner_radius =
-        bottle_outer_radius + bottom_sail_bar_bottle_clearance;
-    bottom_sail_bar_inner_overhang =
-        cage_notch_root_radius - bottom_sail_bar_inner_radius;
-
-    c_end_piece_length =
-        bottom_sail_bar_inner_overhang
-        + side_batten_thickness
-        + c_end_piece_outer_extension;
-
-    // The strengthener sits immediately outward of the main batten.
-    joint_strengthener_rail_slot_offset =
-        bottom_sail_bar_inner_overhang
-        + side_batten_thickness;
-
-    // Place each sail-bar slot so its inward-facing edge is flush
-    // with the inner/root surface of the corresponding cage notch.
-    top_sail_bar_slot_centre_radius =
-        cage_notch_root_radius + top_sail_bar_slot_width / 2;
-    cage_surface_under_z =
-        cage_total_height - cage_surface_thickness;
-    cage_side_wall_height =
-        cage_surface_under_z + cage_epsilon;
-
-    // One shared native-Z datum keeps all four cage and batten holes aligned.
-    cage_slot_vertical_centre_z = cage_surface_under_z / 2;
-    cage_wall_tip_z = -cage_peak_extension;
-    cage_lower_mount_z = cage_wall_tip_z + cage_lower_hole_from_tip;
-    cage_mount_z_positions = [cage_slot_vertical_centre_z, cage_lower_mount_z];
-    cage_wave_n = max(48, 4 * ceil(cage_wave_segments / 4));
-    function cage_edge_z(a) = cage_wall_tip_z
-        + (cage_surface_under_z + cage_peak_extension - cage_valley_wall_height)
-            * (1 - cos(4*a)) / 2;
-    side_batten_top_native_z =
-        cage_total_height
-        + side_batten_upper_notch_height
-        + side_batten_top_margin;
-    side_batten_bottom_native_z =
-        side_batten_top_native_z - side_batten_height;
-    side_batten_cage_hole_z_local =
-        cage_slot_vertical_centre_z - side_batten_bottom_native_z;
-
-    // Lower M6 joint shared by each non-sail batten and orange C piece.
-    non_sail_joint_m6_z_local =
-        side_batten_end_margin + c_end_piece_thickness / 2;
-    c_end_piece_m6_x_local =
-        bottom_sail_bar_inner_overhang + side_batten_thickness / 2;
-    // Button positions remain fixed at the cap's 24 mm radius.
-    cage_top_hole_radial_position = hole_spacing_cc;
-    cage_top_hole_edge_to_centre =
-        cage_outer_radius - cage_top_hole_radial_position;
-
-    // In the cage's native coordinates, this is the bearing-tip plane.
-    cage_bearing_tip_native_z =
-        cage_surface_under_z - cage_bearing_diameter / 2;
-
-    assert(cage_valley_wall_height > 0
-           && cage_valley_wall_height < cage_surface_under_z
-           && cage_peak_extension >= 0);
-    assert(cage_mount_hole_diameter > 0
-           && cage_mount_hole_diameter < cage_notch_width);
-    assert(cage_lower_mount_z - cage_mount_hole_diameter / 2 >
-           cage_edge_z(asin(cage_mount_hole_diameter / 2 / cage_inner_cavity_radius)) + 2,
-           "Lower M3 hole needs 2 mm material to the sine edge.");
-    assert(min(cage_mount_z_positions) - side_batten_bottom_native_z
-           > cage_mount_hole_diameter / 2
-           && max(cage_mount_z_positions) - side_batten_bottom_native_z
-           < side_batten_height - cage_mount_hole_diameter / 2);
-    // (clip-pocket dimension assert removed with the pocket -- top_pocket = false)
-    assert(cage_hub_diameter > cage_shaft_hole_diameter,
-           "Shaft hub must clear the shaft bore.");
-    // opening uncovers the hub's set-screw face -- only needed with the set screw on (v6.5.2)
-    assert(!p_cage_setscrew_enabled()
-           || cage_top_hole_radial_position - cage_top_hole_diameter/2
-              < cage_hub_diameter/2);
-    assert(cage_top_hole_radial_position - cage_top_hole_diameter/2
-           > cage_shaft_hole_diameter/2 + 2);
-    assert(cage_top_hole_radial_position + cage_top_hole_diameter/2
-           < cage_bearing_pcd/2 - cage_bearing_diameter/2);
-    assert(round_shaft_extension_above_cap + shaft_upper_length
-           > cage_bearing_diameter/2 + cage_surface_thickness + top_sail_bar_thickness,
-           "Sail shaft must reach through the cage roof and sail bar.");
-
-    assert(cage_outer_diameter > 0,
-        "Cage outer diameter must be greater than zero.");
-    assert(cage_surface_thickness > 0,
-        "Cage surface thickness must be greater than zero.");
-    assert(cage_total_height > cage_surface_thickness,
-        "Cage height must exceed its surface thickness.");
-    assert(cage_side_wall_thickness > 0
-           && cage_inner_cavity_diameter > 0,
-        "Cage side-wall thickness leaves no inner cavity.");
-    assert(cage_notch_count > 0
-           && cage_notch_width > 0
-           && cage_notch_depth > 0
-           && cage_notch_depth < cage_side_wall_thickness,
-        "Cage notches must be shallower than the side wall.");
-    assert(cage_bearing_count > 0
-           && cage_bearing_diameter > 0,
-        "Cage bearing dimensions must be positive.");
-    assert(cage_bearing_pcd / 2
-           + cage_bearing_diameter / 2
-           < cage_inner_cavity_radius,
-        "The cage bearings do not fit inside the cavity.");
-    assert(cage_top_hole_radial_position
-           + cage_top_hole_diameter / 2
-           < cage_outer_radius,
-        "The cage top hole breaks through the circular edge.");
-    assert(top_sail_bar_width <= cage_notch_width,
-        "The top sail bar is wider than the cage side slots.");
-    assert(
-        abs(top_sail_bar_slot_depth
-            - top_sail_bar_width / 2) < 0.001,
-        "Top sail bar slots must reach the bar centreline."
-    );
-    assert(cage_shaft_hole_diameter < top_sail_bar_width,
-        "The shaft opening does not fit within the top sail bar.");
-    assert(round_shaft_diameter < top_sail_bar_axle_hole_diameter,
-        "The sail shaft does not fit through the sail bar axle hole.");
-    assert(
-        top_sail_bar_slot_centre_radius + top_sail_bar_slot_width / 2
-            < top_sail_bar_length / 2,
-        "Top sail bar slots fall outside the bar."
-    );
-    assert(side_batten_width <= cage_notch_width,
-        "The side battens are too wide for the cage slots.");
-    assert(side_batten_thickness <= top_sail_bar_slot_width,
-        "The side battens are too thick for the sail-bar slots.");
-    assert(side_batten_notch_height == top_sail_bar_thickness,
-        "The batten slots must exactly match the sail-bar board width.");
-    assert(bottom_sail_bar_thickness == side_batten_notch_height,
-        "The bottom sail bars must match the lower batten slots.");
-    assert(bottom_sail_bar_slot_width == side_batten_thickness,
-        "The bottom sail-bar slots must match the batten thickness.");
-    assert(side_batten_to_bottle_clearance > 0,
-        "The side battens overlap the bottle.");
-    assert(bottom_sail_bar_inner_overhang >= 0,
-        "The requested bottom-bar clearance exceeds the batten clearance.");
-    assert(c_end_piece_thickness == side_batten_notch_height,
-        "The C end pieces must match the lower batten slots.");
-    assert(bottom_sail_bar_inner_overhang >= 10,
-        "The bottle-side closure must be at least 10 mm long.");
-    assert(c_end_piece_outer_extension >= 10,
-        "The outer C-piece closure must be at least 10 mm long.");
-    assert(joint_strengthener_below_bar == side_batten_end_margin,
-        "The strengthener bottom must align with the batten bottom.");
-    assert(joint_strengthener_slot_depth <= joint_strengthener_width,
-        "The strengthener slot is deeper than the slat width.");
-    assert(joint_strengthener_above_bar > m6_bolt_head_diameter
-           && joint_strengthener_width > m6_bolt_head_diameter,
-        "The supporter upper face must fit the M6 bolt head.");
-    assert(side_batten_strengthener_m6_z_local
-           + batten_cage_m6_hole_diameter / 2 < side_batten_height,
-        "The supporter M6 hole must remain inside the batten.");
-    assert(side_batten_cage_hole_z_local
-           > batten_cage_m6_hole_diameter / 2
-           && side_batten_cage_hole_z_local
-           < side_batten_height - batten_cage_m6_hole_diameter / 2,
-        "The M6 cage-fastening hole falls outside the batten.");
-    assert(non_sail_joint_m6_z_local
-           < side_batten_height - batten_cage_m6_hole_diameter / 2,
-        "The lower M6 joint hole falls outside the batten.");
-
-    echo("Side batten to bottle clearance = ",
-         side_batten_to_bottle_clearance, " mm");
-    echo("Bottom sail bar to bottle clearance = ",
-         bottom_sail_bar_bottle_clearance, " mm");
-    echo("Bottom sail bar inward protrusion = ",
-         bottom_sail_bar_inner_overhang, " mm");
-    echo("Bottom sail bar inner-edge radius = ",
-         bottom_sail_bar_inner_radius, " mm");
-    echo("Cage M3 mount heights / hole diameter = ",
-         cage_mount_z_positions, cage_mount_hole_diameter);
-
-// [M7] module cage_side_notch_profile() -> lib/control_cage.scad
-
-// [M7] module cage_notched_outer_profile() -> lib/control_cage.scad
-
-// [M7] module cage_centre_hex_2d() -> lib/control_cage.scad
-
-// [M7] module cage_centre_hex_reinforcing_wall() -> lib/control_cage.scad
-
-// [M7] module cage_surface_plate() -> lib/control_cage.scad
-
-// [M7] module cage_underside_bearing() -> lib/control_cage.scad
-
-// [M7] module cage_surface_part() -> lib/control_cage.scad
-
-// [M7] module cage_wave_ring() -> lib/control_cage.scad
-
-// [M7] module cage_side_walls_part() -> lib/control_cage.scad
-
-// [M7] module cage_assembly_native() -> lib/control_cage.scad
-
-    // Turn the cage upside down over the cap. At position 0, the
-    // hemispherical bearing tips lie exactly on the cap's Z=0 surface.
-    module positioned_cage_assembly() {
-        translate([cx, cy, control_assembly_z - cage_vertical_position])
-            rotate([0, 0, cage_mount_alignment_angle])
-                rotate([180, 0, 0])
-                    color([0.74, 0.77, 0.79])
-                        control_cage(button_angle = cage_button_angle,
-                                     wave_segments = cage_wave_segments,
-                                     fn = printed_part_fn);
-    }
-
-    // ============================================================
-    // TOP SAIL BAR
-    // ============================================================
-
-    // ============================================================
-    // BUZDAĞI BOTTLE
-    // ============================================================
-
-    bottle_neck_diameter = cap_diameter - 3;
-
-    bottle_collar_diameter = collar_diameter;
-
-    bottle_bottom_base_diameter =
-        bottle_diameter * bottle_bottom_base_ratio;
-
-    bottle_straight_body_height =
-        bottle_height
-        - bottom_dome_height
-        - top_dome_height
-        - bottle_neck_height
-        - bottle_collar_height
-        - cap_height;
-
-    bottle_body_z0 = bottom_dome_height;
-    bottle_top_dome_z0 =
-        bottle_body_z0 + bottle_straight_body_height;
-    bottle_neck_z0 =
-        bottle_top_dome_z0 + top_dome_height;
-    bottle_collar_z0 =
-        bottle_neck_z0 + bottle_neck_height;
-    bottle_cap_z0 =
-        bottle_collar_z0 + bottle_collar_height;
-
-    assert(bottle_diameter > 0,
-        "Bottle diameter must be positive.");
-    assert(cap_diameter > 3,
-        "Bottle cap diameter must exceed 3 mm.");
-    assert(bottle_neck_diameter > 0,
-        "Derived bottle-neck diameter must be positive.");
-    assert(bottle_collar_diameter > 0,
-        "Derived bottle-collar diameter must be positive.");
-    assert(bottle_straight_body_height > 0,
-        "Bottle height is too short for the selected dimensions.");
-    assert(
-        abs((bottle_cap_z0 + cap_height) - bottle_height)
-            < 0.001,
-        "Bottle components do not sum to bottle_height."
-    );
-    assert(bottle_cut_height >= bottle_body_z0,
-        "Bottle cut must reach the straight body section.");
-    assert(
-        bottle_cut_height + insert_total_h
-            <= bottle_top_dome_z0,
-        "The control-cap socket extends beyond the straight body."
-    );
-    assert(
-        abs(plug_top_od
-            - (bottle_socket_diameter
-               - 2 * insert_shaft_radial_clearance))
-            < 0.001,
-        "Insert-shaft diameter no longer follows bottle diameter."
-    );
-    assert(
-        abs(
-            (bottle_socket_diameter - plug_top_od) / 2
-            - insert_shaft_radial_clearance
-        ) < 0.001,
-        "Insert shaft does not have the requested radial clearance."
-    );
-    assert(top_disk_od > bottle_diameter,
-        "The top disk must remain outside the cut bottle.");
-    assert(cage_inner_cavity_diameter > bottle_diameter,
-        "The rotating cage does not clear the bottle.");
-
-
-    // Cut bottle from lib/bottle_mockup.scad (lower dome removed + cap socket).
-    module positioned_buzdagi_bottle() {
-        translate([cx, cy, 0])
-            cut_bottle(bottle_d      = bottle_diameter,
-                       bottle_h      = bottle_height,
-                       cap_d         = cap_diameter,
-                       cap_h         = cap_height,
-                       collar_d      = collar_diameter,
-                       collar_h      = bottle_collar_height,
-                       neck_d        = bottle_neck_diameter,
-                       neck_h        = bottle_neck_height,
-                       top_dome_h    = top_dome_height,
-                       bottom_dome_h = bottom_dome_height,
-                       dome_p        = bottle_dome_power,
-                       base_ratio    = bottle_bottom_base_ratio,
-                       steps         = bottle_profile_steps,
-                       cut_height    = bottle_cut_height,
-                       socket_d      = bottle_socket_diameter,
-                       socket_h      = insert_total_h);
-    }
-
-    // Wooden sail frame from lib/sail_frame.scad, placed in the cage's native
-    // frame with the same install transform the deleted positioned_* modules used.
-    module positioned_sail_frame() {
-        translate([cx, cy,
-                   control_assembly_z + cage_bearing_tip_native_z - cage_vertical_position])
-            rotate([0, 0, cage_mount_alignment_angle])
-                rotate([0, 0, sail_frame_rotation_angle])
-                    rotate([180, 0, 0])
-                        sail_frame(part = "native_assembly",
-                                   board_width = board_width,
-                                   side_batten_height = side_batten_height,
-                                   cage_mount_hole_diameter = cage_mount_hole_diameter,
-                                   batten_cage_m6_hole_diameter = batten_cage_m6_hole_diameter,
-                                   cage_wave_segments = cage_wave_segments,
-                                   cage_valley_wall_height = cage_valley_wall_height,
-                                   cage_peak_extension = cage_peak_extension,
-                                   cage_lower_hole_from_tip = cage_lower_hole_from_tip,
-                                   colored = enable_color_coding,
-                                   show_hardware = true,
-                                   show_sails = sim_detail != "no_sails");
-    }
-
-    // ============================================================
-    // FINAL OUTPUT
-    // ============================================================
-    // v7.1.0: the control tower (pipe + plug + circuit boards) in the
-    // native frame. Tower Z runs the other way from native Z: its plug
-    // end (tower Z = 0, the pipe's bottom end) sits one mouth + roof below
-    // the mouth tip at native Z = bottle_height, its cap end at
-    // control_assembly_z + roof.
-    module positioned_control_tower() {
-        translate([cx, cy, bottle_height - ct_mouth_len() - top_disk_thickness])
-            mirror([0, 0, 1])
-                control_tower(show_cap = false, show_cage = false,  // drawn by the head units
-                                  fn = printed_part_fn);
-    }
+// Upright local frame: origin = the plug's bottle-mouth (cap) tip, +Z out of
+// the top port. The control tower (pipe, plug, boards, master cap) is fixed;
+// the sail frame, Hugger, axle, flange coupling and lower collar turn together
+// about the axle (sail_rotation_angle). No rotating cage (v1.1 only).
+// cap_above_eco = the master cap face above the Ecojoiner's top face, from
+// this assembly's own seating; the frame's low end (rails, Hugger, batten
+// bottoms) follows it.
+module hope_turtle_sail_apparatus(cap_above_eco = p_ctrl_cap_face_above_eco(),
+                                  sail_rotation_angle = 0,
+                                  curve_segments = 90) {
+    cap_face_z = ct_overall_len();                    // master cap outer face above the mouth tip
+    tower_z0   = ct_mouth_len() + p_cap_roof_t();     // tower frame Z = 0 (pipe bottom end)
+    // buttons in the master cap's holes, poking up past its face (display)
+    b_off = p_cap_button_offset();
+    b_cc  = sqrt(pow(p_cap_button_center_r(), 2) - pow(b_off, 2));
+
+    assert(abs(cap_above_eco - p_ctrl_cap_face_above_eco()) < 0.001,
+           str("TOP: the full turtle seats the tower ", cap_above_eco, " mm from the cap face to the Ecojoiner face, ",
+               "but p_ctrl_cap_face_above_eco() is ", p_ctrl_cap_face_above_eco(),
+               " -- the standalone sail frame and the website would disagree."));
 
     module fixed_control_tower_unit() {
-        // Upright coordinates, with the plug's mouth (cap) tip at the origin.
-        translate([0, 0, bottle_height])
-        rotate([180, 0, 0]) {
-            translate([cx, cy, control_assembly_z]) {
-                color([0.78, 0.78, 0.82])
-                    control_cap_master(fn = printed_part_fn);
-                button_preview_cylinders();
+        translate([0, 0, tower_z0])
+            control_tower(show_cap = true, show_cage = false, show_axle_hardware = false, fn = printed_part_fn);
+        color([1.0, 0.25, 0.65])
+            for (s = [-1, 1]) translate([b_off, s * b_cc, cap_face_z - p_cap_master_roof_t()])
+                cylinder(h = p_cap_master_roof_t() + 2, d = p_cap_button_d());
+    }
+    // In the sail frame's native frame (Z = 0 on the cap face). The sail
+    // plane lies along local X, as v1.1's did after its install turns.
+    module rotating_sail_unit()
+        translate([0, 0, cap_face_z])
+            rotate([0, 0, sail_rotation_angle]) {
+                sail_frame(part = "native_assembly", cap_above_eco = cap_above_eco,
+                           colored = enable_color_coding, show_hardware = true,
+                           show_sails = sim_detail != "no_sails", curve_segments = curve_segments);
+                axle_hardware(show_flange = false, fn = printed_part_fn);   // the frame draws the flange
             }
-            positioned_control_tower();
-        }
-    }
 
-    module rotating_cage_sail_unit() {
-        // One rigid moving group in the same upright coordinate frame.
-        // Keep the shaft with the cage so their set-screw lock stays engaged.
-        translate([0, 0, bottle_height])
-        rotate([180, 0, 0]) {
-            translate([cx, cy,
-                       control_assembly_z - (p_axle_upper_len() + p_axle_round_ext())])
-                color([0.95, 0.65, 0.12])
-                    sail_shaft();
-            positioned_cage_assembly();
-            positioned_sail_frame();
-        }
-    }
-
-    module complete_sail_assembly() {
-        if (sim_component == "" || sim_component == "control_housing") fixed_control_tower_unit();
-        if (sim_component == "" || sim_component == "sail_unit")
-        rotate([0, 0, cage_rotation_angle])
-            rotating_cage_sail_unit();
-    }
-
-    // All geometry is emitted only by this module, never by an include.
-    if (part == "full_assembly") {
-        complete_sail_assembly();
-    }
-    else if (part == "control_cap") {
-        control_cap_master();
-    }
-    else if (part == "control_tower") {
-        positioned_control_tower();
-    }
-    else if (part == "axle") {
-        sail_shaft();  // upper end already on Z=0
-    }
-    else if (part == "buttons") {
-        button_preview_cylinders();
-    }
-    else if (part == "cage_assembly") {
-        positioned_cage_assembly();
-        positioned_sail_frame();
-    }
-    else if (part == "cage_surface") {
-        translate([0, 0, cage_bearing_diameter / 2])
-            control_cage();
-    }
-    else if (part == "cage_side_walls") {
-        control_cage();
-    }
-    else if (part == "top_sail_bar")   { sail_frame(part = "top_bar_half", board_width = board_width);
-                                         sail_frame(part = "top_bar_connector", board_width = board_width); }
-    else if (part == "side_battens")   { sail_frame(part = "sail_batten", board_width = board_width); }
-    else if (part == "bottom_sail_bars") { sail_frame(part = "bottom_bars", board_width = board_width); }
-    else if (part == "joint_strengtheners") { sail_frame(part = "strengtheners", board_width = board_width); }
-    else if (part == "c_end_pieces")   { sail_frame(part = "c_end_pieces", board_width = board_width); }
-    else if (part == "sails")          { sail_frame(part = "sails", board_width = board_width); }
-    else if (part == "bottle") {
-        positioned_buzdagi_bottle();
-    }
-    else {
-        assert(false, str("Unknown part selection: ", part));
-    }
-
+    if (sim_component == "" || sim_component == "control_housing") fixed_control_tower_unit();
+    if (sim_component == "" || sim_component == "sail_unit") rotating_sail_unit();
+    echo(str("TOP: master cap face ", cap_face_z, " above the mouth tip, ", cap_above_eco,
+             " above the Ecojoiner face; Hugger underside ", p_hugger_eco_clearance(), " mm over it."));
 }
-// END SELF-CONTAINED SAIL MODULE
+// END TOP SAIL MODULE
 
 
 // The former top bottle occupies pre-orientation -Y, physical +Z.
@@ -2692,34 +1921,9 @@ module installed_sail_apparatus_on_top_port() {
         rotate([90, 0, 0])
             rotate([0, 0, 90])
                 hope_turtle_sail_apparatus(
-                    bottle_diameter = bottle_diameter,
-                    bottle_height = bottle_height,
-                    cap_diameter = cap_diameter,
-                    cap_height = cap_height,
-                    collar_diameter = collar_diameter,
-                    top_dome_height = top_dome_height,
-                    bottom_dome_height = bottom_dome_height,
-                    board_width = slat_thickness,
-                    batten_cage_m6_hole_diameter = m6_clearance_diameter,
-                    cage_mount_hole_diameter = cage_mount_hole_diameter,
-                    cage_wave_segments = cage_wave_segments,
-                    cage_valley_wall_height = cage_valley_wall_height,
-                    cage_peak_extension = cage_peak_extension,
-                    cage_lower_hole_from_tip = cage_lower_hole_from_tip,
-                    cage_button_angle = cage_button_angle,
-                    side_batten_height = side_batten_height,
-                    cage_vertical_position = cage_vertical_position,
-                    cage_rotation_angle = cage_rotation_angle,
-                    sail_frame_rotation_angle = sail_frame_rotation_angle,
-                    cage_exploded_view = cage_exploded_view,
-                    bottle_dome_power = dome_power,
-                    bottle_neck_height = bottle_neck_height,
-                    bottle_collar_height = collar_height,
-                    bottle_bottom_base_ratio = bottom_base_ratio,
-                    bottle_profile_steps = profile_steps,
-                    curve_segments = sail_curve_segments,
-                    part = "full_assembly"
-                );
+                    cap_above_eco = ct_overall_len() - top_sail_cap_insertion,
+                    sail_rotation_angle = sail_rotation_angle,
+                    curve_segments = sail_curve_segments);
 }
 
 assert(abs(top_sail_cap_tip_y
@@ -2731,7 +1935,7 @@ assert(bottle_diameter == port_height,
     "Sail bottle and Ecojoiner must share the same bottle diameter.");
 echo("TOP SAIL cap-tip world XYZ = ",
      [top_sail_cap_tip[0], top_sail_cap_tip[2], -top_sail_cap_tip[1]]);
-echo("TOP SAIL bottle/cap/cage centre axis world XY = ",
+echo("TOP SAIL control tower axis world XY = ",
      [assembly_center[0], assembly_center[2]]);
 
 
