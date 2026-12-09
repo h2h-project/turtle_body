@@ -338,7 +338,7 @@ module cap_side_tabs(wall_d, outer_wall_d, roof_t, lip_h, tab_width, tab_wall_in
 }
 
 // CHANNEL LEGS (v7.14.0, the master cap's default): the leg shape of the
-// earlier printed cap "stls_v1.1/gear_housing/6. ctrl-cap.stl", rebuilt
+// earlier printed cap "stls_v1.2/gear_housing/6. ctrl-cap.stl", rebuilt
 // from measurements of that mesh. Each leg (same footprint and slide as
 // cap_side_tabs: tab_width wide, slid `side_offset` along X, on +/-Y) is
 //   * a U in plan: an open wire GROOVE (Ø groove_d, axis on the flat inner

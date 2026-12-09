@@ -1,7 +1,7 @@
 {
   "target": "pressor",
   "render": "pressor",
-  "source": "scads_v1.1/Turtle_Pressor.scad",
+  "source": "scads_v1.2/Turtle_Pressor.scad",
   "defines": {
     "part": "pressor"
   },

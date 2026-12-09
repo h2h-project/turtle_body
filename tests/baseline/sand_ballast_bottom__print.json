@@ -1,7 +1,7 @@
 {
   "target": "sand_ballast_bottom",
   "render": "print",
-  "source": "scads_v1.1/Sand_Ballast_Container_Bottom.scad",
+  "source": "scads_v1.2/Sand_Ballast_Container_Bottom.scad",
   "defines": {
     "part": "print"
   },

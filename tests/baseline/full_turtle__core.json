@@ -1,7 +1,7 @@
 {
   "target": "full_turtle",
   "render": "core",
-  "source": "Full_Turtle_v1.1.scad",
+  "source": "Full_Turtle_v1.2.scad",
   "defines": {
     "assembly_view": "core"
   },

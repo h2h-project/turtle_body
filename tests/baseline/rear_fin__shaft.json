@@ -1,7 +1,7 @@
 {
   "target": "rear_fin",
   "render": "shaft",
-  "source": "scads_v1.1/Turtle_Rear_Fin.scad",
+  "source": "scads_v1.2/Turtle_Rear_Fin.scad",
   "defines": {
     "part": "shaft"
   },

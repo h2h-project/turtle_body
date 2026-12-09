@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Write the 1:1 drawings of the wooden control cap, bottom plug and circuit boards.
 
-  scads_v1.1/wood_control_cap.pdf   (1 page)
-  scads_v1.1/wood_bottom_plug.pdf   (2 pages: the turning, the two cheeks)
-  scads_v1.1/circuit_board_and_spacer.pdf   (2 pages: the two boards, the spacer between them)
+  scads_v1.2/wood_control_cap.pdf   (1 page)
+  scads_v1.2/wood_bottom_plug.pdf   (2 pages: the turning, the two cheeks)
+  scads_v1.2/circuit_board_and_spacer.pdf   (2 pages: the two boards, the spacer between them)
 
 A4 landscape, millimetres, full size unless a view says otherwise. Every
 dimension is read from lib/ through OpenSCAD, so re-run this after a change.
@@ -467,7 +467,7 @@ def main() -> int:
     v = read_values(root)
     for name, sheets in (('wood_control_cap', [cap_sheet]), ('wood_bottom_plug', [plug_sheet, cheek_sheet]),
                          ('circuit_board_and_spacer', [board_sheet, spacer_sheet])):
-        out = root / 'scads_v1.1' / f'{name}.pdf'
+        out = root / 'scads_v1.2' / f'{name}.pdf'
         surf = cairo.PDFSurface(str(out), 297 * 72 / 25.4, 210 * 72 / 25.4)
         surf.set_metadata(cairo.PDF_METADATA_TITLE, f'Hope Turtle {name} v{version}')
         for draw in sheets:

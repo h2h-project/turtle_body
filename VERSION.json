@@ -1,8 +1,8 @@
 {
-  "version": "7.15.0",
-  "turtle_version": "1.1",
-  "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, commit 7fe0d65); v1.1 is developed on main (merged from branch turtle-v1.1, PR #1) with outputs in Full_Turtle_v1.1.scad, scads_v1.1/, stls_v1.1/. The set-level version above keeps counting per the bump rules.",
-  "updated": "2026-12-04",
+  "version": "8.0.0",
+  "turtle_version": "1.2",
+  "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, commit 7fe0d65); v1.1 is frozen at git tag turtle-v1.1 (origin/main at the PR #1 merge, commit 67d0c04). v1.2 (cage-less control tower: no rotating cage, new sail frame, Hugger) is developed on branch turtle-v1.2 with outputs in Full_Turtle_v1.2.scad, scads_v1.2/, stls_v1.2/. The set-level version above keeps counting per the bump rules.",
+  "updated": "2026-12-09",
   "source_commit": "015a162f2bcac592a70c50a740c1671a10352732",
   "bump_rules": {
     "patch": "+0.0.1  component-scoped change (one lib/<subsystem>.scad or one src/components/*.scad)",
@@ -10,6 +10,26 @@
     "major": "+1.0.0  bottle / board / hardware interface break (existing builds no longer fit)"
   },
   "changelog": [
+    {
+      "version": "8.0.0",
+      "date": "2026-12-09",
+      "files": [
+        "VERSION.json",
+        "build/manifest.json",
+        "build/build.py",
+        "build/bundle.py",
+        "build/export_stl.py",
+        "build/export_inventory.py",
+        "build/export_ruler_svg.py",
+        "build/export_wood_drawings.py",
+        "build/README.md",
+        "tests/baseline/*.json",
+        "Full_Turtle_v1.2.scad",
+        "scads_v1.2/",
+        "stls_v1.2/"
+      ],
+      "reason": "Turtle v1.2 started (user, 2026-12-09): v1.1 frozen at tag turtle-v1.1; outputs renamed Full_Turtle_v1.2.scad, scads_v1.2/, stls_v1.2/. Major bump for the planned interface break (control cage retired, sail frame reworked, Hugger added, from sandbox/control_tower_sail_sandbox.scad). This entry is the rename only: geometry unchanged."
+    },
     {
       "version": "7.15.0",
       "date": "2026-12-04",

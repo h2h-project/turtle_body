@@ -1,7 +1,7 @@
 {
   "target": "control_tower",
   "render": "plug",
-  "source": "scads_v1.1/control_tower.scad",
+  "source": "scads_v1.2/control_tower.scad",
   "defines": {
     "part": "plug"
   },

@@ -207,7 +207,7 @@ function p_cap_tab_wire_hole_d()  = 5;
 function p_cap_tab_wire_exit()    = 15;
 
 // v7.14.0: the master cap's cavity and legs are copied from the earlier
-// printed cap "stls_v1.1/gear_housing/6. ctrl-cap.stl" (measured from the
+// printed cap "stls_v1.2/gear_housing/6. ctrl-cap.stl" (measured from the
 // mesh, 2026-12-02; within 0.01 mm). All radii are from the cap axis, all
 // heights from the insert lip, so the legs sit exactly where they did on
 // that cap. Only the legs' outer face differs: it stays flush with this

@@ -1,7 +1,7 @@
 {
   "target": "control_board",
   "render": "board_pos_x",
-  "source": "scads_v1.1/Control_Board.scad",
+  "source": "scads_v1.2/Control_Board.scad",
   "defines": {
     "part": "board_pos_x"
   },
