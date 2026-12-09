@@ -245,3 +245,6 @@ build/__pycache__/
 /sim/generated/
 /sim/data/
 /fabrication/
+
+# Personal experiment files (not part of the build)
+/sandbox/
