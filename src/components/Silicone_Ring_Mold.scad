@@ -1,14 +1,13 @@
 /*
  Hope Turtle — silicone O-ring mold. Units: mm. License: CERN-OHL-S-2.0.
 
- ONE two-part pressed mold. Each of its ring_count stations casts two
- round-section O-rings, nested:
-  * a PIPE-SEAL O-ring, 74 ID × 3 CS (80 OD), for the control tower:
-    the master cap has two grooves for it and the control plug one;
-  * an AXLE O-ring, 5 ID × 2 CS (9 OD), for the gland in the cap's shaft
-    bore (ID follows the Ø5 steel sail shaft).
- One turtle needs 3 seal rings + 1 axle ring; the default 2-station mold
- fits a 220 mm bed, so cast twice.
+ ONE two-part pressed mold. Each of its ring_count stations casts one
+ round-section PIPE-SEAL O-ring, 74 ID × 3 CS (80 OD), for the control
+ tower: the master cap has two grooves for it and the control plug one.
+ v8.0.0: no cast axle O-ring any more -- the cap's shaft gland takes a
+ bought NBR 5 ID × 1.5 CS ring.
+ One turtle needs 3 seal rings; the default 2-station mold fits a 220 mm
+ bed, so cast twice.
 
  The bottom plate holds the lower half of every torus + 3 male alignment
  pegs; the top plate the upper halves + 3 female holes + fill/vent holes
@@ -25,8 +24,8 @@
 */
 
 /* [Output] */
-part = "mold"; // [mold,mold_bottom,mold_top,rings,seal_oring,oring]
-ring_count = 2;  // stations; each casts 1 seal + 1 axle O-ring
+part = "mold"; // [mold,mold_bottom,mold_top,rings,seal_oring]
+ring_count = 2;  // stations; each casts 1 pipe-seal O-ring
 curve_segments = 240; // [120:24:480]
 
 /* [Mold body] */

@@ -7,14 +7,13 @@
 /*
  Hope Turtle — silicone O-ring mold. Units: mm. License: CERN-OHL-S-2.0.
 
- ONE two-part pressed mold. Each of its ring_count stations casts two
- round-section O-rings, nested:
-  * a PIPE-SEAL O-ring, 74 ID × 3 CS (80 OD), for the control tower:
-    the master cap has two grooves for it and the control plug one;
-  * an AXLE O-ring, 5 ID × 2 CS (9 OD), for the gland in the cap's shaft
-    bore (ID follows the Ø5 steel sail shaft).
- One turtle needs 3 seal rings + 1 axle ring; the default 2-station mold
- fits a 220 mm bed, so cast twice.
+ ONE two-part pressed mold. Each of its ring_count stations casts one
+ round-section PIPE-SEAL O-ring, 74 ID × 3 CS (80 OD), for the control
+ tower: the master cap has two grooves for it and the control plug one.
+ v8.0.0: no cast axle O-ring any more -- the cap's shaft gland takes a
+ bought NBR 5 ID × 1.5 CS ring.
+ One turtle needs 3 seal rings; the default 2-station mold fits a 220 mm
+ bed, so cast twice.
 
  The bottom plate holds the lower half of every torus + 3 male alignment
  pegs; the top plate the upper halves + 3 female holes + fill/vent holes
@@ -31,8 +30,8 @@
 */
 
 /* [Output] */
-part = "mold"; // [mold,mold_bottom,mold_top,rings,seal_oring,oring]
-ring_count = 2;  // stations; each casts 1 seal + 1 axle O-ring
+part = "mold"; // [mold,mold_bottom,mold_top,rings,seal_oring]
+ring_count = 2;  // stations; each casts 1 pipe-seal O-ring
 curve_segments = 240; // [120:24:480]
 
 /* [Mold body] */
@@ -53,7 +52,7 @@ seal_oring_cs = 3;  // mm, cross-section
 //  Turtle Body -- silicone O-ring mold  (lib module)
 // --------------------------------------------------------------------------
 //  ONE two-part pressed mold that casts, in a single session, `ring_count`
-//  STATIONS. Each station casts two round-section O-rings, nested:
+//  STATIONS. Each station casts one round-section pipe-seal O-ring:
 //
 //    * a PIPE-SEAL O-RING  -- 74 ID x 3 CS (80 OD) by default, the ring the
 //      master cap (2 grooves) and the control plug (1 groove) seal the PVC
@@ -61,13 +60,13 @@ seal_oring_cs = 3;  // mm, cross-section
 //      p_cap_seal_oring_cs(). Replaced the flat Ø75/Ø85 silicone rings in
 //      v7.5.0 (turtle v1.1): the flat rings fitted the cut bottle; the
 //      cylindrical pipe takes a standard O-ring.
-//    * an AXLE O-RING      -- 5 ID x 2 CS (9 OD), in the centre of every
-//      station. ID tied to the steel sail shaft, p_axle_oring_id() =
-//      p_axle_round_d().
 //
-//  One turtle needs THREE pipe-seal rings (cap 2 + plug 1) and ONE axle
-//  ring. The default 2-station mold fits a 220 mm bed; cast twice for a
-//  turtle plus a spare of each.
+//  v8.0.0 (turtle v1.2): the nested AXLE O-ring cavity is gone. The axle
+//  ring is now a bought NBR 5 ID x 1.5 CS ring (p_axle_oring_*()); a cast
+//  1.5 mm silicone ring would be hard to demould and far softer than 70 A.
+//
+//  One turtle needs THREE pipe-seal rings (cap 2 + plug 1). The default
+//  2-station mold fits a 220 mm bed; cast twice for a turtle plus a spare.
 //
 //  Each torus is split on the parting face: the bottom plate holds the
 //  LOWER halves and three male alignment pegs; the top plate holds the
@@ -82,7 +81,6 @@ seal_oring_cs = 3;  // mm, cross-section
 //  part = "mold_top"    the top plate alone (half-tori + holes up)
 //  part = "rings"       every cast ring, as cast (all stations)
 //  part = "seal_oring"  one bare pipe-seal O-ring torus
-//  part = "oring"       one bare axle O-ring torus
 //
 //  Nominal dimensions; no shrinkage compensation. NOT validated: cure of a
 //  3 mm-section caulk/RTV ring in a closed mold, final hardness (caulk is
@@ -765,8 +763,8 @@ function p_wood_shade_fin()      = [0.40, 0.26, 0.17]; // rear fin + ballast fin
 
 // ---- cast shapes ------------------------------------------------------
 // round cross-section torus, centred on its mid-plane (Z = 0)
-module oring_torus(mean_r = p_axle_oring_mean_r(),
-                   tube_r = p_axle_oring_cs() / 2, fn = 240) {
+module oring_torus(mean_r = p_cap_seal_oring_id() / 2 + p_cap_seal_oring_cs() / 2,
+                   tube_r = p_cap_seal_oring_cs() / 2, fn = 240) {
     rotate_extrude($fn = fn)
         translate([mean_r, 0]) circle(r = tube_r, $fn = max(24, floor(fn / 4)));
 }
@@ -799,12 +797,11 @@ function _srm_align_r(seal_od, peg_d) = seal_od / 2 + peg_d / 2 + 2;       // pe
 // and holes end up diametrically misaligned.
 module srm_bottom_plate(ring_count, floor_t, spacing,
                         seal_mean_r, seal_tube_r,
-                        axle_mean_r, axle_tube_r,
                         peg_d = 4, peg_h = 4, fn = 240) {
     seal_od = 2 * (seal_mean_r + seal_tube_r);
     cs      = _srm_centres(ring_count, spacing, seal_od);
     sd      = _srm_station_d(seal_od);
-    part_z  = floor_t + max(seal_tube_r, axle_tube_r);   // parting face
+    part_z  = floor_t + seal_tube_r;   // parting face
     align_r = _srm_align_r(seal_od, peg_d);
 
     difference() {
@@ -815,10 +812,8 @@ module srm_bottom_plate(ring_count, floor_t, spacing,
                     translate([0, 0, part_z - p_eps()])
                         cylinder(d = peg_d, h = peg_h + p_eps(), $fn = 32);
         }
-        for (c = cs) translate([c[0], c[1], part_z]) {
+        for (c = cs) translate([c[0], c[1], part_z])
             oring_torus(seal_mean_r, seal_tube_r, fn);
-            oring_torus(axle_mean_r, axle_tube_r, fn);
-        }
     }
 }
 
@@ -828,22 +823,19 @@ module srm_bottom_plate(ring_count, floor_t, spacing,
 // pose -- see the note on srm_bottom_plate for the mirrored peg set.
 module srm_top_plate(ring_count, spacing,
                      seal_mean_r, seal_tube_r,
-                     axle_mean_r, axle_tube_r,
                      top_floor = _srm_top_floor(),
                      peg_d = 4, peg_h = 4, peg_fit = 0.35,
-                     seal_fill_d = 2.5, axle_fill_d = 2, fn = 240) {
+                     seal_fill_d = 2.5, fn = 240) {
     seal_od = 2 * (seal_mean_r + seal_tube_r);
     cs      = _srm_centres(ring_count, spacing, seal_od);
     sd      = _srm_station_d(seal_od);
-    plate_t = top_floor + max(seal_tube_r, axle_tube_r);
+    plate_t = top_floor + seal_tube_r;
     align_r = _srm_align_r(seal_od, peg_d);
 
     difference() {
         hull() for (c = cs) translate(c) cylinder(d = sd, h = plate_t, $fn = fn);
-        for (c = cs) translate([c[0], c[1], 0]) {
+        for (c = cs) translate([c[0], c[1], 0])
             oring_torus(seal_mean_r, seal_tube_r, fn);
-            oring_torus(axle_mean_r, axle_tube_r, fn);
-        }
         // 3 female alignment holes
         for (a = [90, 210, 330])
             translate(cs[0] + align_r * [cos(a), sin(a), 0])
@@ -856,11 +848,6 @@ module srm_top_plate(ring_count, spacing,
                 translate([c[0], c[1], -p_eps()])
                     rotate([0, 0, a + 45]) translate([seal_mean_r, 0, 0])
                         cylinder(d = seal_fill_d, h = plate_t + 2 * p_eps(), $fn = 24);
-            // axle ring: fill + vent, 180 deg apart
-            for (a = [45, 225])
-                translate([c[0], c[1], -p_eps()])
-                    rotate([0, 0, a]) translate([axle_mean_r, 0, 0])
-                        cylinder(d = axle_fill_d, h = plate_t + 2 * p_eps(), $fn = 24);
         }
     }
 }
@@ -868,7 +855,7 @@ module srm_top_plate(ring_count, spacing,
 // ---- dispatch --------------------------------------------------------
 // seal_id / seal_cs override the pipe-seal O-ring's cast size (default:
 // p_cap_seal_oring_*(), the size the cap and plug grooves are cut for).
-// The axle O-ring always follows p_axle_oring_*().
+// (No axle O-ring since v8.0.0: it is bought.)
 module silicone_ring_molds(part = "mold", ring_count = 2,
                            floor_t = 3, spacing = 8,
                            fn = 240,
@@ -877,9 +864,7 @@ module silicone_ring_molds(part = "mold", ring_count = 2,
     seal_tube_r = seal_cs / 2;
     seal_mean_r = seal_id / 2 + seal_tube_r;
     seal_od     = seal_id + 2 * seal_cs;
-    axle_tube_r = p_axle_oring_cs() / 2;
-    axle_mean_r = p_axle_oring_mean_r();
-    max_tube_r  = max(seal_tube_r, axle_tube_r);
+    max_tube_r  = seal_tube_r;
     y_gap       = 20;   // bed gap between the two plates in the "mold" layout
     sd          = _srm_station_d(seal_od);
     cs          = _srm_centres(ring_count, spacing, seal_od);
@@ -889,9 +874,6 @@ module silicone_ring_molds(part = "mold", ring_count = 2,
     assert(ring_count >= 1 && ring_count == floor(ring_count),
            "silicone_ring_molds: ring_count must be a positive integer.");
     assert(seal_id > 0 && seal_cs > 0 && floor_t > 0 && spacing > 0);
-    assert(p_axle_oring_id() > 0 && p_axle_oring_cs() > 0);
-    assert(p_axle_oring_od() + 10 < seal_id,
-           "silicone_ring_molds: the axle O-ring cavity must sit well inside the seal ring (5 mm wall each side).");
     assert(seal_cs > p_cap_seal_groove_depth(),
            "silicone_ring_molds: the cast seal ring would sit below the cap insert surface (CS <= groove depth).");
     // the cast ring is what goes in the cap / plug grooves -- keep it in the
@@ -907,38 +889,34 @@ module silicone_ring_molds(part = "mold", ring_count = 2,
         // PRINTABLE layout: both plates flat on the bed, working faces UP,
         // side by side -- one STL, one print job, no support.
         srm_bottom_plate(ring_count, floor_t, spacing,
-                         seal_mean_r, seal_tube_r, axle_mean_r, axle_tube_r, fn = fn);
+                         seal_mean_r, seal_tube_r, fn = fn);
         translate([0, sd + y_gap, 0])
             translate([0, 0, _srm_top_floor() + max_tube_r]) mirror([0, 0, 1])
                 srm_top_plate(ring_count, spacing,
-                              seal_mean_r, seal_tube_r, axle_mean_r, axle_tube_r, fn = fn);
+                              seal_mean_r, seal_tube_r, fn = fn);
     }
     else if (part == "mold_bottom")
         srm_bottom_plate(ring_count, floor_t, spacing,
-                         seal_mean_r, seal_tube_r, axle_mean_r, axle_tube_r, fn = fn);
+                         seal_mean_r, seal_tube_r, fn = fn);
     else if (part == "mold_top")
         // flip about Z so the half-tori + holes face up for printing; Y stays positive
         translate([0, 0, _srm_top_floor() + max_tube_r]) mirror([0, 0, 1])
             srm_top_plate(ring_count, spacing,
-                          seal_mean_r, seal_tube_r, axle_mean_r, axle_tube_r, fn = fn);
+                          seal_mean_r, seal_tube_r, fn = fn);
     else if (part == "rings") {
-        for (c = cs) translate([c[0], c[1], max_tube_r]) {
+        for (c = cs) translate([c[0], c[1], max_tube_r])
             oring_torus(seal_mean_r, seal_tube_r, fn);
-            oring_torus(axle_mean_r, axle_tube_r, fn);
-        }
     }
     else if (part == "seal_oring")
         oring_torus(seal_mean_r, seal_tube_r, fn);
-    else if (part == "oring")
-        oring_torus(axle_mean_r, axle_tube_r, fn);
     else
         assert(false, str("silicone_ring_molds: unknown part '", part, "'"));
 
     echo(str("MOLD: two-part pressed O-ring mold, ", ring_count, " station(s). Each casts one pipe-seal O-ring ",
              seal_id, " ID x ", seal_cs, " CS (", seal_od, " OD; squeeze ", seal_squeeze * 100,
              " % in the Ø", p_ctrl_pipe_id(), " pipe, stretch ", seal_stretch * 100,
-             " % on the Ø", p_cap_seal_groove_root_d(), " groove root) and one axle O-ring ",
-             p_axle_oring_id(), " ID x ", p_axle_oring_cs(), " CS. One turtle needs 3 seal + 1 axle. ",
+             " % on the Ø", p_cap_seal_groove_root_d(), " groove root). One turtle needs 3; the axle O-ring (",
+             p_axle_oring_id(), " ID x ", p_axle_oring_cs(), " CS NBR) is bought. ",
              "Print layout ", layout_x, " x ", layout_y, " mm; 3 pegs (bottom) + 3 holes (top) align the halves."));
 }
 // [bundle] end   <../../lib/silicone_ring_mold.scad>

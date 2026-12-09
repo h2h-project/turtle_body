@@ -26,9 +26,26 @@
         "tests/baseline/*.json",
         "Full_Turtle_v1.2.scad",
         "scads_v1.2/",
-        "stls_v1.2/"
+        "stls_v1.2/",
+        "lib/params.scad",
+        "lib/util.scad",
+        "lib/hugger.scad",
+        "lib/sail_frame.scad",
+        "lib/sail_shaft.scad",
+        "lib/control_cap.scad",
+        "lib/control_tower.scad",
+        "lib/wood_control_cap.scad",
+        "lib/silicone_ring_mold.scad",
+        "src/Full_Turtle.scad",
+        "src/components/Hugger.scad",
+        "src/components/Turtle_Sail_Apparatus.scad",
+        "src/components/Sail_Shaft.scad",
+        "src/components/Control_Tower_Cap.scad",
+        "src/components/Silicone_Ring_Mold.scad",
+        "sim/turtle_sim/geometry.py",
+        "turtle_body_full_inventory_8.0.0.svg"
       ],
-      "reason": "Turtle v1.2 started (user, 2026-12-09): v1.1 frozen at tag turtle-v1.1; outputs renamed Full_Turtle_v1.2.scad, scads_v1.2/, stls_v1.2/. Major bump for the planned interface break (control cage retired, sail frame reworked, Hugger added, from sandbox/control_tower_sail_sandbox.scad). This entry is the rename only: geometry unchanged."
+      "reason": "Turtle v1.2 started (user, 2026-12-09): v1.1 frozen at tag turtle-v1.1; outputs renamed Full_Turtle_v1.2.scad, scads_v1.2/, stls_v1.2/. Major bump for the planned interface break (control cage retired, sail frame reworked, Hugger added, from sandbox/control_tower_sail_sandbox.scad). This entry is the rename only: geometry unchanged. Then the cage-less top, ported from the sandbox: control cage retired (files still build, not used or exported); master cap disk 93 (4 mm lip) and roof 7 (plug keeps 5), shaft gland for a bought NBR 5 x 1.5 O-ring; 100 mm Ø5 axle with a bought flange coupling under the crossbar connector, PTFE washer on the cap face and a lower collar under the roof; sail frame reworked (connector on top bridging the cap, halves below, sail battens at r 74.5, rails run in to the Hugger, two 45 deg braces, screw eyes + tie cord at the tips, all-M3 joints with a pairwise screw-clash assert); new printed Hugger (Ø90 bore lined with UHMW tape in a 10 x 0.2 groove, four lugs, M3 + captive nut each); the frame's low end follows p_ctrl_cap_face_above_eco() (188) and the full turtle asserts it. Mold no longer casts an axle O-ring. Inventory: NB/ST/CE retired, SF-BX (brace) added. Not built, fitted or tested."
     },
     {
       "version": "7.15.0",
