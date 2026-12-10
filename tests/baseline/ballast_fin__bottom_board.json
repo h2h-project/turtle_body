@@ -1,7 +1,7 @@
 {
   "target": "ballast_fin",
   "render": "bottom_board",
-  "source": "scads_v1.1/Turtle_Bottom_Ballast_Fin.scad",
+  "source": "scads_v1.2/Turtle_Bottom_Ballast_Fin.scad",
   "defines": {
     "part": "bottom_board"
   },
@@ -16,12 +16,12 @@
     ],
     "max": [
       318.0,
-      93.0,
+      95.0,
       12.0
     ],
     "size": [
       318.0,
-      93.0,
+      95.0,
       12.0
     ],
     "tris": 100

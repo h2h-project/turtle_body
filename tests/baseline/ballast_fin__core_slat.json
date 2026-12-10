@@ -1,7 +1,7 @@
 {
   "target": "ballast_fin",
   "render": "core_slat",
-  "source": "scads_v1.1/Turtle_Bottom_Ballast_Fin.scad",
+  "source": "scads_v1.2/Turtle_Bottom_Ballast_Fin.scad",
   "defines": {
     "part": "core_slat"
   },

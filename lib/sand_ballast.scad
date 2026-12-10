@@ -28,12 +28,12 @@ use <params.scad>
 use <ballast_fin.scad>
 
 // ---- physical inputs ----------------------------------------------------
-function sb_wall_t()          = 3.0;   // side walls; v6.7.6: 0.4 (one extrusion line) -> 3
-function sb_floor_t()         = 3.0;   // tray floor (perpendicular, also on both end chamfers); v6.7.7: 0.4 -> 3
-function sb_lid_t()           = 3.0;   // lid plate (flat since v6.7.3); v6.7.7: 0.4 -> 3
+function sb_wall_t()          = 2.0;   // side walls; v6.7.6: 0.4 (one extrusion line) -> 3; v7.7.2: 3 -> 2
+function sb_floor_t()         = 2.0;   // tray floor (perpendicular, also on both end chamfers); v6.7.7: 0.4 -> 3; v7.7.2: 3 -> 2
+function sb_lid_t()           = 2.0;   // lid plate (flat since v6.7.3); v6.7.7: 0.4 -> 3; v7.7.2: 3 -> 2
 function sb_front_overhang()  = 47.5;  // past the bottle's fin-side edge; v6.7.5: 60 -> 47.5 (print-bed fit), = back
 function sb_back_overhang()   = 47.5;  // past the board's back edge (Y = board width); v6.7.5: 60 -> 47.5 (print-bed fit)
-function sb_side_clear()      = 0.5;   // per side, to each green core slat face
+function sb_side_clear()      = 1.0;   // per side, to each green core slat face; v7.7.2: 0.5 -> 1.5; v7.7.3: 1.5 -> 1
 function sb_fin_clear()       = 0.5;   // per side, slot wall to the yellow fin
 function sb_fin_end_clear()   = 1.0;   // slot root past the fin's inner end
 function sb_vert_clear()      = 0.5;   // total, box height below the bottle base

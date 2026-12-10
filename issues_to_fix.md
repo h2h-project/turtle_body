@@ -17,6 +17,35 @@ physical / interface checks, an external hookup, and an STL release.
 
 ---
 
+## V12 — Turtle v1.2 cage-less top: open physical checks (added 2026-12-09)  — P1
+
+Ported from `sandbox/control_tower_sail_sandbox.scad` in v8.0.0. Nothing below is
+built, fitted or tested.
+
+- **V12-1 Hugger gap.** 2.42 mm radial running gap at the *nominal* Ø85 pipe. Caliper
+  the real pipe OD (and ovality) before printing; the bore stays Ø90 by user decision.
+- **V12-2 UHMW tape.** Wear, adhesion in the 0.2 mm groove, and whether the butt joint
+  catches when the ring rubs.
+- **V12-3 Hugger above the Ecojoiner.** Only `p_hugger_eco_clearance()` = 3 mm, set from
+  `p_ctrl_cap_face_above_eco()` (188). A real bottle/plug seating that differs (CLAUDE.md
+  §13: the bottle mock-ups seat on `port_height`, not the ring stop) eats it.
+- **V12-4 End-grain screws.** The tip screw eyes and the top-bar M3 go into end grain of
+  12 mm stock: glue them, and check pull-out under cord tension.
+- **V12-5 Bought axle hardware.** Flange coupling (Ø22 × 3, hub Ø10 × 9, PCD 16), PTFE
+  washer 5 × 22 × 1, lower collar Ø10 × 7 and the NBR 5 × 1.5 O-ring are typical listing
+  sizes. Measure the parts you buy and update `p_flange_*()` / `p_ptfe_washer_*()` /
+  `p_lower_collar_*()` / `p_axle_oring_*()`.
+- **V12-6 Axle seal.** 15 % squeeze on a 1.5 CS ring in the Ø7.7 gland: friction against
+  the servo/sail torque and leakage both need a bench test.
+- **V12-7 Mesh baseline.** `tests/expected_bounds.json` still holds the v1.1 bounds for
+  `full_turtle`, `top_sail`, `sail_apparatus`, `control_cap`, `control_tower`,
+  `sail_shaft`, `silicone_ring_mold`, and has no `hugger` entry. The maintainer should run
+  `build/test.py` and re-record with `build/baseline.py`, with a note on each.
+- **V12-8 Website.** The HopeTurtles.org sails generator still emits the v1.1 frame
+  (cage constants, non-sail battens, C pieces, strengtheners) until the v1.2 sync.
+
+---
+
 ## CH-2 — Verify rotating-assembly retention (physical + inspection)  — P2
 
 `hope_turtle_sail_apparatus` still has no modelled axial lock. A hex fit

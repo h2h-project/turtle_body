@@ -20,7 +20,7 @@ codes live in INVENTORY below -- edit the `code` fields to change them.
 Output (<version> = VERSION.json "version", e.g. 6.6.0):
   * turtle_body/turtle_body_full_inventory_<version>.svg. Older
     turtle_body_full_inventory*.svg files in the repo root are removed, so only
-    the current version remains, like stls_v1.1/.
+    the current version remains, like stls_v1.2/.
   * the same file copied into the turtle_labels repository root, where label
     artwork is designed against it. Older versions there are left alone. The
     labels checkout is --labels-dir, else $TURTLE_LABELS_DIR, else
@@ -95,8 +95,6 @@ INVENTORY = [
                  source=("wrapper", RF, {"part": "shaft"})),
             dict(name="Solar crossbar", code="SOL", qty=1, fill="#e06a5a",
                  source=("wrapper", RF, {"part": "solar_holder"})),
-            dict(name="Front solar holder", code="FSOL", qty=1, fill="#f2875a",
-                 source=("wrapper", RF, {"part": "front_solar_holder"})),
         ],
     },
     {
@@ -130,18 +128,14 @@ INVENTORY = [
             dict(name="Crossbar half", code="CH", qty=2, fill="#a8807e",
                  source=("wrapper", SF, {"part": "top_bar_half"})),
             dict(name="Crossbar connector", code="CC", qty=1, fill="#8a5f5f",
-                 note="M3 side pilot not visible from the top",
+                 note="hub bore (underside) and hex-key side hole not visible from the top",
                  source=("wrapper", SF, {"part": "top_bar_connector"})),
             dict(name="Sail batten", code="SB", qty=2, fill="#d9b98c",
                  source=("wrapper", SF, {"part": "sail_batten"})),
-            dict(name="Non-sail batten", code="NB", qty=2, fill="#e6cfa8",
-                 source=("wrapper", SF, {"part": "non_sail_batten"})),
             dict(name="Bottom rail", code="BR", qty=2, fill="#a8807e", pieces_in_render=2,
                  source=("wrapper", SF, {"part": "bottom_bars", "show_hardware": False})),
-            dict(name="Joint strengthener", code="ST", qty=2, fill="#7fe07a", pieces_in_render=2,
-                 source=("wrapper", SF, {"part": "strengtheners", "show_hardware": False})),
-            dict(name="C end piece", code="CE", qty=2, fill="#ff9442", pieces_in_render=2,
-                 source=("wrapper", SF, {"part": "c_end_pieces", "show_hardware": False})),
+            dict(name="Brace", code="BX", qty=2, fill="#d99e4c", pieces_in_render=2,
+                 source=("wrapper", SF, {"part": "braces", "show_hardware": False})),
         ],
     },
 ]

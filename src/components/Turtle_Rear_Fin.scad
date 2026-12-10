@@ -1,8 +1,9 @@
 /*
  Hope Turtle rear fin. Units: mm. License: CERN-OHL-S-2.0.
- Five wooden pieces: yellow fin, two green bottle-holder shafts, red solar
- crossbar (panel rear edge) and the orange-red front solar holder (panel
- front edge, straddles the upper shaft; v7.3.0). Panel + bottle are F5 reference only, excluded from F6/STL.
+ Four wooden pieces: yellow fin, two green bottle-holder shafts and the red
+ solar crossbar. v7.9.0: the panel is centred on the crossbar and held by two
+ M3s through its long-side centre holes (the v7.3.0 front solar holder is
+ gone). Panel + bottle are F5 reference only, excluded from F6/STL.
  Shaft length 334. Slot openings 12.2 mm (0.2 mm TOTAL, centred).
  TB-07: green-slat mounting hole is 103 mm from the shaft front, matching
  the assembled Turtle (was a fixed 50 mm).
@@ -17,7 +18,7 @@ solar_slot_clearance = 0.2;
 exploded = 0;
 
 /* [Display] */
-part = "assembly"; // [assembly,fin,solar_holder,front_solar_holder,shaft]
+part = "assembly"; // [assembly,fin,solar_holder,shaft]
 show_solar_panel = true;   // F5 reference only, excluded from F6/STL
 show_bottle_mockup = false; // reserved
 enable_color_coding = true; // wooden parts; false = the rear fin's own shades of brown
@@ -29,11 +30,15 @@ use <../../lib/rear_fin.scad>
 use <../../lib/params.scad>
 
 module _panel_reference() {
-    // width -> Y, height/length -> X, thickness -> Z; extends forward from the crossbar
-    x0 = rf_solar_notch_x0() + p_wood_t() - p_solar_panel_h();
-    color([0.05, 0.16, 0.4, 0.65])
-        translate([x0, -p_solar_panel_w() / 2, rf_fin_height()])
+    // width -> Y, height/length -> X, thickness -> Z; centred on the crossbar
+    // (v7.9.0), tilted front-down (v7.10.0)
+    color([0.05, 0.16, 0.4, 0.65]) rf_panel_frame() difference() {
+        translate([-p_solar_panel_h() / 2, -p_solar_panel_w() / 2, 0])
             cube([p_solar_panel_h(), p_solar_panel_w(), p_solar_panel_t()]);
+        for (y = [-1, 1])
+            translate([0, y * rf_panel_hole_y(), -1])
+                cylinder(d = 3.2, h = p_solar_panel_t() + 2, $fn = 16);
+    }
 }
 
 if (part == "assembly") {
@@ -48,9 +53,6 @@ if (part == "assembly") {
 } else if (part == "solar_holder") {
     solar_panel_holder(solar_clear = solar_slot_clearance, fn = fn,
                        colored = enable_color_coding);
-} else if (part == "front_solar_holder") {
-    front_solar_panel_holder(solar_clear = solar_slot_clearance, fn = fn,
-                             colored = enable_color_coding);
 } else if (part == "shaft") {
     bottle_holder_shaft(half_lap = half_lap_clearance, fn = fn,
                         colored = enable_color_coding);

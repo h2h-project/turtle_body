@@ -1,0 +1,37 @@
+{
+  "target": "control_board",
+  "render": "pair",
+  "source": "scads_v1.2/Control_Board.scad",
+  "defines": {
+    "part": "pair"
+  },
+  "returncode": 0,
+  "timed_out": false,
+  "seconds": 2.5,
+  "bounds": {
+    "min": [
+      -17.0,
+      -36.0,
+      0.0
+    ],
+    "max": [
+      17.0,
+      36.0,
+      200.0
+    ],
+    "size": [
+      34.0,
+      72.0,
+      200.0
+    ],
+    "tris": 3488
+  },
+  "warnings": [],
+  "errors": [],
+  "echoes": [
+    "ECHO: \"BOARD: NOTE -- only 1.12614 mm of the 6 mm envelope left outside the M3 holes at the outer face.\"",
+    "ECHO: \"BOARD: 72 x 200 x 6 envelope, inner face 17 mm off the pipe axis; edges curved to r 40 (\u00d881 bore less 0.5): full 72 wide at the inner face, 65.4523 at the outer face, up to 2.72002 mm off the corners.\"",
+    "ECHO: \"BOARD: 72 x 200 x 6 envelope, inner face 5 mm off the pipe axis; fits the bore uncut.\"",
+    "ECHO: \"WOOD SPACER: 71 x 22 x 12 mm (12 mm stock), corners r6, M3 \u00d83.2 at Y \u00b130, 6 up, USB-C \u00d811 through.\""
+  ]
+}

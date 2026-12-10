@@ -1,7 +1,7 @@
 {
   "target": "control_cage",
   "render": "upright",
-  "source": "scads_v1.1/Bottle_Control_Cage.scad",
+  "source": "scads_v1.2/Control_Tower_Cage.scad",
   "defines": {
     "part": "upright"
   },

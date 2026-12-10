@@ -1,30 +1,30 @@
 {
   "target": "full_turtle",
   "render": "core",
-  "source": "Full_Turtle_v1.1.scad",
+  "source": "Full_Turtle_v1.2.scad",
   "defines": {
     "assembly_view": "core"
   },
   "returncode": 0,
   "timed_out": false,
-  "seconds": 88.8,
+  "seconds": 42.3,
   "bounds": {
     "min": [
-      -297.0,
+      -299.0,
       -322.0,
       -474.0
     ],
     "max": [
-      593.0,
+      685.3224,
       382.0,
-      88.0
+      96.9858
     ],
     "size": [
-      890.0,
+      984.3224,
       704.0,
-      562.0
+      570.9858
     ],
-    "tris": 52194
+    "tris": 46594
   },
   "warnings": [
     "WARNING: Object may not be a valid 2-manifold and may need repair!"
@@ -59,8 +59,9 @@
     "ECHO: \"Rectangle count = 3\"",
     "ECHO: \"Final Key count = 4\"",
     "ECHO: \"Little John count across 3 rectangles = 6\"",
-    "ECHO: \"M5 clamp bolts = 24 (2 per Little/Master John port end); acorn-capped except where a fin/ballast slat fills the port\"",
-    "ECHO: \"ECOJOINER M5 clamp: black M5x\", 30, \" cap screws, 2 per John end at +-\", 18, \" | bite hole d = \", 5.2, \" | port gap = \", 12, \" | acorn reach = \", 16.0527, \" | head stand-off = \", 4.94733, \" | fin/ballast ports: tip past slat = \", 4.05267, \", head stand-off = \", 1.94733",
+    "ECHO: \"M5 clamp bolts = 12 (1 centred per Little/Master John port end); acorn-capped except where a fin/ballast slat fills the port | M5 collar-lock bolts = 12 (bare)\"",
+    "ECHO: \"ECOJOINER M5 clamp: black M5x\", 25, \" cap screw, 1 per John end, centred\", \" | bite hole d = \", 5.2, \" | port gap = \", 12, \" | acorn reach = \", 12, \" | head stand-off = \", 4, \" | fin/ballast ports: tip past slat = \", 0, \", head stand-off = \", 1",
+    "ECHO: \"ECOJOINER M5 collar lock: black M5x\", 55, \" cap screw, 1 per John end, centred, \", 77, \" mm from the John end (neck \", 76, \"..\", 81, \")\", \" | reach to neck = \", 40, \" | tip = \", 39.5, \" | ring overlap = \", 2.5, \" | head stand-off = \", 3.5",
     "ECHO: \"Final Key length = \", 132, \" mm\"",
     "ECHO: \"Final Key width = \", 24, \" mm\"",
     "ECHO: \"Final Key thickness = \", 12, \" mm\"",
@@ -68,6 +69,7 @@
     "ECHO: \"Final Key Z offset = \", 36, \" mm\"",
     "ECHO: \"Long John count = 2\"",
     "ECHO: \"Little John count = 2\"",
+    "ECHO: \"Collar lock axis, bottle-local Z = \", 281, \" | mock-up neck = \", 282, \"..\", 287, \" | mock-up seated deeper than the ring stop by \", 2, \" mm\"",
     "ECHO: \"Ordinary Ecojoiner bottles shown = 5\"",
     "ECHO: \"Integrated sail-apparatus bottles shown = 1\"",
     "ECHO: \"Total Hope Turtle bottle count = 6\"",
@@ -80,7 +82,7 @@
     "ECHO: \"Verified ballast bottle insertion relative to outer face = \", 101, \" mm\"",
     "ECHO: \"Ballast added around +Y bottle\"",
     "ECHO: \"Ballast spin around bottle/port axis = \", 90, \" deg\"",
-    "ECHO: \"Through-bolted (no acorn) clamp pairs on +Y port = 2\"",
+    "ECHO: \"Through-bolted (no acorn) clamp screws on +Y port = 2\"",
     "ECHO: \"Ballast wood thickness = \", 12, \" mm\"",
     "ECHO: \"Ballast shared port_height basis = \", 84, \" mm\"",
     "ECHO: \"Ballast green slat centre spacing = \", 96, \" mm\"",
@@ -93,13 +95,13 @@
     "ECHO: \"Ballast M5 pair from slat top = \", 77, \" mm\"",
     "ECHO: \"John M5 pair Y = \", 191, \" mm\"",
     "ECHO: \"Ballast M5 pair after insertion Y = \", 191, \" mm\"",
-    "ECHO: \"Rear fin: yellow fin front edge abuts the +X bottle base; shaft length = \", 403, \" | hole pair from shaft front = \", 113",
-    "ECHO: \"Head fin: rear edge abuts the -X bottle base; slat length = \", 382, \" | hole pair from slat front = \", 113",
-    "ECHO: \"Rear shaft length = \", 403, \" mm\"",
-    "ECHO: \"Rear green/yellow nominal slot depth = \", 34.5, \" mm\"",
+    "ECHO: \"Rear fin: yellow fin front edge abuts the +X bottle base; shaft length = \", 406.333, \" | hole pair from shaft front = \", 114.333",
+    "ECHO: \"Head fin: rear edge abuts the -X bottle base; slat length = \", 383.333, \" | hole pair from slat front = \", 114.333",
+    "ECHO: \"Rear shaft length = \", 406.333, \" mm\"",
+    "ECHO: \"Rear green/yellow nominal slot depth = \", 35.5, \" mm\"",
     "ECHO: \"Rear green/yellow slot width = \", 12.2, \" mm\"",
     "ECHO: \"Rear solar slot width / total clearance = \", 12.2, 0.2, \" mm\"",
-    "ECHO: \"Rear panel width / height / thickness = \", 148, 223, 2.5, \" mm\"",
+    "ECHO: \"Rear panel width / height / thickness = \", 148, 220, 2, \" mm\"",
     "ECHO: \"Rear fin uses shared wood thickness = \", 12, \" mm\"",
     "ECHO: \"Rear fin uses shared bottle diameter = \", 84, \" mm\"",
     "ECHO: \"Rear fin uses shared bottle height = \", 305, \" mm\"",
@@ -109,7 +111,8 @@
     "ECHO: \"TOP SAIL cap-tip world XYZ = \", [148, 30, -13]",
     "ECHO: \"TOP SAIL bottle/cap/cage centre axis world XY = \", [148, 30]",
     "ECHO: \"BALLAST: slat w/len/t = \", 60, 360, 12, \" | inner-face gap = \", 84, \" | M5 pair from slat top = \", 77",
-    "ECHO: \"HEAD FIN: fin = \", 93, \" x \", 192, \" | slat length = \", 382, \" | hole from front = \", 113, \" | half-lap engagement = \", 24, \" | slot opening = \", 12.2",
+    "ECHO: \"HEAD FIN: fin = \", 95, \" x \", 192, \" | slat length = \", 383.333, \" | hole from front = \", 114.333, \" | half-lap engagement = \", 24, \" | slot opening = \", 12.2",
+    "ECHO: \"Ballast board inner face to bottle base = \", 26, \" mm\"",
     "ECHO: \"SHARED board thickness = \", 12, \" mm\"",
     "ECHO: \"Integrated sail board thickness = \", 12, \" mm\"",
     "ECHO: \"SHARED bottle diameter = \", 84, \" mm\"",

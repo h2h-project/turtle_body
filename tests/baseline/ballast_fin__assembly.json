@@ -1,7 +1,7 @@
 {
   "target": "ballast_fin",
   "render": "assembly",
-  "source": "scads_v1.1/Turtle_Bottom_Ballast_Fin.scad",
+  "source": "scads_v1.2/Turtle_Bottom_Ballast_Fin.scad",
   "defines": {
     "part": "assembly"
   },
@@ -16,15 +16,15 @@
     ],
     "max": [
       318.0,
-      93.0,
+      95.0,
       360.0
     ],
     "size": [
       318.0,
-      261.0,
+      263.0,
       360.0
     ],
-    "tris": 584
+    "tris": 640
   },
   "warnings": [
     "WARNING: Object may not be a valid 2-manifold and may need repair!"

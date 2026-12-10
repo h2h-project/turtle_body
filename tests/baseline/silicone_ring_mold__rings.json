@@ -1,13 +1,13 @@
 {
   "target": "silicone_ring_mold",
   "render": "rings",
-  "source": "scads_v1.1/Silicone_Ring_Mold.scad",
+  "source": "scads_v1.2/Silicone_Ring_Mold.scad",
   "defines": {
     "part": "rings"
   },
   "returncode": 0,
   "timed_out": false,
-  "seconds": 17.2,
+  "seconds": 54.4,
   "bounds": {
     "min": [
       8.0,
@@ -15,20 +15,20 @@
       0.0
     ],
     "max": [
-      187.5,
-      85.75,
-      2.6
+      192.0,
+      88.0,
+      3.0
     ],
     "size": [
-      179.5,
-      77.75,
-      2.6
+      184.0,
+      80.0,
+      3.0
     ],
-    "tris": 61440
+    "tris": 115200
   },
   "warnings": [],
   "errors": [],
   "echoes": [
-    "ECHO: \"MOLD: two-part pressed, plates printed side by side. Flat ring AS-CAST ID/OD/axial = \", 57.75, 77.75, 2.6, \" x \", 2, \"; mates to groove root dia \", 77, \" (elasticity_reduction \", 0.25, \")\", \"; one centre O-ring per ring (x \", 2, \"), ID/OD/CS = \", 8, 12, 2, \" (ID tied to axle round dia \", 8, \"). 3 pegs (bottom) + 3 holes (top) align the halves.\""
+    "ECHO: \"MOLD: two-part pressed O-ring mold, 2 station(s). Each casts one pipe-seal O-ring 74 ID x 3 CS (80 OD; squeeze 20 % in the \u00d881 pipe, stretch 2.97297 % on the \u00d876.2 groove root) and one axle O-ring 5 ID x 2 CS. One turtle needs 3 seal + 1 axle. Print layout 200 x 212 mm; 3 pegs (bottom) + 3 holes (top) align the halves.\""
   ]
 }

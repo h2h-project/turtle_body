@@ -1,7 +1,7 @@
 {
   "target": "rear_fin",
   "render": "assembly",
-  "source": "scads_v1.1/Turtle_Rear_Fin.scad",
+  "source": "scads_v1.2/Turtle_Rear_Fin.scad",
   "defines": {
     "part": "assembly",
     "show_solar_panel": false,
@@ -9,28 +9,29 @@
   },
   "returncode": 0,
   "timed_out": false,
-  "seconds": 0.2,
+  "seconds": 4.7,
   "bounds": {
     "min": [
-      -334.0,
+      -335.3333,
       -74.0,
       0.0
     ],
     "max": [
-      93.0,
+      95.0,
       74.0,
-      252.0
+      321.6321
     ],
     "size": [
-      427.0,
+      430.3333,
       148.0,
-      252.0
+      321.6321
     ],
-    "tris": 438
+    "tris": 7350
   },
   "warnings": [],
   "errors": [],
   "echoes": [
-    "ECHO: \"REAR FIN: shaft length = \", 403, \" | hole from front (TB-07) = \", 113, \" | slot opening = \", 12.2"
+    "ECHO: \"REAR FIN: shaft length = \", 406.333, \" | hole from front (TB-07) = \", 114.333, \" | slot opening = \", 12.2",
+    "ECHO: \"REAR FIN: solar crossbar h = \", 85, \" | fin h = \", 301, \" | panel centred at X = \", 77, \" (\", -27.6989, \" .. \", 192.301, \") | panel M3 x \", 12, \" at Y = +-\", 69, \", pilot \", 12, \" deep\""
   ]
 }

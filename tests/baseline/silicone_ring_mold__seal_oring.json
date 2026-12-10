@@ -1,0 +1,34 @@
+{
+  "target": "silicone_ring_mold",
+  "render": "seal_oring",
+  "source": "scads_v1.2/Silicone_Ring_Mold.scad",
+  "defines": {
+    "part": "seal_oring"
+  },
+  "returncode": 0,
+  "timed_out": false,
+  "seconds": 0.0,
+  "bounds": {
+    "min": [
+      -40.0,
+      -40.0,
+      -1.5
+    ],
+    "max": [
+      40.0,
+      40.0,
+      1.5
+    ],
+    "size": [
+      80.0,
+      80.0,
+      3.0
+    ],
+    "tris": 28800
+  },
+  "warnings": [],
+  "errors": [],
+  "echoes": [
+    "ECHO: \"MOLD: two-part pressed O-ring mold, 2 station(s). Each casts one pipe-seal O-ring 74 ID x 3 CS (80 OD; squeeze 20 % in the \u00d881 pipe, stretch 2.97297 % on the \u00d876.2 groove root) and one axle O-ring 5 ID x 2 CS. One turtle needs 3 seal + 1 axle. Print layout 200 x 212 mm; 3 pegs (bottom) + 3 holes (top) align the halves.\""
+  ]
+}

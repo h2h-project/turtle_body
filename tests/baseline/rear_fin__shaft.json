@@ -1,7 +1,7 @@
 {
   "target": "rear_fin",
   "render": "shaft",
-  "source": "scads_v1.1/Turtle_Rear_Fin.scad",
+  "source": "scads_v1.2/Turtle_Rear_Fin.scad",
   "defines": {
     "part": "shaft"
   },
@@ -10,17 +10,17 @@
   "seconds": 0.1,
   "bounds": {
     "min": [
-      -334.0,
+      -335.3333,
       -30.0,
       0.0
     ],
     "max": [
-      69.0,
+      71.0,
       30.0,
       12.0
     ],
     "size": [
-      403.0,
+      406.3333,
       60.0,
       12.0
     ],

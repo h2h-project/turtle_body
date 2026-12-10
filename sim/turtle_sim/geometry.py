@@ -19,8 +19,8 @@ COMPONENTS = {
     'rear_fin': ('Rear engraved fin', 'uniform'),
     'rear_support': ('Rear supports, panel and screws', 'mixed'),
     'ballast_frame': ('Ballast frame, fin and hardware', 'mixed'),
-    'control_housing': ('Cut control bottle, cap and buttons', 'housing'),
-    'sail_unit': ('Sail, frame, cage and shaft', 'mixed'),
+    'control_housing': ('Control tower, cap and buttons', 'housing'),
+    'sail_unit': ('Sail frame, Hugger, axle and flange', 'mixed'),
 }
 # Optional printed sand ballast container (lib/sand_ballast.scad). Not a
 # weighed component group: its mass comes from the section 05 choice (empty /

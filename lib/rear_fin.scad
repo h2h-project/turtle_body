@@ -1,12 +1,13 @@
 // ==========================================================================
 //  Turtle Body -- rear fin + solar-panel support  (lib module)
 // --------------------------------------------------------------------------
-//  One yellow vertical fin, two green bottle-holder shafts, one red solar
-//  crossbar, plus (v7.3.0) an orange-red front solar holder under the
-//  panel's front edge, straddling the upper shaft. In the standalone the panel + bottle are %-reference only and
-//  excluded from F6/STL. See CLAUDE.md s11.
+//  One yellow vertical fin, two green bottle-holder shafts and one red solar
+//  crossbar. v7.9.0: the panel is centred on the crossbar and screwed down
+//  through its two long-side centre holes (the v7.3.0-v7.8.0 front solar
+//  holder is gone). In the standalone the panel + bottle are %-reference only
+//  and excluded from F6/STL. See CLAUDE.md s11.
 //
-//  Shaft length = 305 + (2/3)(93-24) - 17 + 69 = 403 (v5.3.0: + the fin
+//  Shaft length = 305 + (2/3)(95-24) - 17 + 71 = 406.3 at Ø84/95 board (was 403 at 93) (v5.3.0: + the fin
 //  overlap, so the bottle base abuts the fin's front edge at X = 0; v5.7.0:
 //  the fin is one board wide, so that overlap is 93 - 24 = 69, was 84).
 //  Half-lap and solar-joint clearances are 0.2 mm TOTAL, centred on the
@@ -23,39 +24,73 @@ use <util.scad>
 use <fin_ruler.scad>
 
 function rf_t()             = p_wood_t();
-function rf_fin_width()     = p_fin_board_w();   // 93 -- one board wide (v5.7.0; was +15 mm tab = 108)
-function rf_fin_height()    = 3 * p_bottle_d();                                  // 246
+function rf_fin_width()     = p_fin_board_w();   // 95 -- one board wide (v5.7.0; was +15 mm tab = 108)
+// v7.8.0: the fin top follows the (now full-board) solar holder so the panel
+// rests on fin + holder in one plane. The shafts keep their old datum,
+// 3d - 3t (the pre-v7.8.0 fin top less the old 3t holder).
+// v7.10.0: the panel plane is tilted (rf_panel_z_at()); rf_fin_height() is
+// now its height over the red crossbar's centre line (the pivot). The fin
+// top is cut to that plane: since v7.13.0 higher at its front edge (toward
+// the body), lower at its rear -- the panel's rear edge is lowest.
+function rf_fin_height()    = rf_upper_shaft_z0() + rf_solar_holder_h();          // 311 (252 before v7.8.0)
 function rf_diag()          = (2/3) * p_bottle_d();                              // 54.667
 function rf_shaft_length()  = p_rear_shaft_len();                               // 403 (418 v5.3.0-v5.6.0)
 function rf_shaft_width()   = p_rear_shaft_width();                             // 60 (== John height)
 function rf_solar_holder_len() = p_solar_panel_w();                            // 148
-function rf_solar_holder_h()   = 3 * rf_t();                                    // 36
-function rf_solar_chamfer()    = 1.5 * rf_t();                                  // 18
-function rf_solar_slot_depth() = rf_solar_holder_h() / 2;                       // 18
-function rf_solar_notch_x0()   = rf_fin_width() - 2 * rf_t();                    // 69 == p_rear_shaft_rear_x()
-function rf_shaft_rear_x()     = rf_solar_notch_x0();                            // 69
+function rf_solar_holder_h()   = p_solar_holder_h();                            // 85 (95 v7.8.0-v7.10.2, 3t = 36 before)
+// v7.10.2: T profile -- band under the panel + stem around the fin slot.
+// Height of the band's underside, and the stem's half-width.
+function rf_solar_band_z()     = rf_solar_holder_h() - p_solar_holder_band_h();    // 71
+function rf_solar_stem_half(clear) = (rf_t() + clear) / 2 + p_solar_holder_stem_margin(); // 30.1
+function rf_solar_slot_depth() = rf_solar_holder_h() / 2;                       // 47.5
+function rf_solar_notch_x0()   = rf_fin_width() - 2 * rf_t();                    // 71 == p_rear_shaft_rear_x()
+function rf_shaft_rear_x()     = rf_solar_notch_x0();                            // 71
 function rf_shaft_front_x()    = rf_shaft_rear_x() - rf_shaft_length();
 function rf_joint_meet_x()     = rf_shaft_rear_x() / 2;
-function rf_upper_shaft_z0()   = rf_fin_height() - 3 * rf_t();
-function rf_lower_shaft_z0()   = rf_upper_shaft_z0() - p_bottle_d() - rf_t();
+function rf_upper_shaft_z0()   = 3 * p_bottle_d() - 3 * rf_t();                  // 216, unchanged by v7.8.0
+// v7.11.1: the shafts clamp the bottle at the PORT height (bottle + the
+// builder's connection fit), flush with the Little Johns they bolt to -- the
+// website generator's rule, lifted here. Equal to p_bottle_d() at defaults.
+function rf_lower_shaft_z0()   = rf_upper_shaft_z0() - p_port_height() - rf_t();
 function rf_solar_meet_z()     = rf_upper_shaft_z0() + rf_solar_slot_depth();
 
-// ---- front solar holder (v7.3.0) ----
-// Same 148 x 3t x t board as the red crossbar, under the panel's FRONT edge
-// (front face flush with it, as the crossbar's rear face is flush with the
-// panel's rear edge). Its bottom notch straddles the upper shaft: shaft width
-// + the fit clearance (total, centred) wide, t + clearance/2 deep, leaving a
-// 2t bridge between the shaft top and the panel.
-function rf_panel_front_x()    = rf_solar_notch_x0() + rf_t() - p_solar_panel_h();   // -142
-function rf_front_holder_x0()  = rf_panel_front_x();
-function rf_front_holder_cx()  = rf_front_holder_x0() + rf_t() / 2;                 // -136
-function rf_front_holder_notch_w(clear) = rf_shaft_width() + clear;                 // 60.2
-function rf_front_holder_notch_h(clear) = rf_t() + clear / 2;                       // 12.1
-function rf_panel_m3_y()       = p_solar_panel_w() / 2 - p_solar_panel_m3_inset();  // 66
-// distance from the shaft FRONT to the holder-screw pilots (centre)
-function rf_front_pilot_from_front() = rf_front_holder_cx() - rf_shaft_front_x();   // 198
+// ---- solar panel (v7.9.0: centred on the red crossbar) ----
+// The panel's centre line (its two long-side mounting holes) sits over the
+// red crossbar's centre; it overhangs equally fore and aft.
+function rf_panel_cx()         = rf_solar_notch_x0() + rf_t() / 2;                   // 77 (crossbar centre = tilt pivot)
+function rf_panel_hole_y()     = p_solar_panel_w() / 2 - p_solar_panel_hole_inset(); // 69
+function rf_panel_pilot_depth() = p_solar_panel_screw_len() - p_solar_panel_t() + 2; // 15.5
+// v7.10.0 tilt: panel underside plane. rf_panel_tilt() is the SIGNED slope
+// angle, positive rising toward +X (aft). v7.13.0: p_solar_panel_tilt_dir()
+// = -1, so it falls toward the rear (-15) and the panel faces away from the
+// sails; +1 restores the v7.10.0 front-down tilt.
+function rf_panel_tilt()       = p_solar_panel_tilt_dir() * p_solar_panel_tilt();   // -15
+function rf_panel_z_at(x)      = rf_fin_height() + (x - rf_panel_cx()) * tan(rf_panel_tilt());
+// The screws are square to the panel, so they lean 15 deg inside the 12 mm
+// crossbar. The hole line is set off the crossbar centre by half the pilot's
+// horizontal drift (aft of it when the rear is low), so each pilot crosses
+// the centre at mid-depth.
+function rf_panel_pilot_drift() = rf_panel_pilot_depth() * sin(rf_panel_tilt());    // -3.1 (signed; M3 x 12 pilot)
+function rf_panel_hole_x()     = rf_panel_cx() - rf_panel_pilot_drift() / 2;        // 78.6 (75.4 front-down)
+function rf_panel_x0()         = rf_panel_hole_x() - p_solar_panel_h() / 2 * cos(rf_panel_tilt()); // front edge (plan)
+function rf_fin_top_front()    = rf_panel_z_at(0);                                   // 321.6 (280.4 front-down)
+function rf_fin_top_rear()     = rf_panel_z_at(rf_fin_width());                      // 296.2 (305.8 front-down)
+// the fin's top over the solar slot (the slot must open through it)
+function rf_fin_top_at_slot(clear = 0) =
+    max(rf_panel_z_at(rf_solar_notch_x0() - clear / 2),
+        rf_panel_z_at(rf_solar_notch_x0() + rf_t() + clear / 2));
+// the panel's lowest edge, whichever end it is (plan X, and height)
+function rf_panel_x1()         = rf_panel_x0() + p_solar_panel_h() * cos(rf_panel_tilt()); // rear edge (plan)
+function rf_panel_low_z()      = min(rf_panel_z_at(rf_panel_x0()), rf_panel_z_at(rf_panel_x1()));
 
-function rf_ruler_zero() = rf_lower_shaft_z0() + rf_t() + p_bottle_d()/2;
+// Place children in the panel's own frame: origin on its underside at the
+// middle of its hole line, X along the panel (aft), Z normal to it (up).
+module rf_panel_frame() {
+    translate([rf_panel_hole_x(), 0, rf_panel_z_at(rf_panel_hole_x())])
+        rotate([0, -rf_panel_tilt(), 0]) children();
+}
+
+function rf_ruler_zero() = rf_lower_shaft_z0() + rf_t() + p_port_height()/2;
 
 module rf_assert_valid(half_lap, solar_clear, hole_from_front, hole_d) {
     t = rf_t();
@@ -70,32 +105,39 @@ module rf_assert_valid(half_lap, solar_clear, hole_from_front, hole_d) {
            "rear_fin: lower joint intersects the diagonal fin edge.");
     assert(rf_fin_width() > rf_diag());
     assert(solar_clear < t && rf_solar_notch_x0() > solar_clear / 2);
-    assert(2 * rf_solar_chamfer() + t + solar_clear < rf_solar_holder_len(),
-           "rear_fin: panel width leaves too little red-board material beside the slot.");
+    assert(rf_solar_band_z() > rf_solar_slot_depth()
+           && 2 * rf_solar_stem_half(solar_clear) < rf_solar_holder_len(),
+           "rear_fin: solar crossbar T: slot must end below the band, stem narrower than the bar.");
     assert(hole_d > 0 && hole_d < rf_shaft_width(),
            "rear_fin: M5 hole wider than the shaft.");
     assert(hole_from_front - p_eco_lock_from_clamp() > hole_d / 2
            && rf_shaft_front_x() + hole_from_front + hole_d / 2 < 0,
            "rear_fin: shaft clamp + collar-lock holes must stay in the forward, unjointed portion.");
-    // front solar holder
-    assert(rf_front_holder_x0() > rf_shaft_front_x() + hole_from_front + p_screw_side_offset(),
-           "rear_fin: front solar holder must sit aft of the Little John the shaft bolts to.");
-    assert(rf_front_holder_x0() + t < rf_joint_meet_x() - half_lap / 2,
-           "rear_fin: front solar holder must sit forward of the shaft's half-lap slot.");
-    assert(rf_front_holder_notch_w(solar_clear) + 2 * rf_solar_chamfer() < rf_solar_holder_len(),
-           "rear_fin: front solar holder legs too narrow beside the shaft notch.");
-    assert(p_solar_front_hole_y() + p_solar_m3_cbore_d() / 2 < rf_shaft_width() / 2,
-           "rear_fin: front holder screws must land on the shaft.");
-    assert(p_solar_m3_cbore_d() < t,
-           "rear_fin: M3 counterbore wider than the holder board.");
-    assert(rf_panel_m3_y() > rf_front_holder_notch_w(solar_clear) / 2 + p_solar_m3_clear_d(),
-           "rear_fin: panel front-corner screws must land on the holder legs, not the notch.");
-    // M3 bite into the shaft: at least half the shaft, at least 1 mm short of its underside
-    let(into = p_solar_front_screw_len()
-               - (rf_solar_holder_h() - p_solar_m3_cbore_depth() - rf_front_holder_notch_h(solar_clear)))
-    assert(into >= t / 2 && into <= t - 1,
-           str("rear_fin: front holder M3 must bite into the shaft without exiting its underside (",
-               into, " mm in)."));
+    // panel centre-hole M3s (v7.9.0): land on the crossbar's top edge, clear
+    // of its ends, and the pilot stays above the bottom chamfers
+    assert(rf_panel_hole_y() + p_solar_m3_pilot_d() / 2 < rf_solar_holder_len() / 2 - 1,
+           "rear_fin: panel centre holes fall off the end of the solar crossbar.");
+    assert(rf_panel_pilot_depth() < p_solar_holder_band_h(),
+           "rear_fin: panel M3 pilot runs out of the crossbar's band.");
+    // v7.10.3 band-end cuts + inside radii
+    let(c = p_solar_holder_end_cut(), r = p_solar_holder_corner_r(),
+        arm = rf_solar_holder_len() / 2 - rf_solar_stem_half(solar_clear),
+        d = rf_solar_holder_len() / 2 - rf_panel_hole_y() - p_solar_m3_pilot_d() / 2)
+    assert(c < p_solar_holder_band_h() && c + r < arm,
+           "rear_fin: band-end cut + inside radius do not fit the band arm.")
+    assert(rf_panel_pilot_depth() * cos(rf_panel_tilt()) <= p_solar_holder_band_h() - c + d - 2,
+           str("rear_fin: panel M3 pilot comes within 2 mm of the band-end cut (pilot ",
+               rf_panel_pilot_depth(), " deep, ", d, " mm from the end)."));
+    assert(p_solar_m3_pilot_d() < t / 2,
+           "rear_fin: panel M3 pilot too wide for the crossbar edge.");
+    // tilt: the leaning pilot keeps >= 2 mm of wood each side in the crossbar
+    assert(p_solar_panel_tilt() >= 0 && p_solar_panel_tilt() < 45, "rear_fin: panel tilt out of range.");
+    assert(abs(p_solar_panel_tilt_dir()) == 1, "rear_fin: p_solar_panel_tilt_dir() must be +1 or -1.");
+    assert(abs(rf_panel_pilot_drift()) / 2 + p_solar_m3_pilot_d() / 2 <= t / 2 - 2,
+           "rear_fin: tilted panel M3 pilot breaks out of the crossbar faces.");
+    // the panel's low edge stays clear above the upper green shaft
+    assert(rf_panel_low_z() > rf_upper_shaft_z0() + t + 10,
+           "rear_fin: tilted panel's low edge comes down onto the upper shaft.");
 }
 
 module rear_fin_blank(half_lap = p_fit_clearance(), solar_clear = p_fit_clearance(),
@@ -106,16 +148,17 @@ module rear_fin_blank(half_lap = p_fit_clearance(), solar_clear = p_fit_clearanc
     // ballast fin so the two large fins read as a pair.
     wood_color([1, 0.72, 0.05], colored, p_wood_shade_fin()) rotate([90, 0, 0])
         linear_extrude(height = t, center = true, $fn = nn) difference() {
+            // v7.10.0: top edge cut to the tilted panel plane
             polygon([[0, rf_diag()], [rf_diag(), 0],
-                     [rf_fin_width(), 0], [rf_fin_width(), rf_fin_height()],
-                     [0, rf_fin_height()]]);
+                     [rf_fin_width(), 0], [rf_fin_width(), rf_fin_top_rear()],
+                     [0, rf_fin_top_front()]]);
             for (z = [rf_upper_shaft_z0(), rf_lower_shaft_z0()])
                 translate([-eps, z - half_lap / 2])
                     square([rf_joint_meet_x() + half_lap / 2 + eps, t + half_lap]);
             translate([rf_solar_notch_x0() - solar_clear / 2,
                        rf_solar_meet_z() - solar_clear / 2])
                 square([t + solar_clear,
-                        rf_fin_height() - rf_solar_meet_z() + solar_clear / 2 + eps]);
+                        rf_fin_top_at_slot(solar_clear) - rf_solar_meet_z() + solar_clear / 2 + eps]);
         }
 }
 
@@ -142,13 +185,6 @@ module bottle_holder_shaft(z0 = 0, half_lap = p_fit_clearance(),
         for (x = [hff, hff - p_eco_lock_from_clamp()])
             translate([rf_shaft_front_x() + x, 0, z0 - eps])
                 cylinder(d = hd, h = t + 2 * eps, $fn = 16);
-        // v7.3.0: M3 pilots for the front solar holder. Drilled through on
-        // BOTH shafts so the two stay interchangeable (only the upper one
-        // carries the holder).
-        for (y = [-1, 1])
-            translate([rf_shaft_front_x() + rf_front_pilot_from_front(),
-                       y * p_solar_front_hole_y(), z0 - eps])
-                cylinder(d = p_solar_m3_pilot_d(), h = t + 2 * eps, $fn = 16);
         translate([rf_joint_meet_x() - half_lap / 2, -(t + half_lap) / 2, z0 - eps])
             cube([rf_shaft_rear_x() - rf_joint_meet_x() + half_lap / 2 + eps,
                   t + half_lap, t + 2 * eps]);
@@ -159,45 +195,45 @@ module solar_panel_holder(solar_clear = p_fit_clearance(), fn = undef,
                           colored = true) {
     t = rf_t(); eps = p_eps();
     nn = fn == undef ? p_fn_wood() : fn;
-    L = rf_solar_holder_len(); H = rf_solar_holder_h(); ch = rf_solar_chamfer();
-    wood_color("red", colored, p_wood_shade_rear_fin())
-        translate([rf_solar_notch_x0(), 0, rf_upper_shaft_z0()])
-        rotate([90, 0, 90]) translate([-L / 2, 0, 0])
-            linear_extrude(height = t, $fn = nn) difference() {
-                square([L, H]);
-                polygon([[0, 0], [ch, 0], [0, ch]]);
-                polygon([[L, 0], [L - ch, 0], [L, ch]]);
-                translate([(L - t - solar_clear) / 2, -eps])
-                    square([t + solar_clear, rf_solar_slot_depth() + solar_clear / 2 + eps]);
-            }
-}
-
-// v7.3.0: holds the panel's FRONT edge. Same board as the red crossbar; its
-// bottom notch straddles the upper green shaft. Two counterbored M3
-// clearance holes run down through the 2t bridge into the shaft; the panel's
-// front-corner M3s bite into the tops of the legs.
-module front_solar_panel_holder(solar_clear = p_fit_clearance(), fn = undef,
-                                colored = true) {
-    t = rf_t(); eps = p_eps();
-    nn = fn == undef ? p_fn_wood() : fn;
-    L = rf_solar_holder_len(); H = rf_solar_holder_h(); ch = rf_solar_chamfer();
-    nw = rf_front_holder_notch_w(solar_clear); nh = rf_front_holder_notch_h(solar_clear);
-    wood_color([0.95, 0.45, 0.25], colored, p_wood_shade_rear_fin())
-        translate([rf_front_holder_x0(), 0, rf_upper_shaft_z0()]) difference() {
+    L = rf_solar_holder_len(); H = rf_solar_holder_h();
+    Ht = H + t * abs(tan(rf_panel_tilt()));       // before the top bevel
+    zt = rf_solar_band_z(); f = rf_solar_stem_half(solar_clear);
+    c = p_solar_holder_end_cut(); r = p_solar_holder_corner_r();
+    wood_color("red", colored, p_wood_shade_rear_fin()) difference() {
+        translate([rf_solar_notch_x0(), 0, rf_upper_shaft_z0()]) difference() {
             rotate([90, 0, 90]) translate([-L / 2, 0, 0])
                 linear_extrude(height = t, $fn = nn) difference() {
-                    square([L, H]);
-                    polygon([[0, 0], [ch, 0], [0, ch]]);
-                    polygon([[L, 0], [L - ch, 0], [L, ch]]);
-                    translate([(L - nw) / 2, -eps]) square([nw, nh + eps]);
+                    // v7.10.2: T -- stem around the fin slot, band on top.
+                    // v7.10.3: 45 deg cuts off the band ends' bottom corners
+                    // and a radius r in the two inside corners.
+                    union() {
+                        polygon([[L / 2 - f, 0], [L / 2 + f, 0], [L / 2 + f, zt],
+                                 [L - c, zt], [L, zt + c], [L, Ht], [0, Ht],
+                                 [0, zt + c], [c, zt], [L / 2 - f, zt]]);
+                        for (s = [-1, 1])
+                            translate([L / 2 + s * f, zt - r]) difference() {
+                                translate([s > 0 ? 0 : -r, 0]) square([r, r + eps]);
+                                translate([s * r, 0]) circle(r = r, $fn = 48);
+                            }
+                    }
+                    translate([(L - t - solar_clear) / 2, -eps])
+                        square([t + solar_clear, rf_solar_slot_depth() + solar_clear / 2 + eps]);
                 }
-            for (y = [-1, 1]) translate([t / 2, y * p_solar_front_hole_y(), 0]) {
-                translate([0, 0, nh - eps])
-                    cylinder(d = p_solar_m3_clear_d(), h = H - nh + 2 * eps, $fn = 16);
-                translate([0, 0, H - p_solar_m3_cbore_depth()])
-                    cylinder(d = p_solar_m3_cbore_d(), h = p_solar_m3_cbore_depth() + eps, $fn = 24);
-            }
+            // v7.10.0: top edge bevelled to the tilted panel plane (pivot at
+            // the crossbar centre line, rf_fin_height())
+            translate([t / 2, 0, H]) rotate([0, -rf_panel_tilt(), 0])
+                translate([-2 * t, -L, 0]) cube([4 * t, 2 * L, 2 * t]);
         }
+        rf_panel_pilots();
+    }
+}
+
+// v7.9.0 pilots for the panel's two centre-hole M3s, in the crossbar's top
+// edge; v7.10.0: square to the tilted panel. World (rear-fin local) frame.
+module rf_panel_pilots() {
+    for (y = [-1, 1])
+        rf_panel_frame() translate([0, y * rf_panel_hole_y(), -rf_panel_pilot_depth()])
+            cylinder(d = p_solar_m3_pilot_d(), h = rf_panel_pilot_depth() + p_eps(), $fn = 16);
 }
 
 module rear_fin_assembly(half_lap = p_fit_clearance(), solar_clear = p_fit_clearance(),
@@ -208,13 +244,12 @@ module rear_fin_assembly(half_lap = p_fit_clearance(), solar_clear = p_fit_clear
     translate([-exploded, 0,  exploded]) bottle_holder_shaft(rf_upper_shaft_z0(), half_lap, fn = fn, colored = colored);
     translate([-exploded, 0, -exploded]) bottle_holder_shaft(rf_lower_shaft_z0(), half_lap, fn = fn, colored = colored);
     translate([ exploded, 0,  exploded]) solar_panel_holder(solar_clear, fn, colored);
-    translate([-exploded, 0, 2 * exploded]) front_solar_panel_holder(solar_clear, fn, colored);
 
     echo("REAR FIN: shaft length = ", rf_shaft_length(),
          " | hole from front (TB-07) = ", p_rear_shaft_hole_from_front(),
          " | slot opening = ", rf_t() + half_lap);
-    echo("REAR FIN: front solar holder at X = ", rf_front_holder_x0(),
-         " | notch = ", rf_front_holder_notch_w(solar_clear), " x ", rf_front_holder_notch_h(solar_clear),
-         " | M3 pilots in shaft ", rf_front_pilot_from_front(), " from front at Y = +-",
-         p_solar_front_hole_y());
+    echo("REAR FIN: solar crossbar h = ", rf_solar_holder_h(), " | fin h = ", rf_fin_height(),
+         " | panel centred at X = ", rf_panel_cx(), " (", rf_panel_x0(), " .. ",
+         rf_panel_x0() + p_solar_panel_h(), ") | panel M3 x ", p_solar_panel_screw_len(),
+         " at Y = +-", rf_panel_hole_y(), ", pilot ", rf_panel_pilot_depth(), " deep");
 }
