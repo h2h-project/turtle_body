@@ -16,7 +16,7 @@
 //   - screw EYES in the rail and half END faces, a cord tied between them;
 //   - the SAILS fill each bay from the batten out to the tips;
 //   - all joints M3: rail -> batten (rb), batten -> Hugger lug (bl),
-//     half -> connector (hc), top bars -> batten (tb), braces; a pairwise
+//     half <-> connector (hc outboard, hci inboard of the batten), braces; a pairwise
 //     check asserts no two screw shanks come within p_sail_screw_min_gap().
 //  No non-sail battens, C end pieces or joint strengtheners (v1.1 only).
 //
@@ -51,7 +51,8 @@ function sf_batten_h(cap_above_eco = p_ctrl_cap_face_above_eco()) =
     sf_batten_top() - sf_batten_z0(cap_above_eco);                             // 216
 function sf_sail_inner()   = p_sail_batten_r() + sf_t() / 2;                   // 80.5: batten outer face
 function sf_conn_half_l()  = sf_sail_inner() + p_sail_connector_overhang();    // 95.5
-function sf_hc_x()         = sf_sail_inner() + p_sail_connector_overhang() / 2; // half -> connector screw
+function sf_hc_x()         = sf_sail_inner() + p_sail_connector_overhang() / 2; // half -> connector screw, outboard
+function sf_hci_x()        = p_sail_half_inner_r() + p_sail_half_tab() / 2;     // connector -> half screw, inboard (58.5)
 // braces
 function sf_brace_reach()  = p_sail_brace_leg() + p_sail_brace_w() * sqrt(2);
 function sf_brace_mid()    = (p_sail_brace_leg() + sf_brace_reach()) / 2;
@@ -60,7 +61,6 @@ function sf_brace_floor_h() = sf_brace_face_h() - p_sail_brace_cb_floor();
 function sf_brace_into()   = p_sail_brace_screw_len() - sf_brace_floor_h();
 // eyes and screws
 function sf_eye_c()        = p_sail_eye_neck() + p_sail_eye_wire_d() / 2 + p_sail_eye_id() / 2;
-function sf_tb_into()      = p_sail_tb_screw_len() - 2 * sf_t();               // 11
 
 module sf_wood(coded_color, colored = true)
     color(colored ? coded_color : p_wood_shade_sail()) children();
@@ -97,9 +97,8 @@ module sail_frame(
     sail_inner = sf_sail_inner();
     hc_x      = sf_hc_x();
     rb_z      = rail_z0 + t / 2;                       // rail mid-height
-    bl_z      = rail_z0 + hug_bl_z();                  // in the lug, between nut pocket and rail
-    tb_y      = p_sail_tb_screw_y();
-    tb_into   = sf_tb_into();
+    bl_z      = rail_z0 + hug_bl_z();                  // in the lug, mid-band
+    hci_x     = sf_hci_x();
     eye_bot_z = rail_z0 + t / 2;
     eye_top_z = half_z0 + t / 2;
     brace_mid = sf_brace_mid();
@@ -125,9 +124,10 @@ module sail_frame(
     assert(p_sail_rb_screw_len() < rail_w / 2 + batten_w / 2, "sail frame: the rail -> batten screw comes out of the batten.");
     assert(abs(bl_z - rb_z) > t / 2 + 3, "sail frame: the batten -> lug screw runs into the rail.");
     assert(p_sail_hc_screw_len() > t && p_sail_hc_screw_len() <= 2 * t - 2, "sail frame: the half -> connector M3 is the wrong length.");
-    assert(tb_into >= 8, "sail frame: the top bars -> batten M3 has too little thread in the batten.");
-    assert(abs(tb_y) + clear_d / 2 + 1.5 <= batten_w / 2 && abs(tb_y) - clear_d / 2 >= 1.5,
-           "sail frame: the top bars -> batten M3 is too close to the batten's edge or the half-lap line.");
+    assert(p_sail_hc_screw_len() - t >= p_hugger_min_bite(),
+           "sail frame: the connector <-> half M3s bite too little of the second bar -- boards over 14 mm need longer screws.");
+    assert(hci_x - clear_d / 2 - half_in >= 4 && batten_r - t / 2 - (hci_x + clear_d / 2) >= 4,
+           "sail frame: the inboard connector -> half M3 is too close to the half's inner end or the batten slot.");
     assert(p_sail_eye_shank() + 2 < rail_tip - sail_inner, "sail frame: the screw eye is longer than the rail outboard of the batten.");
 
     // ---- screw axes (+X side; the -X side is it turned 180 deg) --------------
@@ -138,8 +138,8 @@ module sail_frame(
     module bl_axis() translate([0, 0, rail_z0]) hugger_bl_axis() children();
     // half -> connector: head under the half, pointing up
     module hc_axis() translate([hc_x, 0, half_z0]) children();
-    // top bars -> batten: head on the connector top, pointing down
-    module tb_axis() translate([batten_r, tb_y, conn_z0 + t]) mirror([0, 0, 1]) children();
+    // connector -> half, inboard of the batten: head on the connector top, pointing down
+    module hci_axis() translate([hci_x, 0, conn_z0 + t]) mirror([0, 0, 1]) children();
     module brace_foot_axis(z0) translate([sail_inner + brace_mid, 0, rail_z0 + t + z0]) children();
     module brace_top_axis(x0) translate([sail_inner + x0, 0, rail_z0 + t + brace_mid]) rotate([0, 90, 0]) children();
     // eyes: origin on the end face, +Z out along the slat
@@ -153,11 +153,11 @@ module sail_frame(
     screws = concat([
         [[batten_r, -rail_w / 2, rb_z], [batten_r, -rail_w / 2 + p_sail_rb_screw_len(), rb_z], 3, "rail->batten M3"],
         [[batten_r + t / 2, p_sail_bl_screw_y(), bl_z], [batten_r + t / 2 - p_sail_bl_screw_len(), p_sail_bl_screw_y(), bl_z], 3, "batten->lug M3"],
-        [[hug_bolt_r(), 0, rail_z0 + hug_bolt_end_z()], [hug_bolt_r(), 0, rail_z0 + t + p_hugger_bolt_washer()], p_hugger_bolt_d(), "Hugger M3"],
+        [[hug_bolt_r(), 0, rail_z0 + hug_bolt_end_z()], [hug_bolt_r(), 0, rail_z0 + t], p_hugger_bolt_d(), "Hugger M3"],
         [[sail_inner + brace_mid, 0, rail_z0 + t - brace_into], [sail_inner + brace_mid, 0, rail_z0 + t - brace_into + p_sail_brace_screw_len()], 3, "brace foot M3"],
         [[sail_inner - brace_into, 0, rail_z0 + t + brace_mid], [sail_inner - brace_into + p_sail_brace_screw_len(), 0, rail_z0 + t + brace_mid], 3, "brace top M3"],
         [[hc_x, 0, half_z0], [hc_x, 0, half_z0 + p_sail_hc_screw_len()], 3, "half->connector M3"],
-        [[batten_r, tb_y, half_z0 - tb_into], [batten_r, tb_y, conn_z0 + t], 3, "top bars->batten M3"],
+        [[hci_x, 0, conn_z0 + t - p_sail_hc_screw_len()], [hci_x, 0, conn_z0 + t], 3, "connector->half M3 (inboard)"],
         [[rail_tip - p_sail_eye_shank(), 0, eye_bot_z], [rail_tip, 0, eye_bot_z], p_sail_eye_wire_d(), "rail eye"],
         [[half_tip - p_sail_eye_shank(), 0, eye_top_z], [half_tip, 0, eye_top_z], p_sail_eye_wire_d(), "half eye"],
         [[0, p_axle_round_d() / 2, fl_z0 + p_flange_t() + p_flange_hub_screw_z()],
@@ -178,7 +178,6 @@ module sail_frame(
         rb_axis() translate([0, 0, -0.1]) cylinder(d = clear_d, h = rail_w / 2 + 0.1, $fn = 24);
         rb_axis() cylinder(d = pilot_wd, h = p_sail_rb_screw_len() + 0.5, $fn = 24);
         bl_axis() translate([0, 0, -0.1]) cylinder(d = clear_d, h = t + 0.2, $fn = 24);
-        translate([batten_r, tb_y, half_z0 - tb_into - 0.5]) cylinder(d = pilot_wd, h = tb_into + 0.6, $fn = 24);
     }
 
     // ---- parts ---------------------------------------------------------------
@@ -188,12 +187,13 @@ module sail_frame(
             translate([half_in, -conn_w / 2, 0]) cube([half_tip - half_in, conn_w, t]);
             translate([batten_r - t / 2, 0, -0.1]) cube([t, conn_w / 2 + 0.1, t + 0.2]);       // batten slot, +Y edge
             translate([hc_x, 0, -0.1]) cylinder(d = clear_d, h = t + 0.2, $fn = 24);
-            translate([batten_r, tb_y, -0.1]) cylinder(d = clear_d, h = t + 0.2, $fn = 24);
+            // inboard connector -> half M3: blind pilot from the top face
+            translate([hci_x, 0, t - (p_sail_hc_screw_len() - t) - 0.5]) cylinder(d = pilot_wd, h = p_sail_hc_screw_len() - t + 0.6, $fn = 24);
             translate([half_tip + 0.1, 0, t / 2]) rotate([0, -90, 0])
                 cylinder(d = p_sail_eye_pilot_d(), h = p_sail_eye_shank() + 0.6, $fn = 16);
         }
     // Crossbar connector, local Z 0..t: hub bore from below, flange screw
-    // holes, half-joint pilots, top-bar screw holes, hex-key hole (+Y).
+    // holes, half-joint pilots (outboard) and clearance holes (inboard), hex-key hole (+Y).
     module connector_local()
         difference() {
             translate([-sf_conn_half_l(), -conn_w / 2, 0]) cube([2 * sf_conn_half_l(), conn_w, t]);
@@ -203,7 +203,7 @@ module sail_frame(
             translate([0, 0, -0.1]) cylinder(d = sh_hub_bore_d(), h = sh_hub_bore_depth() + 0.1, $fn = 48);
             flange_holes() translate([0, 0, -0.1]) cylinder(d = clear_d, h = t + 0.2, $fn = 24);
             for (sx = [-1, 1]) translate([sx * hc_x, 0, -0.1]) cylinder(d = pilot_wd, h = t + 0.2, $fn = 24);
-            both() translate([batten_r, tb_y, -0.1]) cylinder(d = clear_d, h = t + 0.2, $fn = 24);
+            for (sx = [-1, 1]) translate([sx * hci_x, 0, -0.1]) cylinder(d = clear_d, h = t + 0.2, $fn = 24);
             translate([0, 0, p_flange_hub_screw_z()])   // connector underside = flange top
                 rotate([-90, 0, 0]) cylinder(d = p_flange_hub_key_hole_d(), h = conn_w / 2 + 0.1, $fn = 24);
         }
@@ -276,7 +276,7 @@ module sail_frame(
         rb_axis() { cylinder(d = 3, h = p_sail_rb_screw_len(), $fn = 16); translate([0, 0, -2]) cylinder(d = 5.5, h = 2, $fn = 24); }
         if (show_hugger) bl_axis() { cylinder(d = 3, h = p_sail_bl_screw_len(), $fn = 16); translate([0, 0, -2]) cylinder(d = 5.5, h = 2, $fn = 24); }
         hc_axis() { cylinder(d = 3, h = p_sail_hc_screw_len(), $fn = 16); translate([0, 0, -2]) cylinder(d = 5.5, h = 2, $fn = 24); }
-        tb_axis() { cylinder(d = 3, h = p_sail_tb_screw_len(), $fn = 16); translate([0, 0, -2]) cylinder(d = 5.5, h = 2, $fn = 24); }
+        hci_axis() { cylinder(d = 3, h = p_sail_hc_screw_len(), $fn = 16); translate([0, 0, -2]) cylinder(d = 5.5, h = 2, $fn = 24); }
         if (show_braces) {
             brace_foot_axis(-brace_into) cylinder(d = 3, h = p_sail_brace_screw_len(), $fn = 16);
             brace_foot_axis(sf_brace_floor_h()) cylinder(d = 5.5, h = 2, $fn = 24);

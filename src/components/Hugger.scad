@@ -3,13 +3,15 @@
  Units: mm. License: CERN-OHL-S-2.0.
  A printed ring that turns with the sail frame, a running fit around the
  stationary Ø85 PVC pipe, hanging under the two bottom sail rails. Four
- identical chamfered lugs; one M3 x 30 per lug goes down through the rail
- and the lug into a nut in the hex pocket in the lug's underside. Line the
+ identical chamfered lugs; one M3 x 25 wood screw per lug goes down through
+ the rail and self-taps into a Ø2.5 pilot through the lug, and the two lugs
+ under the rails take a radial M3 x 25 from the sail batten into a Ø2.5
+ pilot. Print with 4+ walls so the screws bite solid PLA. Line the
  bore groove with one strip of UHMW-PE tape (0.28 x 9.5), ends butted on a
  diagonal cut, never overlapped.
  part = "print"    : web side down on the bed (print this)
  part = "hugger"   : installed pose, band top (rail underside) on Z = 0
- part = "assembly" : the ring with its tape and bolts
+ part = "assembly" : the ring with its tape and screws
  Not printed, fitted or tested.
 
  SOURCE FILE — geometry lives in lib/hugger.scad + lib/params.scad.

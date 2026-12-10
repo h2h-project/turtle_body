@@ -543,14 +543,17 @@ The 23 mm upper length (unchanged from the old hex length) was originally length
 >   the plug, pipe and cap). The full turtle passes its own seating and asserts that it matches.
 >   The Hugger hangs `p_hugger_eco_clearance()` (3) above the Ecojoiner.
 > - **All joints M3**: rail→batten (`p_sail_rb_*`), batten→Hugger lug (via the rail,
->   section 10a), half→connector (`hc`), a top-bar screw down through connector and half
->   into the batten (`tb`), braces. 14 screws per side, checked pairwise; the closest
->   pair is 2.69 mm apart (min 1.5).
+>   section 10a), two connector↔half screws per side (`hc` outboard of the batten, up from
+>   under the half; `hci` inboard at r 58.5, down from the connector top; both M3 × 20,
+>   8 mm into the second bar), braces. **No screw goes into the batten at the top** (v8.2.0,
+>   user: the v8.0.0 M3 × 35 top-bar → batten screw is removed; the half-lap notch holds the
+>   batten there). 14 screws per side, checked pairwise; the closest pair is 2.69 mm apart
+>   (min 1.5). Screw lengths: M3 × 20 everywhere except the two Hugger joints (M3 × 25).
 > - `part`: `assembly`, `native_assembly`, `top_bar_half`, `top_bar_connector`,
 >   `sail_batten`, `bottom_bars`, `braces`, `sails`. The `non_sail_batten`,
 >   `strengtheners` and `c_end_pieces` parts are gone.
 >
-> Unverified: screw eyes and the top-bar screw in end grain (glue them), the 12 mm
+> Unverified: screw eyes in end grain (glue them), the 12 mm
 > stock taking M3 bites, the brace stiffness, sail tension from the cord.
 
 The standalone sail apparatus emits the wooden frame, four battens, reinforcements, C ends, sails and optional hardware previews. It emits no cage, cap, bottle or axle. The default assembly is an inspection view, not a fabrication layout.
@@ -601,10 +604,15 @@ fixed Ø85 PVC pipe, so wind load on the sails cannot rock the frame on the shor
   0.28 × 9.5 in a 10 × 0.2 groove in the bore, ends butted on a diagonal cut. The bore
   stays Ø90 on purpose: the radial running gap is **2.42 mm** at the nominal pipe, so
   the ring only touches the pipe when the frame leans.
-- One **M3 × 30** per lug at r 58.25, down through the rail and lug into an M3 nut in a
-  5.8 AF × 4.9 pocket in the lug's underside (nothing may hang below the Hugger, which
-  sits only 3 mm above the Ecojoiner). The batten→lug screw is offset (`p_sail_bl_y()`)
-  so it misses the bolt.
+- **Wood screws, no nuts (v8.1.0, user):** one **M3 × 25** per lug at r 58.25, down
+  through a Ø3.2 hole in the rail into a **Ø2.5 pilot** printed through the lug: 13 mm of
+  thread in the PLA, tip 7 mm above the underside (nothing may hang below the Hugger,
+  which sits only 3 mm above the Ecojoiner). The batten→lug M3 × 25 goes in at mid-band,
+  offset 6 mm (`p_sail_bl_screw_y()`) to miss it, 12 mm into its own Ø2.5 pilot. Both are
+  asserted ≥ `p_hugger_min_bite()` (6) in the PLA. Print with 4+ walls. The old M3 × 30
+  bolt + captive nut pocket is gone; do not restore it. The frame's other joints cannot
+  use 25 mm screws (rail→batten and half→connector would break through), so a builder
+  needs M3 × 20 as well (since v8.2.0 nothing else).
 - Printed web side down (`part="print"`).
 
 Not printed, fitted or tested: the real pipe OD, the tape's wear, and whether 2.42 mm

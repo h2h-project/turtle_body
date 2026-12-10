@@ -29,7 +29,7 @@ built, fitted or tested.
 - **V12-3 Hugger above the Ecojoiner.** Only `p_hugger_eco_clearance()` = 3 mm, set from
   `p_ctrl_cap_face_above_eco()` (188). A real bottle/plug seating that differs (CLAUDE.md
   §13: the bottle mock-ups seat on `port_height`, not the ring stop) eats it.
-- **V12-4 End-grain screws.** The tip screw eyes and the top-bar M3 go into end grain of
+- **V12-4 End-grain screws.** The tip screw eyes go into end grain of
   12 mm stock: glue them, and check pull-out under cord tension.
 - **V12-5 Bought axle hardware.** Flange coupling (Ø22 × 3, hub Ø10 × 9, PCD 16), PTFE
   washer 5 × 22 × 1, lower collar Ø10 × 7 and the NBR 5 × 1.5 O-ring are typical listing

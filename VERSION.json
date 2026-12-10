@@ -1,8 +1,8 @@
 {
-  "version": "8.0.0",
+  "version": "8.2.0",
   "turtle_version": "1.2",
-  "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, commit 7fe0d65); v1.1 is frozen at git tag turtle-v1.1 (origin/main at the PR #1 merge, commit 67d0c04). v1.2 (cage-less control tower: no rotating cage, new sail frame, Hugger) is developed on branch turtle-v1.2 with outputs in Full_Turtle_v1.2.scad, scads_v1.2/, stls_v1.2/. The set-level version above keeps counting per the bump rules.",
-  "updated": "2026-12-09",
+  "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, commit 7fe0d65); v1.1 is frozen at git tag turtle-v1.1 (origin/main at the PR #1 merge, commit 67d0c04). v1.2 (cage-less control tower: no rotating cage, new sail frame, Hugger) is on main (merged from turtle-v1.2) with outputs in Full_Turtle_v1.2.scad, scads_v1.2/, stls_v1.2/. The set-level version above keeps counting per the bump rules.",
+  "updated": "2026-12-10",
   "source_commit": "015a162f2bcac592a70c50a740c1671a10352732",
   "bump_rules": {
     "patch": "+0.0.1  component-scoped change (one lib/<subsystem>.scad or one src/components/*.scad)",
@@ -10,6 +10,26 @@
     "major": "+1.0.0  bottle / board / hardware interface break (existing builds no longer fit)"
   },
   "changelog": [
+    {
+      "version": "8.2.0",
+      "date": "2026-12-10",
+      "files": [
+        "lib/params.scad",
+        "lib/sail_frame.scad"
+      ],
+      "note": "Sail frame: the M3 x 35 top bars -> batten screw is removed (p_sail_tb_screw_len/_y gone; user: not needed, and it was the only 35 mm screw). Instead a second connector <-> half M3 x 20 per side, inboard of the batten at r 58.5 (sf_hci_x() = half inner r + half tab / 2), head on the connector top: Ø3.2 clearance through the connector, Ø2.8 blind pilot 8.5 deep in the half's top face. The batten is no longer screwed at the top (the half-lap notch holds it). Every frame screw is now M3 x 20 except the two Hugger joints (M3 x 25). Minor bump: wooden parts' holes moved (connector, half, batten). Screw-clash check still 14 per side, closest 2.69 mm. Not built or tested."
+    },
+    {
+      "version": "8.1.0",
+      "date": "2026-12-10",
+      "files": [
+        "lib/params.scad",
+        "lib/hugger.scad",
+        "lib/sail_frame.scad",
+        "src/components/Hugger.scad"
+      ],
+      "note": "Hugger takes M3 x 25 wood screws instead of an M3 x 30 bolt + captive nut (user: the builder's M3 wood screws go through the slats and bite the PLA). Each lug's vertical hole is now a Ø2.5 PLA pilot (p_sail_m3_pilot_pla()) printed through, and the hex nut pocket is gone; the screw's head sits on the rail top, 13 mm of thread in the lug, tip 7 mm above the underside. p_hugger_bolt_len() 30 -> 25; p_hugger_bolt_hole(), p_hugger_bolt_washer(), p_hugger_nut_af/_t/_fit() removed; new p_hugger_min_bite() (6) asserted for both Hugger screws. The batten -> lug screw (M3 x 25, 12 mm in the PLA) moves to mid-band (hug_bl_z() = -h/2), so the sail batten's hole moves 12.45 -> 10 mm from its foot (minor bump: a wooden part's hole moved). Screw-clash check unchanged (closest 2.69 mm). Not printed or tested."
+    },
     {
       "version": "8.0.0",
       "date": "2026-12-09",
