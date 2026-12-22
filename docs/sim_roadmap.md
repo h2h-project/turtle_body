@@ -25,7 +25,68 @@ Components have stable identities and consistent coordinates, and millimetres co
 
 Calculates total mass, centre of mass, submerged volume, centre of buoyancy and resting waterline, including pitch and roll, and shows whether a tilted turtle tends to return upright. Users can change loading and ballast placement and inspect the result in the water view. Calculations are checked against simple reference shapes.
 
-**Remaining:** compare the assembled turtle with float and tilt tests using the fin rulers (see *Buoyancy calibration datum*). Front and rear ruler readings alone do not establish roll. A logged MPU6050 pitch/roll reading taken during the same float test can supply it. It is used as a measurement, not an emulated sensor.
+**Remaining (moved to stage 2.5):** compare the assembled turtle with float and tilt tests using the fin rulers (see *Buoyancy calibration datum*). Front and rear ruler readings alone do not establish roll. A logged MPU6050 pitch/roll reading taken during the same float test can supply it. It is used as a measurement, not an emulated sensor.
+
+## 2.5 Compare real-world flotation — placeholder panel built (2026-12-22)
+
+**Status:** the Buoyancy Workbench tab has a **Compare Real World Flotation** panel with
+four signed-mm fields (bow, stern, port, starboard), a date/time, notes and a
+**Compare** button that is enabled once flotation is calculated. Nothing behind it
+yet: the values stay in the page, are not saved, and Compare says the comparison is
+not built. Drawer section 06 (*Water trials*) already compares per-face fin readings
+when flotation is calculated (`config.py` `comparisons`). This stage replaces both
+with one comparison.
+
+Goal: read the water level at four points on a floating turtle and see, in one view,
+whether the calculated float pose agrees with it within the reading uncertainty, and
+if not, which way it is off (heavier, bow-down, listing to port…).
+
+1. **Stations and their datums.**
+   - **Bow and stern:** the existing front and rear fin rulers (section *Buoyancy
+     calibration datum*). One reading per fin: the mean of its port and starboard
+     faces, as the waterline cards show it. Keep the per-face values when both are
+     read.
+   - **Port and starboard:** new ruler **labels for the bottoms of the two side
+     bottles** (the bottles that stick out to port and starboard). Zero is that
+     bottle's axis, with signed mm increasing physically upward, matching the fin
+     rulers. The printable scale comes from the same source as the paper fin ruler
+     (`build/export_ruler_svg.py`, Mulish numbers), and the label artwork lives in
+     turtle_labels. The label's position on the bottle base (radius, which way is
+     up when installed) must be fixed in the CAD before anyone prints one.
+   - Side readings measure roll directly, so they close the gap that front and rear
+     readings alone cannot.
+2. **CAD datums.** `src/Full_Turtle.scad` echoes `SIM_RULER` datums for the two
+   new labels, beside the four fin faces. `build/export_sim.py` exports them into
+   `rulers` (no hard-coded coordinates in Python), and the export fingerprint
+   changes. `geometry.py`'s ruler list grows from 4 to 6 entries; the assert that
+   expects exactly four is updated.
+3. **Data.** Extend `Observation.readings_mm` with `bow`, `stern`, `port_bottle` and
+   `starboard_bottle`, keeping the four per-face fin keys for older files. Add an
+   uncertainty per reading (default 1 mm, larger for a choppy reading) and an
+   optional MPU6050 pitch/roll taken during the same float test, stored as a
+   measurement, not an emulated sensor. Readings belong to one exact configuration
+   name and water density, as now.
+4. **Engine.** For the solved pose, predict each station's reading: where the calm
+   water plane crosses that ruler line (the hydrostatics already does this for the
+   fin faces). Report per station: predicted, measured, residual, and whether it is
+   within uncertainty. From the four readings, also derive the measured heave,
+   pitch and roll (a plane through four points, least squares) and set them beside
+   the solved ones. No automatic parameter fit (CLAUDE.md section 20): the result
+   tells the builder what to re-measure, not what to change.
+5. **API and UI.** `POST /api/compare` takes the configuration and one observation
+   and returns the table above; it needs a current flotation result. The panel shows
+   the table, a one-line verdict ("Within 2 mm at all four stations" / "Floats 6 mm
+   deeper at the stern than predicted"), and a measured-waterline overlay in the 3D
+   view next to the predicted fuchsia band. A **Save as trial** button stores it as
+   an `Observation`, and drawer section 06 folds into this panel.
+6. **Tests.** Reference shapes where the four predicted readings are known in closed
+   form (a level box, a box pitched by a known moment); the plane fit recovers a
+   known pitch and roll; a reading outside its uncertainty is flagged; old trial files
+   with per-face keys still load.
+
+**Milestone:** float a real turtle, read four rulers, enter them, press Compare, and
+get the residual table and verdict for that exact configuration, with the measured
+waterline drawn beside the predicted one.
 
 ## 3. Add sailing and turning — first version built (2026-11-17)
 

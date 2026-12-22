@@ -54,7 +54,34 @@ Limits: wind and current are uniform and steady. The coastline is accurate only 
 about 1 km. There is no shelf, surf or beaching physics. The coefficients are
 uncalibrated.
 
-## Stage M2 — Launch points, destinations and the voyage card
+## Stage M2 — Launch points, destinations and the voyage card (built 2026-12-22)
+
+What exists (Journey Sim tab, a full-width page of its own):
+
+- **Launch** from five named sites (`sim/geo/launch_sites.yaml`) or **Pick on map**;
+  a start on land is refused. The launch → Gaza distance and bearing are shown.
+- **Destinations:** the Gaza coast segment (a hand-drawn polygon in
+  `sim/geo/coast_segments.geojson`; reached = landfall within 1.5 km of it), the
+  point destinations Al Mawasi, Deir al-Balah and Gaza City, a dropped map pin, or
+  none. Scenario fields `destination`, `destination_lat/lon`, `destination_name`;
+  the older bearing + distance form still works.
+- **Launch time:** `start_time_utc`, set in the Journey timing drawer (the gear on
+  this tab), recorded with every run; the physics ignores it.
+- **Voyage card** (`core/voyage.py`): a one-line verdict ("Landed at Deir
+  al-Balah, Gaza, after 3 d 7 h." / "Landed near Ashdod, Israel, 26 km north-east
+  of Gaza, after …" / "Still at sea after …"), launch, landfall, duration, distance
+  made good and sailed, closest approach to Gaza and time within 20 km of it.
+  Places carry a country (`PLACES` in `sim/tools/make_coastline.py`).
+- **Map:** drag to pan, wheel zoom about the pointer, + / − / ⤢, **Follow turtle**,
+  the Gaza segment drawn on the map, and long tracks drawn from at most ~4000
+  points.
+
+Limits: landfall elsewhere is named by its nearest place and country, not by a coast
+segment for every country (only Gaza has a segment). The Gaza polygon and the
+launch sites are approximate. Wind and current are still uniform, so verdicts are
+illustrations of the geography, not predictions.
+
+The plan as written before it was built:
 
 Make the map the place where a voyage is set up.
 

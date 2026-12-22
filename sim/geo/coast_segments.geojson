@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "name": "coast_segments",
+  "properties": {
+    "note": "Hand-drawn, approximate. The Gaza Strip outline runs along its land borders and about 3 km out to sea, so landfall on the simplified (~1 km) coastline between the Zikim and Rafah borders falls inside it. Destination points sit on the simplified coastline nearest to each place. Lon/lat degrees.",
+    "source": "drawn for Turtle_Sim stage M2, 2026-12-22"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"kind": "segment", "id": "gaza", "name": "Gaza coast", "description": "Beit Lahia (Zikim border) to Rafah (Egyptian border)"},
+      "geometry": {"type": "Polygon", "coordinates": [[
+        [34.470, 31.618], [34.4914, 31.5963], [34.567, 31.560], [34.500, 31.470],
+        [34.400, 31.370], [34.284, 31.225], [34.2176, 31.3238], [34.193, 31.340],
+        [34.470, 31.618]
+      ]]}
+    },
+    {"type": "Feature", "properties": {"kind": "destination", "id": "al_mawasi", "name": "Al Mawasi", "segment": "gaza"},
+     "geometry": {"type": "Point", "coordinates": [34.2456, 31.3502]}},
+    {"type": "Feature", "properties": {"kind": "destination", "id": "deir_al_balah", "name": "Deir al-Balah", "segment": "gaza"},
+     "geometry": {"type": "Point", "coordinates": [34.3395, 31.4319]}},
+    {"type": "Feature", "properties": {"kind": "destination", "id": "gaza_city", "name": "Gaza City", "segment": "gaza"},
+     "geometry": {"type": "Point", "coordinates": [34.4344, 31.5305]}}
+  ]
+}

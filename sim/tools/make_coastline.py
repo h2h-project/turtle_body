@@ -26,18 +26,23 @@ CLIP_MARGIN_DEG = 1.0                          # keep land just beyond the view
 SIMPLIFY_DEG = 0.008                           # ~0.8 km
 MIN_AREA_KM2 = 0.5                             # drop islets smaller than this
 
-PLACES = [  # name, lat, lon (approximate city centres, for labels only)
-    ('Gaza', 31.52, 34.45), ('Rafah', 31.29, 34.25), ('Ashkelon', 31.67, 34.57),
-    ('Beit Lahia', 31.55, 34.50), ('Deir al-Balah', 31.42, 34.35), ('Khan Younis', 31.35, 34.30),
-    ('Ashdod', 31.80, 34.65), ('Netanya', 32.33, 34.86),
-    ('Tel Aviv', 32.08, 34.78), ('Haifa', 32.82, 34.99), ('Beirut', 33.89, 35.50),
-    ('Tripoli', 34.44, 35.84), ('Latakia', 35.52, 35.79), ('Iskenderun', 36.59, 36.17),
-    ('Mersin', 36.80, 34.63), ('Alanya', 36.54, 32.00), ('Antalya', 36.90, 30.70),
-    ('Fethiye', 36.62, 29.12), ('Rhodes', 36.43, 28.22), ('Heraklion', 35.34, 25.13),
-    ('Limassol', 34.68, 33.04), ('Paphos', 34.77, 32.42), ('Larnaca', 34.92, 33.63),
-    ('Famagusta', 35.12, 33.94), ('Kyrenia', 35.34, 33.32), ('Port Said', 31.26, 32.30),
-    ('Damietta', 31.42, 31.81), ('Alexandria', 31.20, 29.92), ('Marsa Matruh', 31.35, 27.24),
-    ('El Arish', 31.13, 33.80),
+PLACES = [  # name, lat, lon, country (approximate centres, for labels and "landfall near ..." only)
+    ('Gaza', 31.52, 34.45, 'Gaza'), ('Rafah', 31.29, 34.25, 'Gaza'),
+    ('Beit Lahia', 31.55, 34.50, 'Gaza'), ('Deir al-Balah', 31.42, 34.35, 'Gaza'),
+    ('Khan Younis', 31.35, 34.30, 'Gaza'), ('Al Mawasi', 31.34, 34.26, 'Gaza'),
+    ('Ashkelon', 31.67, 34.57, 'Israel'), ('Ashdod', 31.80, 34.65, 'Israel'),
+    ('Tel Aviv', 32.08, 34.78, 'Israel'), ('Netanya', 32.33, 34.86, 'Israel'),
+    ('Haifa', 32.82, 34.99, 'Israel'), ('Beirut', 33.89, 35.50, 'Lebanon'),
+    ('Tripoli', 34.44, 35.84, 'Lebanon'), ('Latakia', 35.52, 35.79, 'Syria'),
+    ('Iskenderun', 36.59, 36.17, 'Turkey'), ('Mersin', 36.80, 34.63, 'Turkey'),
+    ('Alanya', 36.54, 32.00, 'Turkey'), ('Antalya', 36.90, 30.70, 'Turkey'),
+    ('Fethiye', 36.62, 29.12, 'Turkey'), ('Rhodes', 36.43, 28.22, 'Greece'),
+    ('Heraklion', 35.34, 25.13, 'Greece'), ('Limassol', 34.68, 33.04, 'Cyprus'),
+    ('Paphos', 34.77, 32.42, 'Cyprus'), ('Larnaca', 34.92, 33.63, 'Cyprus'),
+    ('Famagusta', 35.12, 33.94, 'Cyprus'), ('Kyrenia', 35.34, 33.32, 'Cyprus'),
+    ('Port Said', 31.26, 32.30, 'Egypt'), ('Damietta', 31.42, 31.81, 'Egypt'),
+    ('Alexandria', 31.20, 29.92, 'Egypt'), ('Marsa Matruh', 31.35, 27.24, 'Egypt'),
+    ('El Arish', 31.13, 33.80, 'Egypt'),
 ]
 
 
@@ -80,7 +85,7 @@ def main():
             'source': 'Natural Earth 1:10m land + minor islands, v5.1.2 (public domain)',
             'simplify_deg': SIMPLIFY_DEG, 'min_area_km2': MIN_AREA_KM2,
             'view_bbox': VIEW_BBOX,
-            'places': [{'name': n, 'lat': la, 'lon': lo} for n, la, lo in PLACES],
+            'places': [{'name': n, 'lat': la, 'lon': lo, 'country': c} for n, la, lo, c in PLACES],
             'generated_by': 'sim/tools/make_coastline.py',
         },
         'features': [{'type': 'Feature', 'properties': {'kind': 'land'}, 'geometry': rounded(p)}

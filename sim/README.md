@@ -1,7 +1,27 @@
-# Turtle buoyancy workbench
+# Turtle Sim
 
-A local calm-water workbench. It requires real masses and explicit displacement
-classification before showing flotation. The CAD centre plane is only a datum.
+A local calm-water workbench and voyage simulator. It requires real masses and
+explicit displacement classification before showing flotation. The CAD centre
+plane is only a datum.
+
+**Layout (2026-12-22).** The app is titled **Turtle Sim**. Under the header a
+sticky row holds two tabs, the status line and a settings gear:
+
+- **Buoyancy Workbench**: the 3D view and waterline cards, *Calculated
+  equilibrium*, *Self-righting check* and *Compare Real World Flotation*. The gear
+  opens **Components & measurements**, which also holds the measurement guide link.
+- **Journey Sim**: the full-width map with the voyage set-up above it, and the
+  verdict, voyage card, dials and plots beside it. The gear opens **Journey
+  timing**: launch date/time (UTC) and trip length.
+
+The header shows one next step for the open tab (Generate Model, Calculate
+Flotation, Open Journey Sim, Run Scenario). The tab is remembered, and
+`#journey` in the URL opens Journey Sim.
+
+**Compare Real World Flotation** takes bow and stern fin-ruler readings and port
+and starboard readings from new bottle-bottom labels. It is a placeholder: the
+values stay in the page, and Compare only says the comparison is not built.
+Roadmap stage 2.5 (`docs/sim_roadmap.md`) plans it.
 
 ## Start
 
@@ -24,8 +44,8 @@ virtual environment; the existing CAD build commands remain standard-library onl
    solve runs at a time; the browser stays responsive.
 2. Follow [the measurement guide](../docs/buoyancy_measurements.md). Enter masses,
    balance points, displacement status and water density; confirm geometry. These
-   forms live in the **Components & measurements** drawer: the gear at the right of
-   the status bar opens and closes it (Escape also closes it). A dot on the gear
+   forms live in the **Components & measurements** drawer: on the Buoyancy
+   Workbench tab, the gear at the right of the tab row opens and closes it (Escape also closes it). A dot on the gear
    means unsaved edits or missing measurements inside.
 3. Save measurements (top of the drawer) and calculate. Water appears only after a
    successful solve.
@@ -146,10 +166,12 @@ website-generator changes are outside the workbench.
 
 ## Sailing and turning (roadmap stage 3, first version)
 
-The **Sailing & turning** panel sails the turtle from its calculated float pose.
-Pick a scenario from `sim/scenarios/*.yaml`, adjust it with the compass dials
-(start heading, wind from, current from, destination direction) and the speed,
-distance and sail-schedule fields, then **Run scenario**. Nobody steers: the
+The **Journey Sim** tab sails the turtle from its calculated float pose.
+Pick a scenario from `sim/scenarios/*.yaml`, set the launch and destination above
+the map, adjust the compass dials (start heading, wind from, current from, sail
+and sail change) and the trip length in the Journey timing drawer, then **Run
+Scenario**. (The destination dial was replaced by the map pins on 2026-12-22;
+the text below describes it where it says "destination card".) Nobody steers: the
 sail schedule is the only control. The result is an overhead track (north up,
 green start, red end, amber destination ring; each turtle symbol is a circle with
 an arrow at the bow and a line for the sail), a time slider, a destination
@@ -174,6 +196,35 @@ what the dials show. The destination card sets the distance, the arrival circle
 Runs are saved as `sim/data/runs/sail_<id>.json`. The first run for a
 given set of measurements builds the model (equilibrium solve + silhouettes,
 about a minute); later runs take under a second.
+
+### Launch points, destinations and the voyage card (journey stage M2, 2026-12-22)
+
+- **Launch.** The *Launch* menu above the map lists the named sites in
+  `sim/geo/launch_sites.yaml` (100 km off Gaza, Antalya, Larnaca, Port Said, El
+  Arish; approximate). **Pick on map…** turns the cursor into a crosshair: the
+  next click on the sea sets the launch. A point on land is refused. The line
+  beside the menus gives the launch → Gaza distance and bearing.
+- **Destination.** *Gaza coast (Beit Lahia → Rafah)* (default): reached = landfall
+  on the Gaza segment, a hand-drawn polygon in `sim/geo/coast_segments.geojson`,
+  within 1.5 km (`GAZA_TOLERANCE_M`). Al Mawasi, Deir al-Balah and Gaza City are
+  point destinations on the coastline, reached within *Arrival within · km*
+  (default 2, up to 50); a point destination ends the trip on arrival. **Pick on
+  map…** drops your own point. *None* sets no destination.
+- **Map.** Drag to pan, wheel to zoom about the pointer, + / − / ⤢ as before;
+  **Follow turtle** keeps the turtle at the slider's time centred. Changing the
+  launch re-projects the map about it without moving the view. Tracks over 4000
+  samples are drawn from every n-th sample; the run keeps all of them.
+- **Verdict and voyage card** (`core/voyage.py`, `run.voyage`): a one-line verdict,
+  such as "Landed at Deir al-Balah, Gaza, after 3 d 7 h." or "Landed near Ashdod,
+  Israel, 26 km north-east of Gaza, after 2 d 4 h.", then the launch (and launch
+  time), landfall or end position, duration, distance made good and sailed, the
+  closest approach to Gaza and the time spent within 20 km of it. Distances to
+  Gaza are to the segment polygon; the direction is from its nearest point.
+- **Scenario fields:** `destination` (`none` / `gaza_coast` / `point`),
+  `destination_lat`, `destination_lon`, `destination_name`, `start_time_utc` (ISO
+  8601 UTC, recorded only). `arrival_radius_m` goes up to 50 km. The older
+  `destination_bearing_deg` / `destination_distance_m` still work in scenario
+  files; the page shows them as a point destination at the same spot.
 
 ### Map, voyages and landfall (eastern Mediterranean, 2026-11-25)
 

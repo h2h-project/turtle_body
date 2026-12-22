@@ -95,6 +95,10 @@ def test_geography_is_projected_about_the_start():
         x0,y0,x1,y1=g['view_extent_m']
         assert x0<0<x1 and y0<0<y1                      # the start is inside the whole-sea view
         gaza=next(p for p in g['places'] if p['name']=='Gaza')
+        assert gaza['country']=='Gaza' and len(g['gaza'][0])>4
+        assert {'gaza_100km','antalya_20km'}<={s['id'] for s in g['launch_sites']}
+        assert {'Al Mawasi','Deir al-Balah','Gaza City'}<={d['name'] for d in g['destinations']}
+        assert all('x_m' in d for d in g['destinations']+g['launch_sites'])
         assert (gaza['x_m']**2+gaza['y_m']**2)**0.5==pytest.approx(100_000,rel=1e-3)
         assert client.get('/api/geography?lat=35.17&lon=33.36').json()['start_on_land']
         assert client.get('/api/geography?name=atlantis').status_code==404

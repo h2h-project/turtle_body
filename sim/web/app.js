@@ -100,7 +100,7 @@ const LOGO_FRAMES = [
   link.addEventListener("focus", start, true);
   link.addEventListener("blur", stop, true);
   // The turtle spans from the top of the brand text to the title's baseline,
-  // so its feet stand on the same line as "Buoyancy workbench". A zero-height
+  // so its feet stand on the same line as "Turtle Sim". A zero-height
   // inline-block marker in the h1 gives the baseline position.
   const h1 = $("brand_text").querySelector("h1");
   const mark = document.createElement("span");
@@ -212,48 +212,122 @@ function setDirty(dirty) {
   state.dirty = dirty;
   gearAttention();
 }
-// The gear shows a dot when something inside the closed drawer needs you:
-// unsaved edits, or measurements still missing.
+// ---- Tabs: Buoyancy Workbench and Journey Sim, each a full-width page.
+// The gear in the control header row opens the active tab's drawer.
+const TABS = {
+  buoyancy: {
+    panel: "tab-buoyancy",
+    button: "tab-buoyancy-btn",
+    drawer: "drawer",
+    close: "drawerclose",
+    title: "Components and measurements",
+  },
+  journey: {
+    panel: "tab-journey",
+    button: "tab-journey-btn",
+    drawer: "journeydrawer",
+    close: "journeyclose",
+    title: "Journey timing",
+  },
+};
+const ui = { tab: "buoyancy" };
+// The gear shows a dot when something inside the closed components drawer
+// needs you: unsaved edits, or measurements still missing. Only on the
+// Buoyancy tab, where that drawer lives.
 function gearAttention() {
   const g = $("drawertoggle");
-  const reasons = [
-    state.dirty && "unsaved changes",
-    state.notReady && "measurements missing",
-  ].filter(Boolean);
+  const reasons =
+    ui.tab === "buoyancy"
+      ? [
+          state.dirty && "unsaved changes",
+          state.notReady && "measurements missing",
+        ].filter(Boolean)
+      : [];
   g.classList.toggle("attention", reasons.length > 0);
   g.title =
-    "Components and measurements" +
-    (reasons.length ? ` (${reasons.join(", ")})` : "");
+    TABS[ui.tab].title + (reasons.length ? ` (${reasons.join(", ")})` : "");
+  g.querySelector(".sr-only").textContent = TABS[ui.tab].title;
 }
-// Components drawer, opened and closed by the gear in the status bar.
+const activeDrawer = () => $(TABS[ui.tab].drawer);
+function placeDrawers() {
+  const top = `${Math.max(0, $("control-header_row").getBoundingClientRect().bottom)}px`;
+  for (const t of Object.values(TABS))
+    $(t.drawer).style.setProperty("--drawer-top", top);
+}
+function setDrawerOpen(open) {
+  placeDrawers();
+  for (const t of Object.values(TABS))
+    $(t.drawer).classList.toggle("open", open && t === TABS[ui.tab]);
+  const gear = $("drawertoggle");
+  gear.setAttribute("aria-expanded", String(open));
+  if (open) activeDrawer().focus({ preventScroll: true });
+}
+function setTab(name, { focus = false, remember = true } = {}) {
+  if (!TABS[name]) name = "buoyancy";
+  setDrawerOpen(false);
+  ui.tab = name;
+  for (const [key, t] of Object.entries(TABS)) {
+    const on = key === name;
+    $(t.panel).hidden = !on;
+    const b = $(t.button);
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+    if (on && focus) b.focus();
+  }
+  $("drawertoggle").setAttribute("aria-controls", TABS[name].drawer);
+  if (remember) {
+    try {
+      localStorage.setItem("turtle_sim_tab", name);
+    } catch {
+      /* private mode: the tab is just not remembered */
+    }
+    history.replaceState(null, "", name === "journey" ? "#journey" : "#");
+  }
+  gearAttention();
+  updateActions();
+}
 {
-  const drawer = $("drawer"),
-    gear = $("drawertoggle");
-  const place = () =>
-    drawer.style.setProperty(
-      "--drawer-top",
-      `${Math.max(0, document.querySelector(".statusbar").getBoundingClientRect().bottom)}px`,
-    );
-  const setOpen = (open) => {
-    place();
-    drawer.classList.toggle("open", open);
-    gear.setAttribute("aria-expanded", String(open));
-    if (open) drawer.focus({ preventScroll: true });
-  };
-  drawer.tabIndex = -1;
-  gear.onclick = () => setOpen(!drawer.classList.contains("open"));
-  $("drawerclose").onclick = () => {
-    setOpen(false);
-    gear.focus();
-  };
+  const gear = $("drawertoggle");
+  for (const t of Object.values(TABS)) {
+    $(t.drawer).tabIndex = -1;
+    $(t.close).onclick = () => {
+      setDrawerOpen(false);
+      gear.focus();
+    };
+  }
+  gear.onclick = () => setDrawerOpen(!activeDrawer().classList.contains("open"));
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && drawer.classList.contains("open")) {
-      setOpen(false);
+    if (e.key === "Escape" && activeDrawer().classList.contains("open")) {
+      setDrawerOpen(false);
       gear.focus();
     }
   });
-  addEventListener("scroll", place, { passive: true });
-  addEventListener("resize", place);
+  addEventListener("scroll", placeDrawers, { passive: true });
+  addEventListener("resize", placeDrawers);
+  // Tablist: click, or arrow keys / Home / End between the tabs.
+  const names = Object.keys(TABS);
+  for (const [key, t] of Object.entries(TABS)) {
+    $(t.button).onclick = () => setTab(key);
+    $(t.button).addEventListener("keydown", (e) => {
+      const i = names.indexOf(key);
+      const to =
+        e.key === "ArrowRight"
+          ? names[(i + 1) % names.length]
+          : e.key === "ArrowLeft"
+            ? names[(i - 1 + names.length) % names.length]
+            : e.key === "Home"
+              ? names[0]
+              : e.key === "End"
+                ? names[names.length - 1]
+                : null;
+      if (to) {
+        e.preventDefault();
+        setTab(to, { focus: true });
+      }
+    });
+  }
+  $("gotobuoyancy").onclick = () => setTab("buoyancy");
+  $("gotojourney").onclick = () => setTab("journey");
 }
 function changed() {
   setDirty(true);
@@ -295,12 +369,29 @@ async function readiness() {
 // (clearResult) and the header falls back to Calculate Flotation.
 const floated = () => state.result?.status === "equilibrium";
 function updateActions() {
-  const step = !state.geometry?.ready
-    ? "export"
-    : floated()
-      ? "sailrun"
-      : "solve";
-  for (const id of ["export", "solve", "sailrun"]) $(id).hidden = id !== step;
+  // Buoyancy: Generate Model -> Calculate Flotation -> Open Journey Sim.
+  // Journey: Run Scenario once floated, else a way back to the Buoyancy tab.
+  const step =
+    ui.tab === "journey"
+      ? floated()
+        ? "sailrun"
+        : "gotobuoyancy"
+      : !state.geometry?.ready
+        ? "export"
+        : floated()
+          ? "gotojourney"
+          : "solve";
+  for (const id of ["export", "solve", "gotojourney", "sailrun", "gotobuoyancy"])
+    $(id).hidden = id !== step;
+  $("gotobuoyancy").textContent = !state.geometry?.ready
+    ? "Generate the model first"
+    : "Calculate flotation first";
+  $("comparerun").disabled = !floated();
+  if (!floated()) {
+    delete $("comparenote").dataset.shown;
+    $("comparenote").textContent = "Calculate flotation first.";
+  } else if ($("comparenote").dataset.shown !== "1")
+    $("comparenote").textContent = "Ready to compare.";
   $("export").disabled = state.busy || state.geometry === null;
   // notReady is undefined until the first readiness check has run: keep the
   // button off until then (clicking during page start-up hit uninitialised code).
@@ -314,10 +405,31 @@ function updateActions() {
 }
 const idleSummary = () =>
   !state.geometry?.ready
-    ? "Generate the model, calculate flotation, then set the dials and run a scenario."
+    ? "Generate the model and calculate flotation on the Buoyancy Workbench tab, then set the pins and dials here and run."
     : floated()
-      ? "Set the dials, then press Run Scenario."
-      : "Calculate flotation first, then set the dials and run a scenario.";
+      ? "Set the launch and destination pins and the dials, then press Run Scenario."
+      : "Calculate flotation on the Buoyancy Workbench tab first, then set the pins and dials here and run.";
+// Open on the tab named in the URL (#journey), else the last one used.
+{
+  let saved = null;
+  try {
+    saved = localStorage.getItem("turtle_sim_tab");
+  } catch {
+    /* no storage */
+  }
+  setTab(location.hash === "#journey" ? "journey" : (saved ?? "buoyancy"), {
+    remember: false,
+  });
+}
+// Compare Real World Flotation: a placeholder until roadmap stage 2.5. The
+// readings stay in the page; nothing is saved or sent.
+$("comparerun").onclick = () => {
+  const ids = ["cmp_bow", "cmp_stern", "cmp_port", "cmp_starboard"];
+  const filled = ids.filter((id) => $(id).value !== "").length;
+  $("comparenote").dataset.shown = "1";
+  $("comparenote").textContent =
+    `Comparison is not built yet: see roadmap stage 2.5 (docs/sim_roadmap.md). ${filled} of 4 readings entered.`;
+};
 // After a failed job, check whether the CAD model went stale on disk, so the
 // header can offer Generate Model again.
 async function recheckModel() {
@@ -959,7 +1071,7 @@ async function job(kind) {
       const ok = j.result.status === "equilibrium";
       status(
         ok
-          ? "Calculation complete. Set the dials and press Run Scenario; compare with independent water trials."
+          ? "Calculation complete. Open the Journey Sim tab to sail it; compare with independent water trials."
           : (j.result.message ?? j.result.status),
         false,
         ok ? "done" : "",
@@ -1176,11 +1288,13 @@ $("centre").onclick = () => {
 new ResizeObserver(() => {
   const w = viewport.clientWidth,
     h = viewport.clientHeight;
+  if (!w || !h) return; // Buoyancy tab hidden: resize when it shows again
   renderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }).observe(viewport);
 renderer.setAnimationLoop(() => {
+  if (ui.tab !== "buoyancy") return; // nothing to draw behind another tab
   controls.update();
   renderer.render(scene, camera);
 });
@@ -1724,29 +1838,232 @@ try {
 
 // ---------------------------------------------------------------- Stage 3: sailing
 // Overhead track is north-up, world x east / y north in metres, starting at 0,0.
-const sail = { scenarios: [], run: null, start: { lat: null, lon: null } };
+// Voyage set-up. `start` is the launch pin; `dest` the destination:
+//   mode "gaza_coast" (reached = landfall on the Gaza segment), "point"
+//   (lat/lon, reached within the arrival radius) or "none". `id` is the menu
+//   entry: a named site/destination, or "pin" for one dropped on the map.
+const sail = {
+  scenarios: [],
+  run: null,
+  start: { lat: null, lon: null },
+  dest: { mode: "gaza_coast", id: "gaza_coast", lat: null, lon: null, name: "Gaza coast", stop: true },
+};
 // ---- Map (eastern Mediterranean). /api/geography returns land polygons,
-// place names and the largest view already projected to metres about the
-// start, in the same frame as the track (x east, y north, start at 0,0).
+// place names, launch sites, destinations, the Gaza segment and the largest
+// view, already projected to metres about the start, in the same frame as
+// the track (x east, y north, start at 0,0).
 const geo = { data: null };
+// JS port of core/geography.py: spherical azimuthal-equidistant projection
+// about (lat0, lon0), great-circle distance, bearing and destination point.
+const EARTH_R = 6371008.8;
+const rad = (d) => (d * Math.PI) / 180;
+const degOf = (r) => (r * 180) / Math.PI;
+function toLocal(lat0, lon0, lat, lon) {
+  const p0 = rad(lat0),
+    p = rad(lat),
+    dl = rad(lon - lon0);
+  const cosc =
+    Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(dl);
+  const c = Math.acos(Math.max(-1, Math.min(1, cosc)));
+  const k = c < 1e-12 ? 1 : c / Math.sin(c);
+  return [
+    EARTH_R * k * Math.cos(p) * Math.sin(dl),
+    EARTH_R * k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(dl)),
+  ];
+}
+function toLatLon(lat0, lon0, x, y) {
+  const rho = Math.hypot(x, y);
+  if (rho < 1e-9) return [lat0, lon0];
+  const p0 = rad(lat0),
+    c = rho / EARTH_R;
+  const p = Math.asin(
+    Math.cos(c) * Math.sin(p0) + (y * Math.sin(c) * Math.cos(p0)) / rho,
+  );
+  const l =
+    rad(lon0) +
+    Math.atan2(
+      x * Math.sin(c),
+      rho * Math.cos(p0) * Math.cos(c) - y * Math.sin(p0) * Math.sin(c),
+    );
+  return [degOf(p), ((degOf(l) + 540) % 360) - 180];
+}
+function greatCircle(lat1, lon1, lat2, lon2) {
+  const dp = rad(lat2 - lat1),
+    dl = rad(lon2 - lon1);
+  const a =
+    Math.sin(dp / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dl / 2) ** 2;
+  return 2 * EARTH_R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+function bearingTo(lat1, lon1, lat2, lon2) {
+  const p1 = rad(lat1),
+    p2 = rad(lat2),
+    dl = rad(lon2 - lon1);
+  const y = Math.sin(dl) * Math.cos(p2),
+    x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  return (degOf(Math.atan2(y, x)) + 360) % 360;
+}
+function destinationPoint(lat, lon, bearing, distance) {
+  const p1 = rad(lat),
+    l1 = rad(lon),
+    b = rad(bearing),
+    d = distance / EARTH_R;
+  const p2 = Math.asin(
+    Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b),
+  );
+  const l2 =
+    l1 +
+    Math.atan2(
+      Math.sin(b) * Math.sin(d) * Math.cos(p1),
+      Math.cos(d) - Math.sin(p1) * Math.sin(p2),
+    );
+  return [degOf(p2), ((degOf(l2) + 540) % 360) - 180];
+}
+// A lat/lon in the current map frame (metres about the launch pin).
+const here = (lat, lon) => toLocal(sail.start.lat, sail.start.lon, lat, lon);
+// Load the map projected about (lat, lon). Resolves false (keeping the old
+// launch) when the point is on land.
 async function loadGeography(lat, lon) {
   const q = lat == null ? "" : `?lat=${lat}&lon=${lon}`;
+  // Keep the view where it is while the map re-projects about a new start.
+  const keep =
+    geo.data && view.user
+      ? toLatLon(geo.data.start.lat, geo.data.start.lon, view.mx, view.my)
+      : null;
   try {
-    geo.data = await api("geography" + q);
-    sail.start = { lat: geo.data.start.lat, lon: geo.data.start.lon };
+    const d = await api("geography" + q);
+    if (d.start_on_land && geo.data) {
+      status(
+        `The launch point ${latlon(lat, lon)} is on land. Pick a point at sea.`,
+        true,
+      );
+      return false;
+    }
+    geo.data = d;
+    sail.start = { lat: d.start.lat, lon: d.start.lon };
+    if (keep) [view.mx, view.my] = toLocal(d.start.lat, d.start.lon, ...keep);
   } catch (e) {
     status("Map: " + e.message, true);
+    return false;
   }
+  fillMapMenus();
   refreshTrack();
+  return true;
 }
-function setStart(lat, lon) {
-  if (geo.data && lat === sail.start.lat && lon === sail.start.lon) return;
-  sail.start = { lat, lon };
-  void loadGeography(lat, lon);
+async function setStart(lat, lon) {
+  if (geo.data && lat === sail.start.lat && lon === sail.start.lon) return true;
+  return loadGeography(lat, lon);
 }
-// View: "auto" = whole sea before a run, fitted to the track after one;
-// "sea" = whole sea; "zoom" = `scale` px/m centred on the turtle.
-const view = { mode: "auto", scale: 0, current: 0 };
+// ---- Launch and destination menus above the map.
+const PICK = "pick";
+const sameSpot = (a, b) =>
+  Math.abs(a.lat - b.lat) < 1e-6 && Math.abs(a.lon - b.lon) < 1e-6;
+function launchName() {
+  const site = geo.data?.launch_sites.find((s) => sameSpot(s, sail.start));
+  return site ? site.name : "Map pin";
+}
+function fillMapMenus() {
+  const d = geo.data;
+  if (!d) return;
+  const option = (value, label) => {
+    const o = text("option", label);
+    o.value = value;
+    return o;
+  };
+  const site = d.launch_sites.find((s) => sameSpot(s, sail.start));
+  $("launchsite").replaceChildren(
+    ...d.launch_sites.map((s) => option(s.id, s.name)),
+    ...(site ? [] : [option("pin", `Map pin · ${latlon(sail.start.lat, sail.start.lon)}`)]),
+    option(PICK, "Pick on map…"),
+  );
+  $("launchsite").value = site ? site.id : "pin";
+  const dest = sail.dest;
+  $("destsite").replaceChildren(
+    option("gaza_coast", "Gaza coast (Beit Lahia → Rafah)"),
+    ...d.destinations.map((p) => option(p.id, p.name)),
+    ...(dest.id === "pin"
+      ? [option("pin", `${dest.name} · ${latlon(dest.lat, dest.lon)}`)]
+      : []),
+    option(PICK, "Pick on map…"),
+    option("none", "None"),
+  );
+  $("destsite").value = dest.id;
+  $("destradiuslabel").hidden = dest.mode !== "point";
+  // Distance and bearing from the launch to Gaza City.
+  const gaza = d.places.find((p) => p.name === "Gaza");
+  $("launchinfo").textContent = gaza
+    ? `Launch → Gaza: ${dist(greatCircle(sail.start.lat, sail.start.lon, gaza.lat, gaza.lon))}, ` +
+      `bearing ${fmt(bearingTo(sail.start.lat, sail.start.lon, gaza.lat, gaza.lon), 0)}°`
+    : "";
+}
+function setDest(dest) {
+  sail.dest = { stop: true, ...dest };
+  fillMapMenus();
+}
+// A change to the voyage set-up makes the scenario Custom and drops the run.
+function voyageChanged() {
+  markCustom();
+  dropSailRun();
+}
+$("launchsite").onchange = async () => {
+  const v = $("launchsite").value;
+  if (v === PICK) return startPick("launch");
+  const site = geo.data.launch_sites.find((s) => s.id === v);
+  if (site && (await setStart(site.lat, site.lon))) voyageChanged();
+};
+$("destsite").onchange = () => {
+  const v = $("destsite").value;
+  if (v === PICK) return startPick("dest");
+  if (v === "pin") return;
+  if (v === "gaza_coast")
+    setDest({ mode: "gaza_coast", id: v, name: "Gaza coast", lat: null, lon: null });
+  else if (v === "none")
+    setDest({ mode: "none", id: v, name: "", lat: null, lon: null });
+  else {
+    const p = geo.data.destinations.find((p) => p.id === v);
+    setDest({ mode: "point", id: v, name: p.name, lat: p.lat, lon: p.lon });
+  }
+  voyageChanged();
+};
+$("destradius").onchange = () => voyageChanged();
+// ---- Picking a pin on the map: the next click (not a drag) places it.
+const pick = { kind: null };
+function startPick(kind) {
+  pick.kind = kind;
+  $("track").classList.add("picking");
+  $("pickhint").hidden = false;
+  $("pickhint").textContent =
+    kind === "launch"
+      ? "Click the sea to set the launch point · Esc cancels"
+      : "Click the map to set the destination · Esc cancels";
+}
+function endPick() {
+  pick.kind = null;
+  $("track").classList.remove("picking");
+  $("pickhint").hidden = true;
+  fillMapMenus(); // put the menus back on the current pins
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && pick.kind) endPick();
+});
+async function pickAt(px, py) {
+  const kind = pick.kind;
+  if (!view.last || !geo.data) return;
+  const [x, y] = view.last.unP(px, py);
+  const [lat, lon] = toLatLon(sail.start.lat, sail.start.lon, x, y);
+  const r5 = (v) => Math.round(v * 1e5) / 1e5;
+  endPick();
+  if (kind === "launch") {
+    if (await setStart(r5(lat), r5(lon))) voyageChanged();
+  } else {
+    setDest({ mode: "point", id: "pin", name: "Map pin", lat: r5(lat), lon: r5(lon) });
+    voyageChanged();
+  }
+}
+// ---- View: auto (whole sea before a run, fitted to the track after one)
+// until the user pans or zooms; then an explicit centre (mx, my metres) and
+// scale (px/m). "Follow turtle" centres on the turtle at the slider's time.
+const view = { user: false, mx: 0, my: 0, scale: 0, current: 0, follow: false, last: null };
 const MIN_VIEW_M = 50; // most zoomed in: about 50 m across
 function seaView(W, H) {
   const e = geo.data?.view_extent_m;
@@ -1762,40 +2079,200 @@ function seaView(W, H) {
 function mapView(W, H, fit, focus) {
   const sea = seaView(W, H);
   let v;
-  if (view.mode === "zoom")
-    v = { scale: view.scale, mx: focus[0], my: focus[1] };
-  else if (view.mode === "sea" && sea) v = sea;
-  else v = fit ?? sea ?? { scale: 1, mx: focus[0], my: focus[1] };
+  if (view.follow && focus)
+    v = {
+      scale: view.user ? view.scale : view.current || sea?.scale || 1,
+      mx: focus[0],
+      my: focus[1],
+    };
+  else if (view.user) v = { scale: view.scale, mx: view.mx, my: view.my };
+  else v = { ...(fit ?? sea ?? { scale: 1, mx: 0, my: 0 }) };
   v.P = (x, y) => [W / 2 + (x - v.mx) * v.scale, H / 2 - (y - v.my) * v.scale];
+  v.unP = (px, py) => [v.mx + (px - W / 2) / v.scale, v.my - (py - H / 2) / v.scale];
   view.current = v.scale;
+  view.last = v;
   return v;
 }
-function zoomMap(factor) {
+// From auto to explicit, starting from what is on screen now.
+function takeControl() {
+  if (view.user || !view.last) return;
+  view.user = true;
+  view.scale = view.last.scale;
+  view.mx = view.last.mx;
+  view.my = view.last.my;
+}
+function zoomLimits(W, H) {
+  const sea = seaView(W, H);
+  return [(sea?.scale ?? 1e-6) * 0.5, Math.min(W, H) / MIN_VIEW_M];
+}
+// Zoom by `factor`, about the canvas point (px, py) when given.
+function zoomMap(factor, px, py) {
   const c = $("track"),
     W = c.clientWidth,
     H = c.clientHeight;
-  const sea = seaView(W, H);
-  const max = Math.min(W, H) / MIN_VIEW_M;
-  const s = Math.min(max, (view.current || sea?.scale || 1) * factor);
-  if (sea && s <= sea.scale * 1.0001) view.mode = "sea";
-  else {
-    view.mode = "zoom";
-    view.scale = s;
+  if (!view.last) return;
+  takeControl();
+  const [lo, hi] = zoomLimits(W, H);
+  const s = Math.min(hi, Math.max(lo, view.scale * factor));
+  if (px != null && !view.follow) {
+    const [wx, wy] = view.last.unP(px, py);
+    view.mx = wx - (px - W / 2) / s;
+    view.my = wy + (py - H / 2) / s;
   }
+  view.scale = s;
   refreshTrack();
+}
+function setFollow(on) {
+  view.follow = on;
+  $("followturtle").checked = on;
 }
 $("zoomin").onclick = () => zoomMap(2);
 $("zoomout").onclick = () => zoomMap(0.5);
 $("zoomsea").onclick = () => {
-  view.mode = "sea";
+  const c = $("track"),
+    sea = seaView(c.clientWidth, c.clientHeight);
+  if (!sea) return;
+  setFollow(false);
+  Object.assign(view, { user: true, scale: sea.scale, mx: sea.mx, my: sea.my });
+  refreshTrack();
+};
+$("followturtle").onchange = () => {
+  setFollow($("followturtle").checked);
+  if (!view.follow && view.last) {
+    // Stay where the turtle was when following stops.
+    takeControl();
+    view.mx = view.last.mx;
+    view.my = view.last.my;
+  }
   refreshTrack();
 };
 function syncZoomButtons(W, H) {
   const sea = seaView(W, H);
-  $("zoomin").disabled = view.current >= Math.min(W, H) / MIN_VIEW_M - 1e-9;
-  $("zoomout").disabled = !sea || view.current <= sea.scale * 1.0001;
+  const [lo, hi] = zoomLimits(W, H);
+  $("zoomin").disabled = view.current >= hi - 1e-9;
+  $("zoomout").disabled = !sea || view.current <= lo * 1.0001;
   $("zoomsea").disabled = !sea;
 }
+// Drag to pan, wheel to zoom about the pointer. A press that moves less than
+// 4 px is a click: it drops a pin while picking.
+{
+  const c = $("track");
+  let down = null;
+  c.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    down = { x: e.clientX, y: e.clientY, moved: false, mx: 0, my: 0 };
+    c.setPointerCapture(e.pointerId);
+  });
+  c.addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - down.x,
+      dy = e.clientY - down.y;
+    if (!down.moved) {
+      if (Math.hypot(dx, dy) < 4) return;
+      takeControl();
+      setFollow(false);
+      down.moved = true;
+      down.mx = view.mx;
+      down.my = view.my;
+      c.classList.add("dragging");
+    }
+    view.mx = down.mx - dx / view.scale;
+    view.my = down.my + dy / view.scale;
+    refreshTrack();
+  });
+  c.addEventListener("pointerup", (e) => {
+    if (!down) return;
+    const was = down;
+    down = null;
+    c.classList.remove("dragging");
+    if (!was.moved && pick.kind) {
+      const r = c.getBoundingClientRect();
+      void pickAt(e.clientX - r.left, e.clientY - r.top);
+    }
+  });
+  c.addEventListener("pointercancel", () => {
+    down = null;
+    c.classList.remove("dragging");
+  });
+  c.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      const r = c.getBoundingClientRect();
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+      zoomMap(
+        Math.exp(Math.max(-1, Math.min(1, -dy * 0.002))),
+        e.clientX - r.left,
+        e.clientY - r.top,
+      );
+    },
+    { passive: false },
+  );
+}
+// The Gaza segment: a soft amber area, stronger when it is the destination.
+function drawGaza(g, v, strong) {
+  const ring = geo.data?.gaza?.[0];
+  if (!ring) return;
+  g.beginPath();
+  ring.forEach(([x, y], i) => {
+    const [px, py] = v.P(x, y);
+    if (i) g.lineTo(px, py);
+    else g.moveTo(px, py);
+  });
+  g.closePath();
+  g.fillStyle = strong ? "rgba(176,122,18,0.28)" : "rgba(176,122,18,0.10)";
+  g.strokeStyle = strong ? "#b07a12" : "rgba(176,122,18,0.5)";
+  g.lineWidth = strong ? 2 : 1;
+  g.fill();
+  g.stroke();
+}
+// A map pin: teardrop with its point on (px, py), optional label.
+function drawPin(g, px, py, colour, label) {
+  g.fillStyle = colour;
+  g.strokeStyle = "#ffffff";
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(px, py);
+  g.arc(px, py - 13, 7, Math.PI * 0.8, Math.PI * 2.2);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.fillStyle = "#ffffff";
+  g.beginPath();
+  g.arc(px, py - 13, 2.5, 0, 2 * Math.PI);
+  g.fill();
+  if (label) {
+    g.font = "600 11px Mulish, sans-serif";
+    const w = g.measureText(label).width;
+    g.fillStyle = "rgba(251,252,247,0.88)";
+    g.fillRect(px + 10, py - 25, w + 6, 16);
+    g.fillStyle = colour;
+    g.fillText(label, px + 13, py - 13);
+  }
+}
+// The destination pin (and arrival circle) for a point destination.
+function drawDestPin(g, v, radius_m) {
+  if (sail.dest.mode !== "point" || sail.start.lat == null) return null;
+  const [dx, dy] = v.P(...here(sail.dest.lat, sail.dest.lon));
+  const r = radius_m * v.scale;
+  if (r > 4) {
+    g.strokeStyle = "#b07a12";
+    g.fillStyle = "rgba(176,122,18,0.12)";
+    g.lineWidth = 1.5;
+    g.setLineDash([5, 4]);
+    g.beginPath();
+    g.arc(dx, dy, r, 0, 2 * Math.PI);
+    g.fill();
+    g.stroke();
+    g.setLineDash([]);
+  }
+  drawPin(g, dx, dy, "#b07a12", sail.dest.name);
+  return [dx, dy];
+}
+const radiusM = () => {
+  const v = Number($("destradius").value);
+  return Number.isFinite(v) && v > 0 ? Math.min(50, v) * 1000 : 2000;
+};
 // Land, coast and place names under the track.
 function drawMap(g, v, W, H) {
   const d = geo.data;
@@ -1862,15 +2339,13 @@ const fmt = (v, d = 1) => (v == null ? "—" : Number(v).toFixed(d));
 // ---- Dials.
 // Compass kinds (value = compass degrees, 0 north, clockwise):
 //   heading: turtle facing the value; from: flow arrow coming FROM the value;
-//   target: destination in the value's direction.
+//   target: destination in the value's direction (no dial uses it since the
+//   map pins replaced the destination dial).
 // sail: sail angle to the hull, 0 = square across, + = counter-clockwise seen
 //   from above; the bow points up and the servo's unreachable arc is greyed.
 // minutes: a 60-minute clock face.
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 const CUSTOM = "__custom";
-// Destination card on/off. While false, runs send no destination (the card's
-// markup in index.html must then be removed too).
-const DESTINATION_ENABLED = true;
 // Speed caps for the dials (m/s). The preview arrows scale to these
 // (square root), so an arrow at full length means the cap. The engine accepts more
 // (sailing_setup.py), but the panel keeps to a range the arrows can show.
@@ -1939,7 +2414,7 @@ for (const [id, p] of Object.entries(SPEED_PRESETS)) {
 }
 // What Custom starts with: a 5 m/s breeze and a weak 0.05 m/s current, both
 // from the south, bow north, sail square (change timer at 15 min, also
-// square), 30-minute trip, 100 m destination due north.
+// square), 30-minute trip, heading for the Gaza coast.
 const CUSTOM_DEFAULT = {
   description:
     "Your own settings. Every dial and field is used as set. Starts as a 5 m/s breeze and a weak 0.05 m/s current, both from the south.",
@@ -1949,16 +2424,30 @@ const CUSTOM_DEFAULT = {
   wind_speed_mps: 5,
   current_from_deg: 180,
   current_speed_mps: 0.05,
-  destination_bearing_deg: 0,
-  destination_distance_m: 100,
-  arrival_radius_m: 20,
-  stop_at_destination: false,
+  destination: "gaza_coast",
   // Sail square from the start; the change timer set to 15 min, also square.
   servo_schedule: [
     { t_s: 0, servo_pos: 90 },
     { t_s: 900, servo_pos: 90 },
   ],
 };
+// Trip time in words, as the voyage card (core/voyage.py span): "45 min",
+// "5 h 20 min", "3 d 7 h". `after(t)` reads "at the launch" for t = 0.
+const span = (t) => {
+  t = Math.round(t);
+  if (t < 60) return `${t} s`;
+  if (t < 3600) return `${Math.floor(t / 60)} min`;
+  if (t < 86400) return `${Math.floor(t / 3600)} h ${Math.floor((t % 3600) / 60)} min`;
+  return `${Math.floor(t / 86400)} d ${Math.floor((t % 86400) / 3600)} h`;
+};
+const after = (t) => (t < 0.5 ? "at the launch" : `after ${span(t)}`);
+// Launch time: the drawer's datetime-local value read as UTC.
+const launchTimeISO = () =>
+  $("sc_launch_time").value ? `${$("sc_launch_time").value.slice(0, 16)}:00Z` : null;
+{
+  const now = new Date();
+  $("sc_launch_time").value = `${now.toISOString().slice(0, 10)}T06:00`;
+}
 // Trip time as m:ss; h:mm:ss past an hour; "2 d 14:30" past a day.
 const pad2 = (v) => String(v).padStart(2, "0");
 const clock = (t) => {
@@ -2251,11 +2740,6 @@ const knobs = {
     kind: "from",
     colour: "#2b7a6a",
   }),
-  dest: makeKnob($("k_dest") ?? document.createElement("div"), {
-    label: "Destination direction",
-    kind: "target",
-    colour: "#b07a12",
-  }),
   sail0: makeKnob($("k_sail0"), {
     label: "Sail at start",
     kind: "sail",
@@ -2291,12 +2775,6 @@ function scenarioToForm(sc) {
   $("sc_cur_speed").value = sc.current_speed_mps;
   syncPreset("sc_wind_speed");
   syncPreset("sc_cur_speed");
-  knobs.dest.set(sc.destination_bearing_deg ?? 0);
-  if (DESTINATION_ENABLED) {
-    $("sc_dest_dist").value = sc.destination_distance_m ?? 0;
-    $("sc_dest_radius").value = sc.arrival_radius_m ?? 20;
-    $("sc_dest_stop").checked = !!sc.stop_at_destination;
-  }
   // The dials hold one sail change; a file with more keeps only the first.
   const [first, change] = sc.servo_schedule;
   knobs.sail0.set(servoToSail(first.servo_pos));
@@ -2316,9 +2794,50 @@ function scenarioToForm(sc) {
         : a,
     ).value;
   }
-  if (sc.start_lat != null) setStart(sc.start_lat, sc.start_lon);
+  if (sc.start_time_utc) $("sc_launch_time").value = sc.start_time_utc.slice(0, 16);
+  void scenarioPins(sc);
   syncSailChange();
   $("sc_description").textContent = sc.description ?? "";
+  refreshTrack();
+}
+// Launch and destination pins from a scenario. A scenario file without a
+// start keeps the current launch. The older bearing + distance destination
+// becomes a point destination at the same spot.
+async function scenarioPins(sc) {
+  if (sc.start_lat != null) await setStart(sc.start_lat, sc.start_lon);
+  const stop = !!sc.stop_at_destination;
+  if (sc.destination === "gaza_coast")
+    setDest({ mode: "gaza_coast", id: "gaza_coast", name: "Gaza coast", lat: null, lon: null });
+  else if (sc.destination === "point") {
+    const p = geo.data?.destinations.find((p) =>
+      sameSpot(p, { lat: sc.destination_lat, lon: sc.destination_lon }),
+    );
+    setDest({
+      mode: "point",
+      id: p ? p.id : "pin",
+      name: sc.destination_name || p?.name || "Map pin",
+      lat: sc.destination_lat,
+      lon: sc.destination_lon,
+      stop,
+    });
+  } else if ((sc.destination_distance_m ?? 0) > 0 && sail.start.lat != null) {
+    const [lat, lon] = destinationPoint(
+      sail.start.lat,
+      sail.start.lon,
+      sc.destination_bearing_deg ?? 0,
+      sc.destination_distance_m,
+    );
+    setDest({
+      mode: "point",
+      id: "pin",
+      name: `${dist(sc.destination_distance_m)} ${compassName(wrap(sc.destination_bearing_deg ?? 0))} of the launch`,
+      lat,
+      lon,
+      stop,
+    });
+  } else setDest({ mode: "none", id: "none", name: "", lat: null, lon: null });
+  if (sc.arrival_radius_m != null && sail.dest.mode === "point")
+    $("destradius").value = +(sc.arrival_radius_m / 1000).toPrecision(3);
   refreshTrack();
 }
 function formToScenario() {
@@ -2359,14 +2878,19 @@ function formToScenario() {
     wind_speed_mps: num("sc_wind_speed", "Wind speed"),
     current_from_deg: knobs.current.value,
     current_speed_mps: num("sc_cur_speed", "Current speed"),
-    ...(DESTINATION_ENABLED
+    ...(launchTimeISO() ? { start_time_utc: launchTimeISO() } : {}),
+    ...(sail.dest.mode === "point"
       ? {
-          destination_bearing_deg: knobs.dest.value,
-          destination_distance_m: num("sc_dest_dist", "Destination distance"),
-          arrival_radius_m: num("sc_dest_radius", "Arrival distance"),
-          stop_at_destination: $("sc_dest_stop").checked,
+          destination: "point",
+          destination_lat: sail.dest.lat,
+          destination_lon: sail.dest.lon,
+          destination_name: sail.dest.name,
+          arrival_radius_m: radiusM(),
+          stop_at_destination: sail.dest.stop !== false,
         }
-      : { destination_distance_m: 0 }),
+      : sail.dest.mode === "gaza_coast"
+        ? { destination: "gaza_coast", destination_name: "Gaza coast" }
+        : {}),
     servo_schedule: schedule,
   };
 }
@@ -2415,14 +2939,20 @@ function markCustom() {
     sail.customFrom ||
     "Your own settings. Every dial and field is used as set.";
 }
-// Any change to a dial or field (but not the scenario menu itself) = Custom.
-$("sailing").addEventListener("input", (e) => {
-  if (!e.target.closest(".knobs")) return;
-  markCustom();
-  dropSailRun();
-});
-$("sailing").addEventListener("change", (e) => {
-  if (!e.target.closest(".knobs")) return;
+// Any change to a dial or field (but not the scenario menu itself) = Custom:
+// the dials beside the map and the timing drawer alike.
+const isSetting = (e) =>
+  e.target.closest(".knobs") || e.target.id === "sc_launch_time";
+for (const box of [$("sailing"), $("journeydrawer")]) {
+  box.addEventListener("input", (e) => {
+    if (!isSetting(e)) return;
+    markCustom();
+    dropSailRun();
+  });
+  box.addEventListener("change", (e) => onSettingChange(e));
+}
+function onSettingChange(e) {
+  if (!isSetting(e)) return;
   // Pull an out-of-range speed back to the nearest end of 0..cap.
   const cap = SPEED_MAX[e.target.id];
   if (cap !== undefined && e.target.value !== "") {
@@ -2433,7 +2963,7 @@ $("sailing").addEventListener("change", (e) => {
   }
   markCustom();
   dropSailRun();
-});
+}
 $("sailrun").onclick = async () => {
   let scenario;
   try {
@@ -2472,8 +3002,8 @@ $("sailrun").onclick = async () => {
     showSail(j.result);
     const finished = ["complete", "landfall"].includes(j.result.status);
     status(
-      j.result.status === "landfall"
-        ? `Landfall near ${j.result.landfall.near.name} after ${clock(j.result.landfall.t_s)}. Wind and current are uniform and coefficients uncalibrated: an indicative track only.`
+      j.result.voyage && finished
+        ? `${j.result.voyage.verdict} Uniform wind and current, uncalibrated coefficients: an indicative track only.`
         : finished
           ? "Sailing run complete. Coefficients are uncalibrated: treat speeds and turn rates as indicative."
           : "Run stopped early: " + j.result.message,
@@ -2491,7 +3021,7 @@ $("sailrun").onclick = async () => {
 };
 function showSail(run) {
   sail.run = run;
-  view.mode = "auto";
+  view.user = false; // fit the new track
   const n = run.samples.t_s.length;
   $("sailresult").hidden = false;
   $("sailtimebar").hidden = false;
@@ -2514,31 +3044,80 @@ function showSail(run) {
     ),
     ...run.warnings.map((w) => text("li", w)),
   );
-  const d = run.destination;
-  $("destsummary").classList.remove("idle");
-  $("destsummary").classList.add("hasrun");
-  if (!d)
-    $("destsummary").textContent =
-      run.landfall
-        ? "No destination was set."
-        : `Run complete: ${clock(run.samples.t_s[n - 1])} sailed. No destination was set.`;
-  else {
-    const sc = run.scenario;
-    const where = `${dist(sc.destination_distance_m)} ${compassName(wrap(sc.destination_bearing_deg))}`;
-    const end = run.samples.t_s[n - 1];
-    $("destsummary").textContent = d.arrived
-      ? run.stopped_at_destination
-        ? `Reached the destination (${where}, within ${d.arrival_radius_m} m) at ${clock(d.arrival_t_s)}. The trip ends there.`
-        : `Reached the destination (${where}, within ${d.arrival_radius_m} m) at ${clock(d.arrival_t_s)}. Nothing stops it, so it sailed on to the end of the trip at ${clock(end)}, ending ${fmt(d.final_m, 0)} m from it. Tick "End the trip when it arrives" to stop there.`
-      : `Did not reach the destination (${where}). Closest approach ${fmt(d.closest_m, 1)} m at ${clock(d.closest_t_s)}; ${fmt(d.final_m, 1)} m away when the trip ended at ${clock(end)}.`;
-  }
-  const lf = run.landfall;
-  if (lf)
-    $("destsummary").textContent +=
-      ` Landfall after ${clock(lf.t_s)} at ${latlon(lf.lat, lf.lon)}, ${dist(lf.near.distance_m)} from ${lf.near.name}. The trip ends on the coast.`;
-  $("destsummary").classList.toggle("arrived", !!d?.arrived);
-  $("destsummary").classList.toggle("idle", !d); // neutral when no destination
+  showVerdict(run);
   updateSail();
+}
+// The verdict (one line, from core/voyage.py) and the voyage card.
+function showVerdict(run) {
+  const ds = $("destsummary"),
+    d = run.destination,
+    vy = run.voyage,
+    n = run.samples.t_s.length,
+    end = run.samples.t_s[n - 1];
+  ds.className = "destsummary hasrun";
+  const detail = [];
+  if (d && !d.arrived)
+    detail.push(
+      `Closest approach to ${d.name}: ${dist(d.closest_m)} ${after(d.closest_t_s)}.`,
+    );
+  if (d?.arrived && d.kind !== "gaza_coast" && !run.stopped_at_destination && !run.landfall)
+    detail.push(
+      `Reached ${d.name} after ${span(d.arrival_t_s)} and sailed on, ending ${dist(d.final_m)} from it.`,
+    );
+  if (!d) detail.push("No destination was set.");
+  const verdict = vy
+    ? vy.verdict
+    : run.landfall
+      ? `Landed near ${run.landfall.near.name} after ${span(run.landfall.t_s)}.`
+      : `Run complete: ${span(end)} sailed.`;
+  const big = text("span", verdict);
+  big.className = "verdict";
+  ds.replaceChildren(big, document.createTextNode(detail.join(" ")));
+  const good = vy ? ["gaza", "destination"].includes(vy.outcome) : !!d?.arrived;
+  ds.classList.add(good ? "arrived" : vy?.outcome === "at_sea" ? "idle" : "landed");
+  const card = $("voyagecard");
+  card.replaceChildren();
+  card.hidden = !vy;
+  if (!vy) return;
+  const row = (k, v) => card.append(text("dt", k), text("dd", v));
+  const near = (p) => (p ? `${p.name}${p.country ? ", " + p.country : ""}` : "");
+  row(
+    "Launch",
+    `${launchName()} · ${latlon(vy.launch.lat, vy.launch.lon)}` +
+      (vy.start_time_utc ? ` · ${vy.start_time_utc.replace("T", " ").replace(":00Z", " UTC")}` : ""),
+  );
+  if (vy.landfall)
+    row(
+      "Landfall",
+      `near ${near(vy.landfall.near)} (${dist(vy.landfall.near.distance_m)} away) · ${latlon(vy.landfall.lat, vy.landfall.lon)}`,
+    );
+  else
+    row(
+      "End",
+      `still at sea · ${latlon(run.samples.lat[n - 1], run.samples.lon[n - 1])}`,
+    );
+  row("Duration", span(vy.duration_s));
+  row(
+    "Distance",
+    `${dist(vy.distance_made_good_m)} made good · ${dist(vy.distance_sailed_m)} sailed`,
+  );
+  row(
+    "Closest to Gaza",
+    vy.gaza.closest_m <= 0
+      ? `reached the Gaza segment after ${span(vy.gaza.closest_t_s)}`
+      : `${dist(vy.gaza.closest_m)} ${after(vy.gaza.closest_t_s)}`,
+  );
+  row(
+    `Within ${dist(vy.gaza.time_within_m)} of Gaza`,
+    vy.gaza.time_within_s > 0 ? span(vy.gaza.time_within_s) : "never",
+  );
+  if (d)
+    row(
+      "Destination",
+      d.arrived
+        ? `${d.name}: reached after ${span(d.arrival_t_s)}`
+        : `${d.name}: not reached (closest ${dist(d.closest_m)})`,
+    );
 }
 $("sailtime").oninput = () => updateSail();
 window.addEventListener("resize", () => refreshTrack());
@@ -2811,6 +3390,7 @@ function dropSailRun() {
   sail.run = null;
   $("sailresult").hidden = true;
   $("sailtimebar").hidden = true;
+  $("voyagecard").hidden = true;
   $("destsummary").className = "destsummary idle";
   $("destsummary").textContent = idleSummary();
   refreshTrack();
@@ -2829,10 +3409,30 @@ function drawPreview() {
   const v = mapView(W, H, null, [0, 0]);
   drawGrid(g, v, W, H);
   drawMap(g, v, W, H);
+  drawGaza(g, v, sail.dest.mode === "gaza_coast");
   syncZoomButtons(W, H);
-  // A smaller turtle on the whole-sea map, where it is only a marker.
+  // A smaller turtle on a wide map, where it is only a marker.
   const [cx, cy] = v.P(0, 0),
-    r = view.mode === "zoom" ? 24 : 14;
+    r = Math.min(W, H) / v.scale < 5000 ? 24 : 14;
+  // Destination: dashed amber line from the launch to the pin.
+  if (sail.dest.mode === "point") {
+    const [dx, dy] = v.P(...here(sail.dest.lat, sail.dest.lon));
+    g.strokeStyle = "#b07a12";
+    g.lineWidth = 2;
+    g.setLineDash([5, 4]);
+    g.beginPath();
+    g.moveTo(cx, cy);
+    g.lineTo(dx, dy);
+    g.stroke();
+    g.setLineDash([]);
+    drawDestPin(g, v, radiusM());
+  }
+  // Launch: a green ring under the turtle.
+  g.strokeStyle = "#2e9a4e";
+  g.lineWidth = 3;
+  g.beginPath();
+  g.arc(cx, cy, r * 1.9, 0, 2 * Math.PI);
+  g.stroke();
   const gridStep = Math.min(W, H) / v.scale;
   const speed = (id) => {
     const v = Number($(id).value);
@@ -2917,47 +3517,6 @@ function drawPreview() {
       Math.sqrt(cur.v / SPEED_MAX.sc_cur_speed),
       `current ${cur.v} m/s`,
     );
-  // Destination: dashed amber line toward it, ring near the edge of the view
-  // (the preview has no distance scale, so the label gives the distance).
-  const destDist = speed("sc_dest_dist");
-  if (DESTINATION_ENABLED && destDist > 0) {
-    const b = knobs.dest.value * deg,
-      ux = Math.sin(b),
-      uy = -Math.cos(b),
-      d = reach - 24,
-      [tx, ty] = [cx + ux * d, cy + uy * d];
-    g.strokeStyle = g.fillStyle = "#b07a12";
-    g.lineWidth = 2;
-    g.setLineDash([5, 4]);
-    g.beginPath();
-    g.moveTo(cx + ux * r * 2.4, cy + uy * r * 2.4);
-    g.lineTo(tx - ux * 9, ty - uy * 9);
-    g.stroke();
-    g.beginPath();
-    g.arc(tx, ty, 9, 0, 2 * Math.PI);
-    g.stroke();
-    g.setLineDash([]);
-    g.beginPath();
-    g.arc(tx, ty, 3, 0, 2 * Math.PI);
-    g.fill();
-    g.font = "600 11px Mulish, sans-serif";
-    const label = `destination ${destDist} m`,
-      half = g.measureText(label).width / 2 + 4;
-    // Label on the far side of the ring from the dashed line: beside it when
-    // the line runs mostly sideways, above or below it otherwise.
-    const beside = Math.abs(ux) > 0.3;
-    const lx = beside ? tx + Math.sign(ux) * (half + 10) : tx,
-      ly = beside ? ty : ty + (uy > 0 ? 22 : -16);
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.fillText(
-      label,
-      Math.min(W - half, Math.max(half, lx)),
-      Math.min(H - 30, Math.max(14, ly)),
-    );
-    g.textAlign = "left";
-    g.textBaseline = "alphabetic";
-  }
   drawTurtleSprite(g, cx, cy, r, knobs.heading.value, knobs.sail0.value, 2.5);
   drawCompassRose(g, W - 42, 32);
   g.font = "11px Mulish, sans-serif";
@@ -2970,11 +3529,7 @@ function drawPreview() {
   if (geo.data)
     g.fillText(
       `grid ${dist(niceStep(gridStep))} · ` +
-        `Start ${latlon(sail.start.lat, sail.start.lon)}` +
-        (geo.data.start.lat === geo.data.default_start.lat &&
-        geo.data.start.lon === geo.data.default_start.lon
-          ? ` · ${geo.data.default_start.label}`
-          : ""),
+        `Launch ${launchName()} · ${latlon(sail.start.lat, sail.start.lon)}`,
       10,
       H - 26,
     );
@@ -2986,19 +3541,26 @@ function drawTrack(run, k) {
   const dest = run.destination;
   const xs = [0, ...s.x_m],
     ys = [0, ...s.y_m];
-  if (dest) {
+  if (dest?.x_m != null) {
     xs.push(dest.x_m - dest.arrival_radius_m, dest.x_m + dest.arrival_radius_m);
     ys.push(dest.y_m - dest.arrival_radius_m, dest.y_m + dest.arrival_radius_m);
   }
-  let x0 = Math.min(...xs),
-    x1 = Math.max(...xs),
-    y0 = Math.min(...ys),
-    y1 = Math.max(...ys);
-  const span = Math.max(x1 - x0, y1 - y0, 2);
+  // Math.min(...array) overflows the stack past ~100k values; a loop doesn't.
+  let x0 = Infinity,
+    x1 = -Infinity,
+    y0 = Infinity,
+    y1 = -Infinity;
+  for (let i = 0; i < xs.length; i++) {
+    x0 = Math.min(x0, xs[i]);
+    x1 = Math.max(x1, xs[i]);
+    y0 = Math.min(y0, ys[i]);
+    y1 = Math.max(y1, ys[i]);
+  }
+  const extent = Math.max(x1 - x0, y1 - y0, 2);
   const margin = 40;
   // Auto view: fitted to the track (and destination), as before the map.
   const fit = {
-    scale: Math.min((W - 2 * margin) / span, (H - 2 * margin) / span),
+    scale: Math.min((W - 2 * margin) / extent, (H - 2 * margin) / extent),
     mx: (x0 + x1) / 2,
     my: (y0 + y1) / 2,
   };
@@ -3006,13 +3568,14 @@ function drawTrack(run, k) {
   const { P, scale } = v;
   const step = drawGrid(g, v, W, H);
   drawMap(g, v, W, H);
+  drawGaza(g, v, dest?.kind === "gaza_coast");
   syncZoomButtons(W, H);
   g.font = "11px Mulish, sans-serif";
   g.fillStyle = "#4d6f73";
   g.fillText(`grid ${dist(step)} · north up`, 8, H - 8);
-  // Destination: amber ring = arrival radius.
+  // Destination: amber ring = arrival radius, with a pin for a named point.
   const AMBER = "#b07a12";
-  if (dest) {
+  if (dest?.x_m != null) {
     const [dx, dy] = P(dest.x_m, dest.y_m);
     g.strokeStyle = AMBER;
     g.fillStyle = "rgba(176,122,18,0.12)";
@@ -3027,15 +3590,20 @@ function drawTrack(run, k) {
     g.beginPath();
     g.arc(dx, dy, 3, 0, 2 * Math.PI);
     g.fill();
+    if (dest.kind === "point") drawPin(g, dx, dy, AMBER, dest.name);
   }
-  // Track, darkening with time.
+  // Track, darkening with time. Long voyages are drawn from at most ~4000
+  // points (every stride-th sample, plus the last); the record keeps them all.
   const n = s.t_s.length;
+  const stride = Math.max(1, Math.ceil(n / 4000));
   g.lineWidth = 2.5;
-  for (let i = 1; i < n; i++) {
+  for (let j = stride; j < n - 1 + stride; j += stride) {
+    const i = Math.min(j, n - 1),
+      h = j - stride;
     const f = i / n;
     g.strokeStyle = `rgb(${Math.round(150 - 127 * f)},${Math.round(190 - 129 * f)},${Math.round(175 - 115 * f)})`;
     g.beginPath();
-    g.moveTo(...P(s.x_m[i - 1], s.y_m[i - 1]));
+    g.moveTo(...P(s.x_m[h], s.y_m[h]));
     g.lineTo(...P(s.x_m[i], s.y_m[i]));
     g.stroke();
   }

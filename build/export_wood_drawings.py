@@ -6,7 +6,9 @@
   scads_v1.2/circuit_board_and_spacer.pdf   (2 pages: the two boards, the spacer between them)
 
 A4 landscape, millimetres, full size unless a view says otherwise. Every
-dimension is read from lib/ through OpenSCAD, so re-run this after a change.
+dimension is read through OpenSCAD, so re-run this after a change. The wooden
+bottom plug is FROZEN (v8.4.0): its sheets read scads_v1.2/wood_bottom_plug.scad,
+not lib/, and its PDF is only rewritten with --frozen-plug.
 Needs pycairo (system python3) as well as OpenSCAD; not part of build.py.
 """
 from __future__ import annotations
@@ -43,15 +45,17 @@ VALUES = {
 WOOD, WOOD2, INK, DIM, GREY = (.96, .88, .74), (.87, .72, .52), (0, 0, 0), (.05, .25, .6), (.45, .45, .45)
 
 
-def read_values(root: Path) -> dict:
+def read_values(root: Path, frozen: bool) -> dict:
+    names = {k: e for k, e in VALUES.items() if frozen or 'wbp_' not in e}
     with tempfile.TemporaryDirectory() as td:
         src, out = Path(td) / 'v.scad', Path(td) / 'v.echo'
-        libs = ('params', 'control_board', 'control_board_spacer', 'control_tower', 'wood_control_cap', 'wood_bottom_plug')
-        src.write_text(''.join(f'use <{root}/lib/{n}.scad>\n' for n in libs)
-                       + 'echo(V=[' + ','.join(VALUES.values()) + ']);\n')
+        libs = ('params', 'control_board', 'control_board_spacer', 'control_tower', 'bottom_plug', 'wood_control_cap')
+        files = [root / 'scads_v1.2/wood_bottom_plug.scad'] if frozen else [root / f'lib/{n}.scad' for n in libs]
+        src.write_text(''.join(f'use <{f}>\n' for f in files)
+                       + 'echo(V=[' + ','.join(names.values()) + ']);\n')
         subprocess.run([find_openscad(), '-o', str(out), str(src)], check=True, capture_output=True)
         line = next(ln for ln in out.read_text().splitlines() if 'V = ' in ln)
-    return dict(zip(VALUES, json.loads(line.split('V = ')[1]), strict=True))
+    return dict(zip(names, json.loads(line.split('V = ')[1]), strict=True))
 
 
 def n(v: float) -> str:
@@ -464,14 +468,18 @@ def spacer_sheet(s, v, version):
 
 def main() -> int:
     root, version = repo_root(), read_version()
-    v = read_values(root)
+    lib_v, frozen_v = read_values(root, False), read_values(root, True)
+    frozen_sheets = (plug_sheet, cheek_sheet, spacer_sheet)
     for name, sheets in (('wood_control_cap', [cap_sheet]), ('wood_bottom_plug', [plug_sheet, cheek_sheet]),
                          ('circuit_board_and_spacer', [board_sheet, spacer_sheet])):
+        if name == 'wood_bottom_plug' and '--frozen-plug' not in sys.argv[1:]:
+            print('kept  scads_v1.2/wood_bottom_plug.pdf (frozen)')
+            continue
         out = root / 'scads_v1.2' / f'{name}.pdf'
         surf = cairo.PDFSurface(str(out), 297 * 72 / 25.4, 210 * 72 / 25.4)
         surf.set_metadata(cairo.PDF_METADATA_TITLE, f'Hope Turtle {name} v{version}')
         for draw in sheets:
-            draw(Sheet(surf), v, version)
+            draw(Sheet(surf), frozen_v if draw in frozen_sheets else lib_v, version)
             surf.show_page()
         surf.finish()
         print(f'wrote {out.relative_to(root)}')

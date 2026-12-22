@@ -39,6 +39,11 @@ def main():
                     geometry=json.load(urllib.request.urlopen(url+'/api/geometry'))
                     assert geometry['ready'],'Run .venv/bin/python build/export_sim.py before this geometry/browser integration test'
                     page.goto(url)
+                    # Tabs: opens on the Buoyancy Workbench; the guide link lives in the drawer.
+                    assert page.title()=='Turtle Sim' and page.locator('h1').inner_text()=='Turtle Sim'
+                    assert page.locator('#tab-buoyancy-btn').get_attribute('aria-selected')=='true'
+                    assert page.locator('#tab-journey').is_hidden()
+                    assert page.locator('#drawer #guidelink').count()==1 and page.locator('header #guidelink').count()==0
                     page.wait_for_selector('#components details',state='attached',timeout=60000)
                     assert page.locator('#components details').count()==13
                     assert page.locator('#solve').is_disabled()
@@ -87,12 +92,15 @@ def main():
                     assert page.locator('#graphs figure').count()==2
                     assert '4.000 kg' in page.locator('#results').inner_text()
                     assert page.locator('#front').inner_text()=='—' and 'no ruler' in page.locator('#front').locator('..').inner_text()
-                    # A successful solve swaps the header action to Run Scenario.
-                    assert page.locator('#sailrun').is_visible() and page.locator('#solve').is_hidden()
+                    # A successful solve offers the Journey tab and enables Compare (a placeholder).
+                    assert page.locator('#gotojourney').is_visible() and page.locator('#solve').is_hidden()
+                    assert not page.locator('#comparerun').is_disabled()
+                    page.locator('#comparerun').evaluate('b=>b.click()')  # the drawer is open over it here
+                    assert 'stage 2.5' in page.locator('#comparenote').inner_text()
                     # Any edit clears the result, so the header falls back to Calculate Flotation.
                     page.locator('#name').fill('Edited after solving');page.locator('#name').blur()
                     page.wait_for_function("!document.querySelector('#solve').hidden && !document.querySelector('#solve').disabled")
-                    assert page.locator('#sailrun').is_hidden()
+                    assert page.locator('#gotojourney').is_hidden() and page.locator('#comparerun').is_disabled()
                     # A later edit while a solve is running must discard its old result.
                     page.locator('#solve').click()
                     page.locator('#name').fill('Edited while solving');page.locator('#name').blur()
@@ -107,19 +115,35 @@ def main():
                     page.keyboard.press('Escape')
                     page.wait_for_function("getComputedStyle(document.querySelector('#drawer')).visibility==='hidden'")
                     assert page.locator('#drawertoggle').get_attribute('aria-expanded')=='false'
+                    # Journey Sim tab: its own drawer, pins and map.
+                    page.locator('#tab-journey-btn').click()
+                    assert page.locator('#tab-buoyancy').is_hidden() and page.locator('#tab-journey').is_visible()
+                    assert page.locator('#sailrun').is_visible()
+                    page.locator('#drawertoggle').click()
+                    page.wait_for_function("document.querySelector('#journeydrawer').classList.contains('open')")
+                    assert page.locator('#sc_launch_time').input_value().endswith('T06:00')
+                    page.keyboard.press('Escape')
                     assert page.locator('#scenario option').count()>=5
-                    # Map: opens on the whole sea (zoom-out disabled); + zooms in, ⤢ returns.
-                    assert page.locator('#zoomout').is_disabled() and not page.locator('#zoomin').is_disabled()
+                    assert page.locator('#launchsite option').count()>=6
+                    page.locator('#launchsite').select_option('antalya_20km')
+                    page.wait_for_function("document.querySelector('#launchinfo').textContent.includes('Launch → Gaza')")
+                    page.locator('#destsite').select_option('al_mawasi')
+                    assert page.locator('#destradiuslabel').is_visible()
+                    assert page.locator('#scenario').input_value()=='__custom'
+                    # Map: + zooms in, the wheel zooms, ⤢ returns to the whole sea.
+                    assert not page.locator('#zoomin').is_disabled()
                     page.locator('#zoomin').click()
-                    assert not page.locator('#zoomout').is_disabled()
+                    page.locator('#track').hover();page.mouse.wheel(0,-300)
                     page.locator('#zoomsea').click()
-                    assert page.locator('#zoomout').is_disabled()
+                    # Back to the Buoyancy tab for the self-righting check.
+                    page.locator('#tab-buoyancy-btn').click()
                     # Self-righting check: gated on the flotation result, runs in the worker.
                     assert not page.locator('#rightrun').is_disabled()
                     page.locator('#rightrun').click()
                     page.wait_for_function("document.querySelector('#status').textContent.includes('Self-righting check complete')",timeout=300000)
                     assert page.locator('#rightingresult').is_visible()
                     assert page.locator('#rightingposes li').count()>=1
+                    page.locator('#tab-journey-btn').click()
                     page.wait_for_function("!document.querySelector('#sailrun').disabled")
                     page.locator('#sailrun').click()
                     page.wait_for_function("document.querySelector('#status').textContent.includes('sail unit')",timeout=60000)
@@ -130,7 +154,7 @@ def main():
                     assert not errors,errors
                     assert not external,external
                     browser.close()
-                print('PASS: offline browser, components drawer, measurement gating, edit/save/reload, YAML download/import, partial trials/loads, real worker solve, stale-result rejection, self-righting check, sailing refusal without a sail, map zoom, responsive layout; no browser errors')
+                print('PASS: offline browser, tabs, per-tab drawers, launch/destination pins, components drawer, measurement gating, edit/save/reload, YAML download/import, partial trials/loads, real worker solve, stale-result rejection, self-righting check, sailing refusal without a sail, map zoom, responsive layout; no browser errors')
             finally:
                 server.terminate()
                 try:server.wait(timeout=10)

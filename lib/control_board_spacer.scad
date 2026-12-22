@@ -18,7 +18,7 @@
 //
 //  Frame = the board-pair frame: thickness along X centred on X = 0,
 //  length along Y centred, Z = 0 at the board bottoms (rounded edge), up.
-//  Not built, fitted or tested; not yet in the slat inventory.
+//  Not built, fitted or tested. Slat inventory code: CT-BS (v8.2.1).
 //  Definitions only -- no top-level geometry.
 // ==========================================================================
 

@@ -4,7 +4,7 @@
 //  A plain, turned-wood alternative to the printed control_cap_master().
 //  One lathe profile (disk, insert, one O-ring groove, hollow) plus three
 //  straight drilled holes. No legs, USB-C hole (it is in the bottom plug,
-//  lib/wood_bottom_plug.scad), etch line, groove chamfers or O-ring gland
+//  scads_v1.2/wood_bottom_plug.scad, frozen), etch line, groove chamfers or O-ring gland
 //  inside the shaft bore, so THE SHAFT BORE IS NOT SEALED.
 //
 //  The shaft and button holes are exactly where the printed cap has them.
@@ -25,7 +25,7 @@ function wcc_insert_d() = 80;   // 0.5 per side in the Ø81 pipe
 function wcc_cavity_d() = 71;   // 4.5 mm wall, 2.75 under the groove
 function wcc_button_d() = 17;   // printed cap: 16.5
 function wcc_groove_z() = p_cap_insert_len() / 2;   // ONE groove, mid-wall, from the disk
-function wcc_shaft_len(disk_t = wcc_disk_t()) = p_axle_len() + disk_t - p_cap_master_roof_t();   // 103
+function wcc_shaft_len(disk_t = wcc_disk_t()) = p_axle_len() + disk_t - p_cap_master_roof_t();   // 103.5
 
 module wood_control_cap(disk_d    = p_cap_disk_d(),
                         disk_t    = wcc_disk_t(),

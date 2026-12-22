@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Turtle · Buoyancy workbench</title>
+    <title>Turtle Sim</title>
     <link rel="stylesheet" href="style.css" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.js" } }
@@ -22,18 +22,21 @@
         </a>
         <div id="brand_text">
           <span class="eyebrow">HOPE TURTLE / DESIGN LAB</span>
-          <h1>Buoyancy workbench</h1>
+          <h1>Turtle Sim</h1>
         </div>
       </div>
       <nav>
-        <a href="/measurement-guide" target="_blank" id="guidelink"
-          >Measurement guide</a
-        ><!-- One next step at a time (app.js updateActions): Generate Model
-             until the CAD model is current, then Calculate Flotation, then
-             Run Scenario once flotation has succeeded. -->
+        <!-- One next step at a time, per tab (app.js updateActions).
+             Buoyancy: Generate Model until the CAD model is current, then
+             Calculate Flotation, then Open Journey Sim. Journey: Run Scenario
+             once flotation has succeeded, otherwise a button back to the
+             Buoyancy tab. -->
         <button id="export" class="primary" disabled>Generate Model</button
         ><button id="solve" class="primary" hidden>Calculate Flotation</button
-        ><button id="sailrun" class="primary" hidden>Run Scenario</button>
+        ><button id="gotojourney" class="primary" hidden>
+          Open Journey Sim</button
+        ><button id="sailrun" class="primary" hidden>Run Scenario</button
+        ><button id="gotobuoyancy" hidden>Calculate flotation first</button>
       </nav>
     </header>
     <dialog id="guidedialog" aria-labelledby="guidetitle">
@@ -45,7 +48,29 @@
       </div>
       <article id="guidebody" class="guidebody"></article>
     </dialog>
-    <div class="statusbar">
+    <!-- Tabs, status and the settings gear share one sticky row. The gear
+         opens the active tab's drawer. -->
+    <div id="control-header_row" class="control-header_row">
+      <div class="tabs" role="tablist" aria-label="Turtle Sim views">
+        <button
+          id="tab-buoyancy-btn"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tab-buoyancy"
+          data-tab="buoyancy"
+        >
+          Buoyancy Workbench</button
+        ><button
+          id="tab-journey-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-journey"
+          data-tab="journey"
+          tabindex="-1"
+        >
+          Journey Sim
+        </button>
+      </div>
       <div id="status" role="status">
         <span class="spinner" aria-hidden="true"></span
         ><span>Loading workbench…</span>
@@ -68,7 +93,12 @@
         <i class="gearflag" aria-hidden="true"></i>
       </button>
     </div>
-    <main>
+    <main
+      id="tab-buoyancy"
+      class="tabpanel buoyancytab"
+      role="tabpanel"
+      aria-labelledby="tab-buoyancy-btn"
+    >
       <section class="visual">
         <div id="viewport">
           <div class="viewlabel">
@@ -160,6 +190,8 @@
             ><span>bow-to-stern tilt</span>
           </div>
         </div>
+      </section>
+      <section class="bcol">
         <section class="panel">
           <h2>Calculated equilibrium</h2>
           <div id="graphs"></div>
@@ -206,197 +238,58 @@
             </div>
           </div>
         </section>
-      </section>
-      <section class="sidecol">
-        <!-- Overhead sailing view, beside the 3D view and the same height.
-             Before a run it previews the dials: bow, sail, wind and current. -->
-        <div id="trackview" class="trackview">
-          <canvas
-            id="track"
-            aria-label="Overhead sailing view, north up"
-          ></canvas>
-          <!-- Map zoom: whole eastern Mediterranean down to about 50 m. -->
-          <div class="mapzoom" role="group" aria-label="Map zoom">
-            <button id="zoomin" type="button" title="Zoom in" aria-label="Zoom in">+</button>
-            <button id="zoomout" type="button" title="Zoom out" aria-label="Zoom out">−</button>
-            <button id="zoomsea" type="button" title="Whole sea" aria-label="Show the whole sea">⤢</button>
-          </div>
-        </div>
-        <p id="destsummary" class="destsummary idle" role="status">
-          Calculate flotation first, then set the dials and run a scenario.
-        </p>
-        <div id="sailtimebar" class="sailtimebar" hidden>
-          <label class="slider"
-            >Time
-            <input id="sailtime" type="range" min="0" max="0" step="1" /><span
-              id="sailreadout"
-            ></span
-          ></label>
-        </div>
-        <section class="panel" id="sailing">
-          <!-- Every dial on one row, directly under the overhead view;
-               the row scrolls sideways. -->
-          <div class="knobs knobstrip" role="group" aria-label="Scenario dials">
-            <div class="knobcard">
-              <span class="knobtitle" tabindex="0"
-                >Bow points at start<span class="knobtip" role="tooltip"
-                  >Where the turtle faces at the start. It then turns
-                  freely.</span
-                ></span
-              >
-              <div class="knob" id="k_heading"></div>
-            </div>
-            <div class="knobcard">
-              <span class="knobtitle" tabindex="0"
-                >Wind from<span class="knobtip" role="tooltip"
-                  >Where the wind comes from, as in a weather report. 180 = from
-                  the south, blowing north.</span
-                ></span
-              >
-              <div class="knob" id="k_wind"></div>
-              <label class="mini"
-                >Conditions<select id="sc_wind_preset"></select
-              ></label>
-              <label class="mini"
-                >Speed · m/s (max 30)<input
-                  id="sc_wind_speed"
-                  type="number"
-                  step="any"
-                  min="0"
-                  max="30"
-              /></label>
-            </div>
-            <div class="knobcard">
-              <span class="knobtitle" tabindex="0"
-                >Current from<span class="knobtip" role="tooltip"
-                  >Where the water comes from. 0 = from the north, flowing
-                  south.</span
-                ></span
-              >
-              <div class="knob" id="k_current"></div>
-              <label class="mini"
-                >Conditions<select id="sc_cur_preset"></select
-              ></label>
-              <label class="mini"
-                >Speed · m/s (max 3)<input
-                  id="sc_cur_speed"
-                  type="number"
-                  step="any"
-                  min="0"
-                  max="3"
-              /></label>
-            </div>
-            <div class="knobcard">
-              <span class="knobtitle" tabindex="0"
-                >Destination<span class="knobtip" role="tooltip"
-                  >The dial sets the direction from the start. Without the box
-                  ticked the turtle sails on past it until the trip
-                  ends.</span
-                ></span
-              >
-              <div class="knob" id="k_dest"></div>
-              <label class="mini"
-                >Distance from start · m (0 = none)<input
-                  id="sc_dest_dist"
-                  type="number"
-                  step="any"
-                  min="0"
-              /></label>
-              <label class="mini"
-                >Counts as reached within · m<input
-                  id="sc_dest_radius"
-                  type="number"
-                  step="any"
-                  min="0.1"
-              /></label>
-              <label class="check"
-                ><input id="sc_dest_stop" type="checkbox" /> End the trip when
-                it arrives</label
-              >
-            </div>
-
-            <div class="knobcard">
-              <span class="knobtitle" tabindex="0"
-                >Sail at start<span class="knobtip" role="tooltip"
-                  >Sail angle to the hull when the trip begins.</span
-                ></span
-              >
-              <div class="knob" id="k_sail0"></div>
-            </div>
-            <div class="knobcard">
-              <span class="knobtitle" tabindex="0"
-                >Change sail after<span
-                  class="knobtip"
-                  role="tooltip"
-                  id="timer_hint"
-                  >Minutes into the trip. 0 = never.</span
-                ></span
-              >
-              <div class="knob" id="k_timer"></div>
-            </div>
-            <div class="knobcard">
-              <span class="knobtitle" tabindex="0"
-                >Change sail to<span class="knobtip" role="tooltip"
-                  >The new sail angle from that time on.</span
-                ></span
-              >
-              <div class="knob" id="k_sail1"></div>
-            </div>
-            <div class="knobcard">
-              <span class="knobtitle" tabindex="0"
-                >Trip length<span class="knobtip" role="tooltip"
-                  >How long to sail, up to 60 minutes. Pick a longer voyage
-                  below. A trip always ends if the turtle reaches land.</span
-                ></span
-              >
-              <div class="knob" id="k_duration"></div>
-              <label class="mini"
-                >Voyage<select id="sc_voyage">
-                  <option value="0">Use the dial</option>
-                  <option value="21600">6 hours</option>
-                  <option value="86400">1 day</option>
-                  <option value="259200">3 days</option>
-                  <option value="604800">7 days</option>
-                  <option value="1209600">14 days</option>
-                  <option value="landfall">Until landfall (30 days max)</option>
-                </select></label
-              >
-            </div>
-          </div>
-          <label>Scenario<select id="scenario"></select></label>
+        <section class="panel" id="compare">
+          <h2>Compare Real World Flotation</h2>
           <p class="hint">
-            Pick a starting point, then change anything: as soon as you touch a
-            dial or field the scenario becomes <b>Custom</b>.
+            Float the turtle in calm water and read where the undisturbed
+            surface crosses each ruler, in signed millimetres: + above the
+            bottle centre, − below. Then compare the readings with the
+            calculated float pose.
           </p>
-          <p class="hint" id="sc_description"></p>
-          <div id="sailresult" hidden>
-            <div id="sailplots"></div>
-            <ul id="sailwarnings" class="warnings"></ul>
-          </div>
-          <div class="sectionhead">
-            <h2>Sailing &amp; turning</h2>
+          <div class="grid2">
+            <label
+              >Bow · front fin ruler · mm<input
+                id="cmp_bow"
+                type="number"
+                step="any" /></label
+            ><label
+              >Stern · rear fin ruler · mm<input
+                id="cmp_stern"
+                type="number"
+                step="any" /></label
+            ><label
+              >Port · bottle-bottom label · mm<input
+                id="cmp_port"
+                type="number"
+                step="any" /></label
+            ><label
+              >Starboard · bottle-bottom label · mm<input
+                id="cmp_starboard"
+                type="number"
+                step="any"
+            /></label>
           </div>
           <p class="hint">
-            <b>How a run works.</b> The turtle starts at the green dot, still in
-            the water, with its bow pointing the way you set. Wind and current
-            stay steady for the whole run. Nobody steers: the only control is
-            the sail, set with the dials above. Heading, speed and drift all
-            come from the forces, so the turtle usually turns away from its
-            start heading within seconds.
+            Port and starboard are read on new ruler labels for the bottoms of
+            the two side bottles. The labels are still to come from
+            turtle_labels.
           </p>
+          <div class="grid2">
+            <label
+              >Date / time<input id="cmp_time" type="datetime-local" /></label
+            ><label>Notes<input id="cmp_notes" /></label>
+          </div>
           <p class="hint">
-            Drag a dial, or click it and use the arrow keys (Shift for 1°
-            steps). Directions are compass degrees: 0 north, 90 east, 180 south,
-            270 west.
+            Placeholder: these values stay in this page only and are not saved.
+            Drawer section 06 (Water trials) already checks fin readings when
+            flotation is calculated; roadmap stage 2.5 merges the two.
           </p>
-          <p class="hint">
-            <b>Sail and timing.</b> The sail is the turtle's only control. Set
-            where it starts, and optionally one change partway through the trip.
-            Sail angles are measured from the hull: 0° = square across (catches
-            wind from behind). On the dial the purple line is the crossbar and
-            the dot shows the way the sail faces: straight at the bow when
-            square. The grey arc behind the bow is beyond the servo's reach.
-          </p>
+          <div class="comparefoot">
+            <button id="comparerun" class="primary" disabled>Compare</button>
+            <span id="comparenote" class="hint" role="status"
+              >Calculate flotation first.</span
+            >
+          </div>
         </section>
       </section>
       <!-- Components and measurements: a drawer opened by the gear in the
@@ -408,7 +301,9 @@
       >
         <div class="drawerhead">
           <h2>Components &amp; measurements</h2>
-          <button id="save">Save measurements</button>
+          <a href="/measurement-guide" target="_blank" id="guidelink"
+            >Measurement guide</a
+          ><button id="save">Save measurements</button>
           <button id="drawerclose" class="drawerclose" aria-label="Close">
             ×
           </button>
@@ -540,6 +435,231 @@
         <section class="panel">
           <h2>Measurement readiness</h2>
           <ul id="missing"></ul>
+        </section>
+      </aside>
+    </main>
+    <main
+      id="tab-journey"
+      class="tabpanel journeytab"
+      role="tabpanel"
+      aria-labelledby="tab-journey-btn"
+      hidden
+    >
+      <section class="mapcol">
+        <!-- Voyage set-up above the map: launch, destination, follow. -->
+        <div class="maptools" role="group" aria-label="Voyage set-up">
+          <label
+            ><span class="pin launch" aria-hidden="true"></span>Launch<select
+              id="launchsite"
+            ></select
+          ></label>
+          <label
+            ><span class="pin dest" aria-hidden="true"></span>Destination<select
+              id="destsite"
+            ></select
+          ></label>
+          <label id="destradiuslabel" hidden
+            >Arrival within · km<input
+              id="destradius"
+              type="number"
+              step="any"
+              min="0.1"
+              max="50"
+              value="2"
+          /></label>
+          <label class="check"
+            ><input id="followturtle" type="checkbox" /> Follow turtle</label
+          >
+          <span id="launchinfo" class="launchinfo"></span>
+        </div>
+        <!-- Overhead map, north up: drag to pan, wheel to zoom. -->
+        <div id="trackview" class="trackview">
+          <canvas
+            id="track"
+            aria-label="Overhead map of the voyage, north up"
+          ></canvas>
+          <div class="mapzoom" role="group" aria-label="Map zoom">
+            <button id="zoomin" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+            <button id="zoomout" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+            <button id="zoomsea" type="button" title="Whole sea" aria-label="Show the whole sea">⤢</button>
+          </div>
+          <p id="pickhint" class="pickhint" hidden></p>
+        </div>
+        <div id="sailtimebar" class="sailtimebar" hidden>
+          <label class="slider"
+            >Time
+            <input id="sailtime" type="range" min="0" max="0" step="1" /><span
+              id="sailreadout"
+            ></span
+          ></label>
+        </div>
+      </section>
+      <section class="journeycol">
+        <div id="destsummary" class="destsummary idle" role="status">
+          Calculate flotation first, then set the dials and run a scenario.
+        </div>
+        <dl id="voyagecard" class="voyagecard" hidden></dl>
+        <section class="panel" id="sailing">
+          <div class="knobs knobgrid" role="group" aria-label="Scenario dials">
+            <div class="knobcard">
+              <span class="knobtitle" tabindex="0"
+                >Bow points at start<span class="knobtip" role="tooltip"
+                  >Where the turtle faces at the start. It then turns
+                  freely.</span
+                ></span
+              >
+              <div class="knob" id="k_heading"></div>
+            </div>
+            <div class="knobcard">
+              <span class="knobtitle" tabindex="0"
+                >Wind from<span class="knobtip" role="tooltip"
+                  >Where the wind comes from, as in a weather report. 180 = from
+                  the south, blowing north.</span
+                ></span
+              >
+              <div class="knob" id="k_wind"></div>
+              <label class="mini"
+                >Conditions<select id="sc_wind_preset"></select
+              ></label>
+              <label class="mini"
+                >Speed · m/s (max 30)<input
+                  id="sc_wind_speed"
+                  type="number"
+                  step="any"
+                  min="0"
+                  max="30"
+              /></label>
+            </div>
+            <div class="knobcard">
+              <span class="knobtitle" tabindex="0"
+                >Current from<span class="knobtip" role="tooltip"
+                  >Where the water comes from. 0 = from the north, flowing
+                  south.</span
+                ></span
+              >
+              <div class="knob" id="k_current"></div>
+              <label class="mini"
+                >Conditions<select id="sc_cur_preset"></select
+              ></label>
+              <label class="mini"
+                >Speed · m/s (max 3)<input
+                  id="sc_cur_speed"
+                  type="number"
+                  step="any"
+                  min="0"
+                  max="3"
+              /></label>
+            </div>
+            <div class="knobcard">
+              <span class="knobtitle" tabindex="0"
+                >Sail at start<span class="knobtip" role="tooltip"
+                  >Sail angle to the hull when the trip begins.</span
+                ></span
+              >
+              <div class="knob" id="k_sail0"></div>
+            </div>
+            <div class="knobcard">
+              <span class="knobtitle" tabindex="0"
+                >Change sail after<span
+                  class="knobtip"
+                  role="tooltip"
+                  id="timer_hint"
+                  >Minutes into the trip. 0 = never.</span
+                ></span
+              >
+              <div class="knob" id="k_timer"></div>
+            </div>
+            <div class="knobcard">
+              <span class="knobtitle" tabindex="0"
+                >Change sail to<span class="knobtip" role="tooltip"
+                  >The new sail angle from that time on.</span
+                ></span
+              >
+              <div class="knob" id="k_sail1"></div>
+            </div>
+          </div>
+          <label>Scenario<select id="scenario"></select></label>
+          <p class="hint">
+            Pick a starting point, then change anything: as soon as you touch a
+            dial, pin or field the scenario becomes <b>Custom</b>.
+          </p>
+          <p class="hint" id="sc_description"></p>
+          <div id="sailresult" hidden>
+            <div id="sailplots"></div>
+            <ul id="sailwarnings" class="warnings"></ul>
+          </div>
+          <details class="sailhelp">
+            <summary>How a run works</summary>
+            <p class="hint">
+              The turtle starts at the green launch pin, still
+              in the water, with its bow pointing the way you set. Wind and current
+              stay steady for the whole run. Nobody steers: the only control is
+              the sail, set with the dials above. Heading, speed and drift all
+              come from the forces, so the turtle usually turns away from its
+              start heading within seconds.
+            </p>
+            <p class="hint">
+              Drag a dial, or click it and use the arrow keys (Shift for 1°
+              steps). Directions are compass degrees: 0 north, 90 east, 180 south,
+              270 west.
+            </p>
+            <p class="hint">
+              <b>Sail and timing.</b> The sail is the turtle's only control. Set
+              where it starts, and optionally one change partway through the trip.
+              Sail angles are measured from the hull: 0° = square across (catches
+              wind from behind). On the dial the purple line is the crossbar and
+              the dot shows the way the sail faces: straight at the bow when
+              square. The grey arc behind the bow is beyond the servo's reach.
+            </p>
+          </details>
+        </section>
+      </section>
+      <!-- Journey settings: a drawer opened by the gear while this tab is
+           active. Launch time and trip length today; weather and seasons
+           later. -->
+      <aside id="journeydrawer" class="drawer" aria-label="Journey timing">
+        <div class="drawerhead">
+          <h2>Journey timing</h2>
+          <button id="journeyclose" class="drawerclose" aria-label="Close">
+            ×
+          </button>
+        </div>
+        <section class="panel lead" id="journeysettings">
+          <h2>Launch</h2>
+          <label
+            >Launch date and time · UTC<input
+              id="sc_launch_time"
+              type="datetime-local"
+          /></label>
+          <p class="hint">
+            Recorded with every run, so results stay comparable. Weather and
+            seasons will use it from roadmap stages M3/M4; today the physics
+            ignores it.
+          </p>
+          <h2>Trip length</h2>
+          <div class="knobs" role="group" aria-label="Trip length">
+            <div class="knobcard">
+              <span class="knobtitle" tabindex="0"
+                >Trip length<span class="knobtip" role="tooltip"
+                  >How long to sail, up to 60 minutes. Pick a longer voyage
+                  below. A trip always ends if the turtle reaches land.</span
+                ></span
+              >
+              <div class="knob" id="k_duration"></div>
+              <label class="mini"
+                >Voyage<select id="sc_voyage">
+                  <option value="0">Use the dial</option>
+                  <option value="21600">6 hours</option>
+                  <option value="86400">1 day</option>
+                  <option value="259200">3 days</option>
+                  <option value="604800">7 days</option>
+                  <option value="1209600">14 days</option>
+                  <option value="landfall">Until landfall (30 days max)</option>
+                </select></label
+              >
+            </div>
+          </div>
+          <p class="hint muted">Later: weather and season settings.</p>
         </section>
       </aside>
     </main>

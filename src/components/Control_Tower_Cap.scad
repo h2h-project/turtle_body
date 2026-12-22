@@ -52,11 +52,11 @@
 
 /* [Cap body] */
 disk_diameter       = 93;  // p_cap_master_disk_d(): pipe OD 85 + 2 x 4 lip (v8.0.0; 102 with the cage)
-top_disk_thickness  = 7;   // p_cap_master_roof_t(): roof / disk thickness (v8.0.0; was 5)
+top_disk_thickness  = 6.5; // p_cap_master_roof_t(): roof / disk thickness (v8.3.0; 7 in v8.0.0, 5 before)
 centre_boss_depth   = 0;   // extra projection of the boss into the hollow cap; 0 = no boss, flat inside (v6.5.1; was 1.5)
 centre_boss_diameter = 18;
 insert_diameter     = 79.5; // p_cap_master_insert_d(): 0.75 mm radial clearance to the Ø81 pipe (v7.14.1; was 79)
-cup_wall_thickness  = 3.5; // Ø79.5 insert -> Ø72.5 cavity (v7.14.1; 3 / Ø73 in v7.14.0, 4 / Ø71 before)
+cup_wall_thickness  = 3.55; // Ø79.5 insert -> Ø72.4 cavity (v8.2.2; 3.5 / Ø72.5 in v7.14.1, 3 / Ø73 in v7.14.0, 4 / Ø71 before)
 insert_total_h      = 35;
 entry_chamfer_h     = 0;   // 0 since v7.5.1: a lip chamfer left a step where the legs meet the body (was 1)
 entry_chamfer_delta = 0;   // (was 1)
@@ -76,21 +76,22 @@ button_axis_offset = 6; // slides BOTH button centres off the etched axle line, 
 oring_gland_enable = true;
 oring_gland_od = 7.7;       // groove root diameter (p_cap_oring_gland_od(): 8 OD ring - 2 x 0.15 squeeze; 8.5 before v8.0.0)
 oring_gland_width = 2.0;    // groove axial width (p_cap_oring_gland_w(); 2.6 before v8.0.0)
-oring_gland_from_face = 3.5; // groove centre below the outer face: mid-roof (p_cap_master_oring_gland_from_face())
+oring_gland_from_face = 3.25; // groove centre below the outer face: mid-roof (p_cap_master_oring_gland_from_face())
 
 /* [Pipe seal O-ring grooves] */
 // Two grooves for bought-in O-rings, 74 ID x 3 CS (80 OD), NBR/EPDM 70A
 // (v7.4.0, turtle v1.1 -- replaced the single 10 mm wide silicone band
-// groove). Root Ø76.5 = pipe bore 81 - 2 x 3 x (1 - 25 % squeeze, v7.14.1;
-// was 20 % -> Ø76.2); in the Ø79.5 insert that is 1.5 mm deep, leaving 2 mm
-// of wall over the Ø72.5 cavity. Defaults mirror p_cap_seal_*() in
+// groove). 1.9 mm deep in the Ø79.5 insert (v8.2.2; 1.5 before): root Ø75.7,
+// ~11.7 % squeeze in the Ø81 pipe bore, leaving 1.65 mm of wall over the
+// Ø72.4 cavity. Defaults mirror p_cap_master_*() and p_cap_seal_*() in
 // lib/params.scad -- change both together. Not built or tested.
 band_channels_enable = true;
 band_count = 2;
 band_center_z_local = 12;   // groove 1 centre, from the insert shoulder
 band_center_z2_local = 25;  // groove 2 centre, from the insert shoulder
 band_channel_w = 4;         // groove axial width (~1.33 x the 3 mm CS)
-band_channel_depth = 1.5;   // groove radial depth -> root Ø76.5 in the Ø79.5 insert (25 % squeeze, v7.14.1; was 1.4 / Ø76.2)
+band_channel_depth = 1.9;   // groove 1 (disk side): radial depth -> root Ø75.7 in the Ø79.5 insert (~11.7 % squeeze, v8.2.2; was 1.5 / Ø76.5)
+band_channel_depth2 = 1.5;  // groove 2 (lip side): root Ø76.5, for a 73 x 2.65 ring (v8.3.0); groove 1 suits 72 x 3
 band_channel_chamfer = 0.4; // 45-deg break on both outer groove edges (p_cap_seal_groove_chamfer())
 
 /* [Side tabs] */
@@ -121,7 +122,7 @@ tab_side_offset = 6;    // both tabs slide this far sideways, same real-world di
 // centred on the SHORT arc between them (perpendicular to button_axis,
 // same side as button_axis_offset above) -- so it sits clear of the side
 // tabs, which run along button_axis.
-usbc_hole_enable   = true;
+usbc_hole_enable   = false; // no USB-C hole in the cap since v8.3.0 (the plug keeps its own)
 usbc_hole_diameter = 11;
 
 /* [Reference etch line] */
@@ -167,6 +168,7 @@ control_cap_master(disk_od         = disk_diameter,
                    band_z2         = band_center_z2_local,
                    band_w          = band_channel_w,
                    band_depth      = band_channel_depth,
+                   band_depth2     = band_channel_depth2,
                    band_chamfer    = band_channel_chamfer,
                    oring_gland     = oring_gland_enable,
                    oring_gland_od  = oring_gland_od,

@@ -1,0 +1,37 @@
+# Named launch sites for the Journey Sim map (stage M2).
+# Approximate positions at sea, chosen by eye on the simplified coastline
+# (sim/geo/eastern_med.geojson). They are suggestions for comparing runs, not
+# surveyed or recommended launch points. sim/tests/test_geography.py checks
+# that every site is at sea.
+schema_version: 1
+sites:
+  - id: gaza_100km
+    name: 100 km off Gaza
+    lat: 32.03290
+    lon: 33.58100
+    description: The default start, 100 km out on bearing 305°, perpendicular to the Gaza coast.
+    source: core/geography.py DEFAULT_START
+  - id: antalya_20km
+    name: Antalya, 20 km offshore
+    lat: 36.70
+    lon: 30.85
+    description: In the Gulf of Antalya, about 25 km south-south-east of the city and 17 km from the nearest coast.
+    source: chosen on the map
+  - id: larnaca_20km
+    name: Larnaca, 20 km offshore
+    lat: 34.78
+    lon: 33.80
+    description: South-east of Larnaca, Cyprus.
+    source: chosen on the map
+  - id: port_said_approach
+    name: Port Said approach
+    lat: 31.45
+    lon: 32.33
+    description: About 20 km north of Port Said, off the Suez Canal entrance.
+    source: chosen on the map
+  - id: el_arish_offshore
+    name: Northern Sinai, off El Arish
+    lat: 31.35
+    lon: 33.80
+    description: About 20 km north of El Arish.
+    source: chosen on the map

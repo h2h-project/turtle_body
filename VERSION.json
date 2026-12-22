@@ -1,8 +1,8 @@
 {
-  "version": "8.2.0",
+  "version": "8.8.0",
   "turtle_version": "1.2",
   "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, commit 7fe0d65); v1.1 is frozen at git tag turtle-v1.1 (origin/main at the PR #1 merge, commit 67d0c04). v1.2 (cage-less control tower: no rotating cage, new sail frame, Hugger) is on main (merged from turtle-v1.2) with outputs in Full_Turtle_v1.2.scad, scads_v1.2/, stls_v1.2/. The set-level version above keeps counting per the bump rules.",
-  "updated": "2026-12-10",
+  "updated": "2026-12-18",
   "source_commit": "015a162f2bcac592a70c50a740c1671a10352732",
   "bump_rules": {
     "patch": "+0.0.1  component-scoped change (one lib/<subsystem>.scad or one src/components/*.scad)",
@@ -10,6 +10,232 @@
     "major": "+1.0.0  bottle / board / hardware interface break (existing builds no longer fit)"
   },
   "changelog": [
+    {
+      "version": "8.8.0",
+      "date": "2026-12-18",
+      "files": [
+        "lib/params.scad",
+        "lib/rear_fin.scad",
+        "lib/head_fin.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Rear-fin shafts 406.3 -> 369 and head-fin slats 383.3 -> 346 (user found it at a 330 mm bottle): they ran 37 mm past the end of the port into the Ecojoiner's crossing boards. They now end p_eco_slat_depth() (port length + t) in, like the ballast slats; clamp hole 77 and lock hole 17 from the front end. Hole -> fin distance, holes in the Johns and the install are unchanged. Not built or tested."
+    },
+    {
+      "version": "8.7.0",
+      "date": "2026-12-18",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): 25 mm from the circuit boards' bottom edges to the pocket floor (was 18), to move the compass away from the electronics. Disk 6.5 -> 13.5 (p_plug_floor_t() 6.5 + p_plug_pocket_drop() 7), pocket and cheek hollows 7 deeper; pipe, boards, insert and floor unchanged. Tower 7 mm longer: p_ctrl_cap_face_above_eco() 191 -> 198, sail battens 219 -> 226. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.6.2",
+      "date": "2026-12-18",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): tray for the GY-273 compass on the pocket floor beside the neck bore (p_plug_compass_*(), 19.2 x 16.2 inside, board 3 mm up, no screws). Outside of the plug unchanged. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.6.1",
+      "date": "2026-12-18",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): O-ring groove 1.5 -> 1.7 deep (root 76.1), own value p_plug_seal_groove_depth(). Cap grooves, mold and wooden parts unchanged. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.6.0",
+      "date": "2026-12-18",
+      "files": [
+        "lib/params.scad",
+        "lib/rear_fin.scad",
+        "src/Full_Turtle.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Rear fin (user): 24 mm (2t) of fin behind the solar crossbar's slot, was 12. The slot moves 12 forward (X 59..71); the crossbar now stands on the upper green shaft's top face and is 12 shorter (73). Shafts and bottle unchanged; panel keeps its height (pivot 301) and moves 12 forward; fin top 318.4 -> 293.0. Not built or tested."
+    },
+    {
+      "version": "8.5.10",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): the port side is one straight slope from the neck to the rim (~9.2 deg) instead of flat to r 25 then 15 deg. Same 4.5 rise, 6.5 disk and 2 mm rim, so the tower height and battens are unchanged. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.5.9",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): USB-C port hole Ø11 -> Ø12.2, the size the user test-fitted with the port on an earlier printed control cap. Nothing else changed. This plug is not printed, fitted or tested."
+    },
+    {
+      "version": "8.5.8",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): the cap's end-face hole is Ø15.5 for a PG9 gland (was Ø12.8 / PG7), so the Voltaic solar cable's 8 mm plug can pass uncut. Nothing else changed. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.5.7",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): USB-C port and solar cable gland swapped. The cap's end face has a Ø12.8 hole for a PG7 gland (Ø3.5 solar cable; was PG9 Ø15.5 elsewhere); the Ø11 USB-C hole is in the larger hollow's floor with a Ø22 nut recess. Outside shape otherwise unchanged. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.5.6",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): Ø15.5 hole for a PG9 cable gland (solar panel wire) in the larger hollow's floor, with a Ø22 locknut recess outside leaving a 3 mm floor. Known conflicts: 8 mm to the crossing John, and a collar-lock screw crosses the hole unless the tower is turned a quarter turn. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.5.5",
+      "date": "2026-12-16",
+      "files": [
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): the smaller cheek block is hollowed like the larger one (4 mm walls, open at the top). Outside shape unchanged. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.5.4",
+      "date": "2026-12-16",
+      "files": [
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): the larger cheek block is hollowed from its top (4 mm walls), and the neck's Ø24 bore runs straight up through the board seat and cheek face. Outside shape unchanged. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.5.3",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): the board pocket opens into the neck's Ø24 bore; the mouth cap is closed by a 3 mm end face with the USB-C hole, now on the axis; pocket outside wall 5 -> 4. Outside shape unchanged. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.5.2",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): the insert is hollowed between the circuit boards (22 wide, 17 deep, down to the disk) with a 5 mm outside wall; solid seats stay under both boards. Outside shape unchanged. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.5.1",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "src/components/bottom_plug.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): neck and mouth cap hollowed to 2 mm walls, open at the cap end; the USB-C hole stays through the insert and disk. Outside shape unchanged. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.5.0",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "lib/control_tower.scad",
+        "src/components/bottom_plug.scad",
+        "src/Full_Turtle.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug (user): the disk's port side is flat to r 25, then slopes 15 deg toward the pipe to guide the collar-lock screws onto the neck. Disk 5 -> 6.5 so 2 mm remains at the rim. Tower 1.5 mm longer: cap face 191 above the Ecojoiner, sail battens 217.5 -> 219. Not printed, fitted or tested."
+    },
+    {
+      "version": "8.4.0",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/bottom_plug.scad",
+        "lib/control_tower.scad",
+        "src/components/bottom_plug.scad",
+        "src/components/control_tower.scad",
+        "src/Full_Turtle.scad",
+        "scads_v1.2/wood_bottom_plug.scad",
+        "build/manifest.json",
+        "build/export_wood_drawings.py",
+        "CLAUDE.md"
+      ],
+      "note": "Printed bottom plug split into its own file (lib/bottom_plug.scad, STL Bottom_Plug, was Control_Plug). Disk Ø85 -> Ø83.6 (0.2 per side in the 84 mm port, which it clipped), mouth cap Ø31 -> Ø30.6, neck 5 -> 7 so the M5 collar-lock screws clear the disk. The longer neck raises the tower 2 mm: cap face 189.5 above the Ecojoiner, sail battens 215.5 -> 217.5. The wooden plug is frozen as the standalone scads_v1.2/wood_bottom_plug.scad (lib/ and src/ copies removed, no longer built; geometry unchanged). Not printed, fitted or tested."
+    },
+    {
+      "version": "8.3.0",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/control_cap.scad",
+        "lib/wood_control_cap.scad",
+        "src/components/Control_Tower_Cap.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed master cap (user): O-ring groove 2 (lip side) back to 1.5 deep / root Ø76.5 while groove 1 stays 1.9 / Ø75.7, to test two O-rings on one cap; USB-C hole removed; disk 7 -> 6.5. Minor bump: the cap face drops 0.5 mm, so the sail battens are 215.5 (were 216) and the wooden cap's rod is 103.5. Not printed or tested."
+    },
+    {
+      "version": "8.2.2",
+      "date": "2026-12-16",
+      "files": [
+        "lib/params.scad",
+        "lib/control_cap.scad",
+        "src/components/Control_Tower_Cap.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Printed master cap (user): O-ring grooves 0.4 deeper (1.5 -> 1.9, root Ø76.5 -> Ø75.7, squeeze 25 -> ~11.7 %) and cavity Ø72.5 -> Ø72.4 (wall 3.55). 1.65 mm of wall left under each groove; p_cap_master_groove_min_wall() 2 -> 1.65. Plug and wooden parts unchanged. Not printed or tested."
+    },
+    {
+      "version": "8.2.1",
+      "date": "2026-12-15",
+      "files": [
+        "build/export_inventory.py",
+        "lib/control_board_spacer.scad",
+        "CLAUDE.md"
+      ],
+      "note": "Slat inventory: the control tower's wooden board spacer is added as CT-BS (x1, 39 pieces in all), and the outdated 'experimental (not built or tested)' wording on the head fin is removed (user: built, tested and kept, 2026-11-28). No geometry changed (a comment only in lib/control_board_spacer.scad); existing piece codes unchanged."
+    },
     {
       "version": "8.2.0",
       "date": "2026-12-10",

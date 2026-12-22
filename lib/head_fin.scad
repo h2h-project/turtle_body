@@ -50,10 +50,10 @@ function hf_leading_x(z)   = hf_heel_x()
       * (hf_fin_height() / 2 - z) / (hf_fin_height() - hf_toe_h());
 function hf_overlap()      = p_head_slat_overlap();   // 48
 function hf_joint_meet_x() = hf_overlap() / 2;        // 24
-function hf_slat_length()  = p_head_slat_len();       // 382
+function hf_slat_length()  = p_head_slat_len();       // 346
 function hf_slat_width()   = p_head_slat_width();     // 60
 function hf_slat_rear_x()  = hf_overlap();
-function hf_slat_front_x() = hf_slat_rear_x() - hf_slat_length();   // -334
+function hf_slat_front_x() = hf_slat_rear_x() - hf_slat_length();   // -298
 // The slats sit flush against the port's Little Johns, so they follow the
 // PORT height (== bottle diameter here; the HopeTurtles.org generator adds
 // the builder's fit offset to it, v6.3.5).

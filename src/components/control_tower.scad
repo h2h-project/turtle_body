@@ -5,14 +5,15 @@
  A length of transparent PVC pipe (Ø85 OD / Ø81 ID, nominal, not calipered)
  holding the turtle's two circuit boards:
    - CONTROL PLUG closes the BOTTOM end: the control-cap body without legs,
-     buttons or shaft bore; Ø85 disk flush with the pipe; solid insert
+     buttons or shaft bore (its own file: bottom_plug.scad); Ø83.6 disk that
+     clears the Ecojoiner port by 0.2 per side; solid insert
      (height derived from the board stack, 17 mm at the defaults) with one
      pipe-seal O-ring groove; two raised CHEEKS (v7.6.0) standing outside
      the boards, 11 mm above the board bottoms, that press the board
      sandwich from both sides (1 mm full-height slots for the M3 screw heads);
-     and a bottle-exact mouth below the disk (neck
-     Ø28 x 5 = the Ecojoiner M5 collar-lock seat, ring Ø34 x 1, cap
-     Ø31 x 17) so the tower slides into an Ecojoiner port like a
+     and a bottle-like mouth below the disk (neck
+     Ø28 x 7 = the Ecojoiner M5 collar-lock seat, ring Ø34 x 1, cap
+     Ø30.6 x 17) so the tower slides into an Ecojoiner port like a
      bottle. The port must be filed open by hand to take the Ø85 pipe. The
      USB-C hole runs through the whole plug, centred under the board gap
      (6 mm off the plug axis, following the cap legs' slide).
@@ -68,6 +69,7 @@ cheek_clearance = 0.5;  // ct_cheek_clearance(): per side, cheek face -> board e
 fn = 120; // [48:8:240]
 
 use <../../lib/control_tower.scad>
+use <../../lib/bottom_plug.scad>            // the printed plug, ct_mouth_len()
 use <../../lib/control_board_spacer.scad>   // ct_wood_spacer() for part = "wood_spacer"
 
 module the_tower(pipe = true, plug = true, boards = show_boards, head = true)

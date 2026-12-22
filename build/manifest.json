@@ -18,14 +18,12 @@
       ]
     },
     {
-      "id": "wood_bottom_plug",
-      "src": "src/components/wood_bottom_plug.scad",
-      "out": "scads_v1.2/wood_bottom_plug.scad",
+      "id": "bottom_plug",
+      "_comment": "The 3D-printed plug. scads_v1.2/wood_bottom_plug.scad is frozen since v8.4.0 and deliberately not a target.",
+      "src": "src/components/bottom_plug.scad",
+      "out": "scads_v1.2/bottom_plug.scad",
       "renders": [
-        { "name": "plug", "defines": { "part": "plug" } },
-        { "name": "cheek_thin", "defines": { "part": "cheek_thin" } },
-        { "name": "cheek_wide", "defines": { "part": "cheek_wide" } },
-        { "name": "spacer", "defines": { "part": "spacer" } }
+        { "name": "print", "defines": { "part": "print" }, "export_stl": true, "stl": "Bottom_Plug" }
       ]
     },
     {
@@ -154,7 +152,7 @@
       "out": "scads_v1.2/control_tower.scad",
       "renders": [
         { "name": "assembly", "defines": { "part": "assembly" } },
-        { "name": "plug", "defines": { "part": "plug" }, "stl": "Control_Plug" },
+        { "name": "plug", "defines": { "part": "plug" } },
         { "name": "wood_spacer", "defines": { "part": "wood_spacer" } }
       ]
     },

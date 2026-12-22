@@ -3,6 +3,7 @@
 Builds a `core.sailing.Vessel` from the measured configuration, the CAD export
 and the stage-2 equilibrium, then runs a scenario. Runs in the worker process.
 """
+from datetime import datetime
 from pathlib import Path
 from typing import Literal
 import json
@@ -16,6 +17,7 @@ from turtle_sim.config import Configuration, build_model
 from turtle_sim.core.hydrostatics import rotation
 from turtle_sim.core import sailing
 from turtle_sim.core import geography as geo
+from turtle_sim.core.voyage import voyage_report
 from turtle_sim.core.sail_geometry import clip_triangles, plate_from_triangles, bluff_table
 
 SCENARIOS = ROOT / 'sim/scenarios'
@@ -89,6 +91,10 @@ class Scenario(Strict):
     geography: Literal['eastern_med', 'none'] = 'eastern_med'
     start_lat: FiniteFloat = Field(default=geo.DEFAULT_START[0], ge=-80, le=80)
     start_lon: FiniteFloat = Field(default=geo.DEFAULT_START[1], ge=-180, le=180)
+    # Launch time, ISO 8601 UTC (e.g. 2026-07-14T06:00:00Z). Recorded with the
+    # run so results stay comparable; the physics ignores it until weather
+    # fields arrive (journey roadmap M3/M4).
+    start_time_utc: str | None = None
     dt_s: FiniteFloat = Field(default=0.5, ge=0.05, le=10)
     # Defaults: bow north, wind from the south (blowing north), current from the north.
     heading_deg: FiniteFloat = Field(default=0, ge=0, lt=360)
@@ -97,10 +103,18 @@ class Scenario(Strict):
     wind_speed_mps: FiniteFloat = Field(default=0, ge=0, le=30)
     current_from_deg: FiniteFloat = Field(default=0, ge=0, lt=360)
     current_speed_mps: FiniteFloat = Field(default=0, ge=0, le=5)
-    # Optional destination: compass bearing + distance from the start; 0 m = none.
+    # Destination (journey roadmap M2):
+    #   'gaza_coast': reached = landfall on the Gaza segment (sim/geo/coast_segments.geojson);
+    #   'point': reached = within arrival_radius_m of destination_lat/lon;
+    #   'none': the older form below, a compass bearing + distance from the
+    #   start (0 m = no destination). Scenario files still use it.
+    destination: Literal['none', 'gaza_coast', 'point'] = 'none'
+    destination_lat: FiniteFloat | None = Field(default=None, ge=-80, le=80)
+    destination_lon: FiniteFloat | None = Field(default=None, ge=-180, le=180)
+    destination_name: str = ''
     destination_bearing_deg: FiniteFloat = Field(default=0, ge=0, lt=360)
     destination_distance_m: FiniteFloat = Field(default=0, ge=0, le=500_000)
-    arrival_radius_m: FiniteFloat = Field(default=20, gt=0, le=1000)
+    arrival_radius_m: FiniteFloat = Field(default=20, gt=0, le=50_000)
     # End the trip at the first sample inside the arrival circle.
     stop_at_destination: bool = False
     servo_schedule: list[Step] = Field(min_length=1)
@@ -112,6 +126,17 @@ class Scenario(Strict):
             raise ValueError('servo_schedule must start at t_s = 0')
         if any(b <= a for a, b in zip(times, times[1:])):
             raise ValueError('servo_schedule times must increase strictly')
+        if self.start_time_utc is not None:
+            try:
+                t = datetime.fromisoformat(self.start_time_utc.replace('Z', '+00:00'))
+            except ValueError:
+                raise ValueError(f'start_time_utc {self.start_time_utc!r} is not an ISO 8601 time') from None
+            if t.utcoffset() is not None and t.utcoffset().total_seconds() != 0:
+                raise ValueError('start_time_utc must be in UTC (end it with Z)')
+        if self.destination != 'none' and self.geography == 'none':
+            raise ValueError(f'A {self.destination} destination needs a map (geography is none)')
+        if self.destination == 'point' and (self.destination_lat is None or self.destination_lon is None):
+            raise ValueError('A point destination needs destination_lat and destination_lon')
         if self.geography != 'none':
             c = geo.coast(self.geography, self.start_lat, self.start_lon)
             if c.is_land(0.0, 0.0):
@@ -260,6 +285,7 @@ def run_sailing(config_dict, manifest, scenario_dict, coefficient_dict=None):
     coast = (geo.coast(scenario.geography, scenario.start_lat, scenario.start_lon)
              if scenario.geography != 'none' else None)
     run = sailing.simulate(vessel, co, scenario.model_dump(mode='json'), coast=coast)
+    run['voyage'] = voyage_report(run, scenario.model_dump(mode='json'), coast)
     warnings = []
     placeholders = h.placeholders()
     if placeholders:
@@ -286,7 +312,10 @@ def run_sailing(config_dict, manifest, scenario_dict, coefficient_dict=None):
                 'configuration_name': config.name, 'cad_fingerprint': manifest['fingerprint'],
                 'conventions': {'heading': 'compass degrees true, 0 = north, clockwise',
                                 'wind_from_deg / current_from_deg': 'direction the wind or water comes FROM',
-                                'destination': 'compass bearing + distance from the start',
+                                'destination': "'gaza_coast' = landfall on the Gaza segment; 'point' = "
+                                               'within arrival_radius_m of destination_lat/lon; otherwise '
+                                               'a compass bearing + distance from the start',
+                                'start_time_utc': 'recorded only; the physics does not use it yet',
                                 'world': 'x east, y north (m), start at the origin; azimuthal-equidistant '
                                          'projection about (start_lat, start_lon)',
                                 'lat / lon': 'WGS84-style degrees on a spherical Earth (TurtleOS contract names)',

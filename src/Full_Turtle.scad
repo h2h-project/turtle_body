@@ -220,6 +220,7 @@ use <../lib/fin_ruler.scad>
 use <../lib/head_fin.scad>      // v5.8.0 EXPERIMENTAL: front (head) fin on the -X port
 use <../lib/control_cap.scad>   // v7.1.0: control_cap_master() -- the production cap
 use <../lib/control_tower.scad>   // v7.1.0: PVC control tower (replaces the cut bottle)
+use <../lib/bottom_plug.scad>     // v8.4.0: printed bottom plug, ct_mouth_len()
 use <../lib/sail_shaft.scad>      // v8.0.0: axle + flange coupling + PTFE washer + lower collar
 use <../lib/hugger.scad>
 use <../lib/sail_frame.scad>   // cage-less wooden sail frame (v8.0.0)
@@ -1433,7 +1434,7 @@ rear_fin_solar_notch_depth =
     rear_red_yellow_slot_depth;
 
 rear_fin_solar_right_inset =
-    rear_wood_thickness;
+    p_solar_slot_rear_wood();   // v8.6.0: 2t (was t)
 
 rear_fin_solar_notch_x0 =
     rear_fin_width
@@ -1441,7 +1442,7 @@ rear_fin_solar_notch_x0 =
     - rear_fin_solar_notch_width;
 
 rear_shaft_rear_x =
-    rear_fin_solar_notch_x0;
+    p_rear_shaft_rear_x();   // v8.6.0: independent of the solar slot
 
 // Actual green/yellow overlap is X=0..rear_shaft_rear_x.
 // Yellow opens from the front, green from the rear, meeting halfway.
@@ -1455,7 +1456,7 @@ rear_solar_holder_x0 =
     rear_fin_solar_notch_x0;
 
 rear_solar_holder_z0 =
-    rear_upper_shaft_z0;
+    rf_solar_holder_z0();   // v8.6.0: on the upper shaft's top face
 
 rear_solar_meet_z =
     rear_solar_holder_z0 + rear_solar_holder_notch_depth;
@@ -1870,7 +1871,7 @@ module hope_turtle_sail_apparatus(cap_above_eco = p_ctrl_cap_face_above_eco(),
                                   sail_rotation_angle = 0,
                                   curve_segments = 90) {
     cap_face_z = ct_overall_len();                    // master cap outer face above the mouth tip
-    tower_z0   = ct_mouth_len() + p_cap_roof_t();     // tower frame Z = 0 (pipe bottom end)
+    tower_z0   = ct_mouth_len() + p_plug_disk_t();     // tower frame Z = 0 (pipe bottom end)
     // buttons in the master cap's holes, poking up past its face (display)
     b_off = p_cap_button_offset();
     b_cc  = sqrt(pow(p_cap_button_center_r(), 2) - pow(b_off, 2));

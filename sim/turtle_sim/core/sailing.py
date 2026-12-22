@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 import math
 import numpy as np
 from scipy.integrate import solve_ivp
+from turtle_sim.core import geography as geo
 
 
 @dataclass
@@ -365,9 +366,10 @@ def simulate(vessel, co, scenario, coast=None, environment=None):
         landfall.update(lat=lat, lon=lon, near=coast.nearest_place(lat, lon))
     run['landfall'] = landfall
     run['output_step_s'] = out_dt
-    run['destination'] = destination_report(run['samples'], scenario)
+    run['destination'] = destination_report(run['samples'], scenario, coast, landfall)
     dest = run['destination']
-    if dest and dest['arrived'] and scenario.get('stop_at_destination'):
+    # A Gaza-coast arrival is a landfall: the trip already ends there.
+    if dest and dest['arrived'] and dest['kind'] != 'gaza_coast' and scenario.get('stop_at_destination'):
         # Cut the record at arrival (the model has no notion of stopping; this
         # only ends the trip there).
         n = run['samples']['t_s'].index(dest['arrival_t_s']) + 1
@@ -380,21 +382,45 @@ def simulate(vessel, co, scenario, coast=None, environment=None):
     return run
 
 
-def destination_report(samples, scenario):
-    """Closest approach and arrival for an optional destination.
+def destination_report(samples, scenario, coast=None, landfall=None):
+    """Closest approach and arrival for an optional destination. None when there is none.
 
-    The destination is a compass bearing and distance from the start (0, 0).
-    Arrival = first sample within `arrival_radius_m`. None when no destination.
+    kind 'point': `destination_lat/lon` projected about the start; arrival = first
+    sample within `arrival_radius_m`. kind 'gaza_coast': arrival = landfall on the
+    Gaza segment (within GAZA_TOLERANCE_M of it); distances are to that segment.
+    kind 'bearing' (scenario destination 'none' with a distance > 0): a compass
+    bearing and distance from the start (0, 0), the older scenario-file form.
     """
-    distance = scenario.get('destination_distance_m') or 0
-    if distance <= 0:
-        return None
-    target = compass_vector(scenario.get('destination_bearing_deg', 0), distance)
-    d = np.hypot(np.asarray(samples['x_m']) - target[0], np.asarray(samples['y_m']) - target[1])
+    xs, ys = np.asarray(samples['x_m']), np.asarray(samples['y_m'])
+    mode = scenario.get('destination', 'none')
     radius = scenario.get('arrival_radius_m', 20.0)
+    if mode == 'gaza_coast':
+        if coast is None:
+            return None
+        d = np.asarray(coast.distance_to_gaza(xs, ys))
+        arrived = bool(landfall) and d[-1] <= geo.GAZA_TOLERANCE_M
+        i = int(np.argmin(d))
+        return {'kind': 'gaza_coast', 'name': scenario.get('destination_name') or 'Gaza coast',
+                'arrival_radius_m': geo.GAZA_TOLERANCE_M,
+                'closest_m': float(d[i]), 'closest_t_s': samples['t_s'][i], 'final_m': float(d[-1]),
+                'arrived': arrived, 'arrival_t_s': samples['t_s'][-1] if arrived else None,
+                'distance_m': d.tolist()}
+    if mode == 'point':
+        if coast is None:
+            return None
+        target = coast.projection.to_local(scenario['destination_lat'], scenario['destination_lon'])
+        kind, name = 'point', scenario.get('destination_name') or 'the destination'
+    else:
+        distance = scenario.get('destination_distance_m') or 0
+        if distance <= 0:
+            return None
+        target = compass_vector(scenario.get('destination_bearing_deg', 0), distance)
+        kind, name = 'bearing', 'the destination'
+    d = np.hypot(xs - target[0], ys - target[1])
     inside = np.nonzero(d <= radius)[0]
     i = int(np.argmin(d))
-    return {'x_m': float(target[0]), 'y_m': float(target[1]), 'arrival_radius_m': radius,
+    return {'kind': kind, 'name': name, 'x_m': float(target[0]), 'y_m': float(target[1]),
+            'arrival_radius_m': radius,
             'closest_m': float(d[i]), 'closest_t_s': samples['t_s'][i], 'final_m': float(d[-1]),
             'arrived': bool(len(inside)), 'arrival_t_s': samples['t_s'][int(inside[0])] if len(inside) else None,
             'distance_m': d.tolist()}

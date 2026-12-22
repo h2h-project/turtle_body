@@ -68,6 +68,7 @@ RF = "src/components/Turtle_Rear_Fin.scad"
 BA = "src/components/Turtle_Bottom_Ballast_Fin.scad"
 HF = "src/components/Turtle_Head_Fin.scad"
 SF = "src/components/Turtle_Sail_Apparatus.scad"
+CT = "src/components/Control_Board_Spacer.scad"
 
 INVENTORY = [
     {
@@ -112,7 +113,7 @@ INVENTORY = [
         ],
     },
     {
-        "title": "Head Fin (front fin) - EXPERIMENTAL",
+        "title": "Head Fin (front fin)",
         "code": "HF",
         "parts": [
             dict(name="Head fin", code="FIN", qty=1, fill="#6a9be0",
@@ -136,6 +137,15 @@ INVENTORY = [
                  source=("wrapper", SF, {"part": "bottom_bars", "show_hardware": False})),
             dict(name="Brace", code="BX", qty=2, fill="#d99e4c", pieces_in_render=2,
                  source=("wrapper", SF, {"part": "braces", "show_hardware": False})),
+        ],
+    },
+    {
+        "title": "Control Tower",
+        "code": "CT",
+        "parts": [
+            dict(name="Board spacer", code="BS", qty=1, fill="#d9b98c",
+                 note="M3 side holes and rounded lower corners not visible from the top",
+                 source=("wrapper", CT, {"part": "spacer"})),
         ],
     },
 ]
@@ -354,7 +364,7 @@ def build_svg(groups_out, version: str) -> str:
                 f'(print at 100 %, units mm). Caption: label - part - length x width x thickness.</text>')
     body.append(f'<text x="{MARGIN}" y="{fmt(y + 54)}" font-size="9" fill="#555">'
                 f'Only through-face holes are shown; edge-drilled holes and blind pockets are not visible '
-                f'from the top. Sails (fabric) are excluded. Head fin is experimental (not built or tested).</text>')
+                f'from the top. Sails (fabric) are excluded.</text>')
     # 100 mm scale bar
     sx, sy = PAGE_W - MARGIN - 100, y + 30
     body.append(f'<g stroke="#000" stroke-width="0.6" fill="none">'
@@ -374,7 +384,7 @@ def build_svg(groups_out, version: str) -> str:
         body.append(f'<text x="{MARGIN}" y="{fmt(y + 24)}" font-size="22" font-weight="700">'
                     f'{esc(g["code"])} - {esc(g["title"])}</text>')
         body.append(f'<text x="{fmt(PAGE_W - MARGIN)}" y="{fmt(y + 24)}" font-size="12" '
-                    f'text-anchor="end">{n} pieces</text>')
+                    f'text-anchor="end">{n} piece{"" if n == 1 else "s"}</text>')
         y += GROUP_TITLE_H
 
         # shelf-pack the pieces in order

@@ -5,17 +5,23 @@
 //  the solid facade prints flat-side down with a curved top and clicks onto
 //  male pegs. Supersedes v1 (skirt-over-foundation with side V snaps).
 //  Module dimensions updated to caliper measurements the same day. Foundation
-//  is 3.5 mm in total, sits flush on the mounting surface around the PCB
-//  (PCB flat on the surface, no spacers, no wire exits), and frames the
+//  was 3.5 mm in total (now 4.5), sits flush on the mounting surface around the PCB
+//  (no spacers, no wire exits), and frames the
 //  glass rather than covering it; screw heads hide in the facade.
+//
+//  2026-12-15, after the first foundation print: the PCB's square corners hit
+//  the pocket's rounded corners and the side walls were too shallow. Pocket
+//  corners are now square, PCB clearance 0.2 -> 0.5 per side, footprint
+//  39 x 37 -> 40 x 38, and the walls reach 1 mm further down (back_gap), so
+//  the foundation is 4.5 mm tall. The facade follows: reprint both parts.
 //
 //  Two printed parts for the turtle's primary display, a 1.3" 128x64
 //  SSD1106/SH1106 I2C OLED module (PCB 36 x 34 x 1.0, four Ø3 corner holes
 //  at 30.5 x 28.5, glass 34.5 wide, active area 29.42 x 14.7).
 //
-//    FOUNDATION  3.5 mm tall in total. Its rim sits flush on the mounting
-//                surface all round the PCB; a shallow pocket in its underside
-//                takes the PCB, and the pocket ceiling bears on the PCB front.
+//    FOUNDATION  4.5 mm tall in total. Its rim sits flush on the mounting
+//                surface all round the PCB; a pocket in its underside takes
+//                the PCB and 1 mm of parts behind it, and the pocket ceiling bears on the PCB front.
 //                A window the size of the glass opens through it, so the
 //                glass shows and the flat top stands 0.5 mm above the glass.
 //                The four OLED screws go foundation -> PCB -> mounting
@@ -41,21 +47,22 @@
 //  +Y = header edge (pins VCC GND SCL SDA), +Z = toward the viewer.
 //  Units mm. Fits marked "per side" are radial/one-sided.
 //
-//  The PCB lies flat on the mounting surface. There is no wire exit in the
-//  bezel: wires (or the header) go through the mounting surface. Parts on
-//  the PCB's back must be cleared by the surface itself.
+//  The PCB's back stands back_gap (1 mm) off the mounting surface, which makes
+//  room for the parts and solder joints there. Nothing printed supports the
+//  PCB from behind. There is no wire exit in the bezel: wires (or the header)
+//  go through the mounting surface, which must clear anything taller than 1 mm.
 //
 //  NOT a build/ bundle: fixed_components/ is outside build/build.py and
 //  lib/params.scad -- edit this file directly.
 //
-//  !! Not printed, fitted or tested. PCB, hole and glass positions are the
+//  !! The 2026-12-15 revision is not printed, fitted or tested. PCB, hole and glass positions are the
 //  !! user's caliper measurements (2026-11-26); glass width and active area
 //  !! are the seller's table. Those measurements still place the bottom
 //  !! holes' top edges 0.25 mm under the glass, which cannot be right -- see
 //  !! the echo; re-measure the bottom hole-to-glass gap.
 //
 //  Print (Ender 3, 0.16 mm layers): foundation top-up (pegs up). The PCB
-//  pocket ceiling is a 0.96 mm (6-layer) step bridged across ~36 mm above
+//  pocket ceiling is a 1.96 mm (12-layer) step bridged across ~36 mm above
 //  and below the glass window; it bears on the PCB, so sag only adds clamp.
 //  Facade flat-underside down. No supports.
 //
@@ -92,11 +99,13 @@ head_fit       = 0.2;      // per side, head pocket in the facade underside
 head_gap       = 0.2;      // pocket deeper than the head
 
 /* [Foundation] */
-found_t        = 3.5;      // whole foundation height, mounting surface to top (user max 3.5)
-found_over     = 1.5;      // footprint past the PCB edge, per side
-pcb_fit        = 0.2;      // per side, PCB in the underside pocket
+found_t        = 4.5;      // whole foundation height, mounting surface to top (3.5 + back_gap)
+back_gap       = 1.0;      // side walls reach this far past the PCB's back (user, 2026-12-15)
+found_over     = 2.0;      // footprint past the PCB edge, per side
+pcb_fit        = 0.5;      // per side, PCB in the underside pocket (0.2 was too tight in print)
+pcb_pocket_r   = 0;        // pocket corners: square, like the PCB's (0.6 hit the PCB corners)
 pcb_seat       = 0.04;     // pocket ceiling this far below the PCB front, so the
-                           // foundation clamps the PCB, not the rim (0.96 = 6 x 0.16 layers)
+                           // foundation clamps the PCB, not the rim
 glass_fit      = 0.3;      // per side, glass in the foundation window
 found_r        = 2.0;      // outer corner radius
 relief_d       = 0.8;      // blind underside relief over header solder joints and the FPC
@@ -135,10 +144,10 @@ active_offset_y = glass_y0 + active_from_glass_bot + active_h / 2;
 
 found_w      = pcb_w + 2 * found_over;
 found_h      = pcb_h + 2 * found_over;
-pcb_top      = pcb_t;
+pcb_top      = back_gap + pcb_t;
 glass_top    = pcb_top + glass_t;
 found_top    = found_t;
-pocket_ceil  = pcb_t - pcb_seat;
+pocket_ceil  = pcb_top - pcb_seat;
 gp_w         = glass_w + 2 * glass_fit;                 // foundation (glass) window
 gp_h         = glass_h + 2 * glass_fit;
 head_pocket_d= screw_head_d + 2 * head_fit;
@@ -178,6 +187,9 @@ assert(screw_clear_d <= pcb_hole_d, "screw clearance larger than the PCB hole");
 assert(win_w <= glass_w && active_offset_y + win_h / 2 <= glass_y1 && active_offset_y - win_h / 2 >= glass_y0,
        "facade window runs past the glass");
 assert(found_top - glass_top >= 0.3, "foundation top less than 0.3 mm above the glass -- facade would touch it");
+assert(found_over - pcb_fit >= 1.2, "side wall around the PCB thinner than 1.2 mm");
+assert(found_r - sqrt(2) * max(0, found_r - (found_over - pcb_fit)) >= 1.2,
+       "foundation wall thinner than 1.2 mm at the pocket corners");
 assert(pcb_seat >= 0 && pocket_ceil > 0, "PCB pocket ceiling must sit at or just below the PCB front");
 assert(gp_w / 2 <= found_w / 2 - 0.8 && gp_h / 2 + abs(glass_offset_y) <= found_h / 2 - 0.8,
        "less than 0.8 mm of foundation wall beside the glass window");
@@ -252,7 +264,7 @@ module oled_bezel_foundation() {
     difference() {
         rprism(found_w, found_h, found_r, 0, found_top);
         // PCB pocket in the underside; the rim around it sits on the mounting surface
-        rprism(pcb_w + 2 * pcb_fit, pcb_h + 2 * pcb_fit, 0.6, -1, pocket_ceil);
+        rprism(pcb_w + 2 * pcb_fit, pcb_h + 2 * pcb_fit, pcb_pocket_r, -1, pocket_ceil);
         // glass window
         translate([0, glass_offset_y, 0]) rprism(gp_w, gp_h, 0.5, -1, found_top + 1);
         // screw clearance
@@ -315,7 +327,7 @@ module oled_bezel_facade() {
 // ---- references (F5 only) -----------------------------------------------
 module oled_module_ref() {
     color([0.1, 0.3, 0.75])
-        linear_extrude(height = pcb_t)
+        translate([0, 0, back_gap]) linear_extrude(height = pcb_t)
             difference() {
                 square([pcb_w, pcb_h], center = true);
                 for (h = holes) translate(h) circle(d = pcb_hole_d);

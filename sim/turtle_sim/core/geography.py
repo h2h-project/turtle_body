@@ -15,7 +15,9 @@ from pathlib import Path
 import json
 import math
 import numpy as np
+import yaml
 import shapely
+import shapely.ops
 from shapely.geometry import LineString, Point, MultiPolygon, shape
 from shapely.prepared import prep
 
@@ -83,6 +85,44 @@ class Projection:
         return math.degrees(p), (math.degrees(l) + 540) % 360 - 180
 
 
+# Landfall counts as "on the Gaza coast" within this distance of the Gaza
+# segment polygon: about the simplified coastline's accuracy.
+GAZA_TOLERANCE_M = 1500.0
+# The voyage card reports the time spent within this distance of Gaza.
+GAZA_NEAR_M = 20_000.0
+COMPASS_8 = ('north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west')
+
+
+def compass_word(bearing_deg):
+    return COMPASS_8[int(round((bearing_deg % 360) / 45)) % 8]
+
+
+def bearing_deg(lat1, lon1, lat2, lon2):
+    """Initial great-circle bearing from point 1 to point 2, compass degrees."""
+    p1, p2, dl = math.radians(lat1), math.radians(lat2), math.radians(lon2 - lon1)
+    y = math.sin(dl) * math.cos(p2)
+    x = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
+    return math.degrees(math.atan2(y, x)) % 360
+
+
+@lru_cache(maxsize=1)
+def launch_sites():
+    """Named launch sites (sim/geo/launch_sites.yaml)."""
+    return yaml.safe_load((GEO_DIR / 'launch_sites.yaml').read_text())['sites']
+
+
+@lru_cache(maxsize=1)
+def coast_segments():
+    """Gaza segment polygon (lon/lat) and named destination points."""
+    doc = json.loads((GEO_DIR / 'coast_segments.geojson').read_text())
+    segments = {f['properties']['id']: {**f['properties'], 'geometry': f['geometry']}
+                for f in doc['features'] if f['properties']['kind'] == 'segment'}
+    destinations = [{**{k: v for k, v in f['properties'].items() if k != 'kind'},
+                     'lon': f['geometry']['coordinates'][0], 'lat': f['geometry']['coordinates'][1]}
+                    for f in doc['features'] if f['properties']['kind'] == 'destination']
+    return segments, destinations
+
+
 @lru_cache(maxsize=4)
 def load_geojson(name='eastern_med'):
     if name not in GEOGRAPHIES:
@@ -105,6 +145,8 @@ class Coast:
         self.land = MultiPolygon([p for g in polys for p in (g.geoms if hasattr(g, 'geoms') else [g])])
         self._land = prep(self.land)
         self._boundary = self.land.boundary
+        segments, self.destinations = coast_segments()
+        self.gaza = shapely.transform(shape(segments['gaza']['geometry']), self._fwd)
 
     def _fwd(self, lonlat):
         """(N, 2) lon/lat array -> (N, 2) local x/y metres."""
@@ -137,9 +179,27 @@ class Coast:
                 return i, p.x, p.y
         return None
 
-    def nearest_place(self, lat, lon):
-        best = min(self.places, key=lambda p: great_circle_m(lat, lon, p['lat'], p['lon']))
-        return {'name': best['name'], 'distance_m': great_circle_m(lat, lon, best['lat'], best['lon'])}
+    def nearest_place(self, lat, lon, country=None):
+        pool = [p for p in self.places if country is None or p.get('country') == country]
+        best = min(pool, key=lambda p: great_circle_m(lat, lon, p['lat'], p['lon']))
+        return {'name': best['name'], 'country': best.get('country'),
+                'distance_m': great_circle_m(lat, lon, best['lat'], best['lon'])}
+
+    def distance_to_gaza(self, xs, ys):
+        """Distance (m) from each local point to the Gaza segment polygon; 0 inside."""
+        pts = shapely.points(np.asarray(xs, float), np.asarray(ys, float))
+        return shapely.distance(self.gaza, pts)
+
+    def gaza_relation(self, x, y):
+        """Distance (m) of one point from Gaza and its compass direction from
+        the nearest point of the Gaza segment (None when inside it)."""
+        d = float(self.distance_to_gaza([x], [y])[0])
+        if d <= 0:
+            return d, None
+        near = shapely.ops.nearest_points(self.gaza, Point(x, y))[0]
+        lat0, lon0 = self.projection.to_latlon(near.x, near.y)
+        lat1, lon1 = self.projection.to_latlon(x, y)
+        return d, compass_word(bearing_deg(lat0, lon0, lat1, lon1))
 
     def view_extent_local(self):
         """The largest map view (the view_bbox) as local x/y limits, metres."""
@@ -159,10 +219,16 @@ class Coast:
         for p in self.places:
             x, y = self.projection.to_local(p['lat'], p['lon'])
             places.append({**p, 'x_m': round(x, 1), 'y_m': round(y, 1)})
+        def located(p):
+            x, y = self.projection.to_local(p['lat'], p['lon'])
+            return {**p, 'x_m': round(x, 1), 'y_m': round(y, 1)}
         return {'name': self.name, 'source': self.source,
                 'start': {'lat': self.projection.lat0, 'lon': self.projection.lon0},
                 'view_extent_m': [round(v, 1) for v in self.view_extent_local()],
-                'land': land, 'places': places}
+                'land': land, 'places': places,
+                'gaza': [ring(self.gaza.exterior)],
+                'destinations': [located(d) for d in self.destinations],
+                'launch_sites': [located(s) for s in launch_sites()]}
 
 
 @lru_cache(maxsize=16)
