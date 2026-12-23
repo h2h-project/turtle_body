@@ -1,8 +1,8 @@
 {
-  "version": "8.8.0",
+  "version": "8.11.0",
   "turtle_version": "1.2",
   "turtle_version_note": "Hope Turtle design generation. v1 is frozen at git tag turtle-v1 (VERSION 7.3.0, commit 7fe0d65); v1.1 is frozen at git tag turtle-v1.1 (origin/main at the PR #1 merge, commit 67d0c04). v1.2 (cage-less control tower: no rotating cage, new sail frame, Hugger) is on main (merged from turtle-v1.2) with outputs in Full_Turtle_v1.2.scad, scads_v1.2/, stls_v1.2/. The set-level version above keeps counting per the bump rules.",
-  "updated": "2026-12-18",
+  "updated": "2026-12-22",
   "source_commit": "015a162f2bcac592a70c50a740c1671a10352732",
   "bump_rules": {
     "patch": "+0.0.1  component-scoped change (one lib/<subsystem>.scad or one src/components/*.scad)",
@@ -10,6 +10,55 @@
     "major": "+1.0.0  bottle / board / hardware interface break (existing builds no longer fit)"
   },
   "changelog": [
+    {
+      "version": "8.11.0",
+      "date": "2026-12-22",
+      "files": [
+        "lib/params.scad",
+        "lib/head_fin.scad",
+        "lib/rear_fin.scad",
+        "lib/ecojoiner.scad",
+        "src/components/Turtle_Head_Fin.scad",
+        "src/components/Turtle_Rear_Fin.scad",
+        "src/Full_Turtle.scad",
+        "build/manifest.json",
+        "CLAUDE.md"
+      ],
+      "note": "HopeTurtles.org logo moved from the rear upper shaft to the upper head-fin slat's sky-facing face, filling the open stretch from the Ecojoiner to the fin (196 x 22.9, 4 mm short of each end), reading from the port side. Rear shaft is plain again (part upper_shaft removed; head wrapper gains upper_slat). Second aid label on the first frame's front Long John, upper end, facing the bow, upright (eco_aid_recess(flip)). p_rear_logo_* -> p_head_logo_end_gap(), p_head_logo_min_w(). Not cut or engraved."
+    },
+    {
+      "version": "8.10.0",
+      "date": "2026-12-22",
+      "files": [
+        "build/sync_labels.py",
+        "lib/labels/aid.scad",
+        "lib/labels/hopeturtles_org.scad",
+        "lib/params.scad",
+        "lib/ecojoiner.scad",
+        "lib/rear_fin.scad",
+        "src/components/Turtle_Core_Ecojoiner.scad",
+        "src/Full_Turtle.scad",
+        "CLAUDE.md"
+      ],
+      "note": "turtle_labels aid.svg engraved 0.3 mm in the upper flat Long John of the third Ecojoiner frame (sky-facing face, end span over the port-side -Z bottle), 44 x 57 (scale 0.91), top toward the turtle's centre. Both engraved labels preview dark grey (p_label_color(); label cutters moved outside wood_color(), which overrode them). sync_labels.py FORMAT 3: Inkscape object-stroke-to-path first, because OpenSCAD's import() filled aid.svg's stroked border solid and swallowed its text. Long John F6 0.04 -> 0.8 s. Not cut or engraved."
+    },
+    {
+      "version": "8.9.0",
+      "date": "2026-12-22",
+      "files": [
+        "build/sync_labels.py",
+        "build/build.py",
+        "build/lint.py",
+        "build/manifest.json",
+        "lib/labels/hopeturtles_org.scad",
+        "lib/params.scad",
+        "lib/rear_fin.scad",
+        "src/components/Turtle_Rear_Fin.scad",
+        "src/Full_Turtle.scad",
+        "CLAUDE.md"
+      ],
+      "note": "HopeTurtles.org logo engraved 0.3 mm in the upper rear shaft's sky-facing face (148 x 17.3 at defaults, between the Ecojoiner and the panel's front edge). New dependency on turtle_labels: build/sync_labels.py flattens master/hopeturtles-org.svg (Inkscape text-to-path, OpenSCAD import) into the generated lib/labels/hopeturtles_org.scad; build.py runs it on every build and lint fails if the vendored outline no longer matches the master's hash. bottle_holder_shaft(logo=), wrapper part upper_shaft + engrave_logo, full turtle show_labels. Upper F6 0.1 -> 2.3 s. Not cut or engraved."
+    },
     {
       "version": "8.8.0",
       "date": "2026-12-18",
@@ -289,7 +338,7 @@
         "src/components/Control_Tower_Cap.scad",
         "src/components/Silicone_Ring_Mold.scad",
         "sim/turtle_sim/geometry.py",
-        "turtle_body_full_inventory_8.0.0.svg"
+        "turtle_sim_full_inventory_8.0.0.svg"
       ],
       "reason": "Turtle v1.2 started (user, 2026-12-09): v1.1 frozen at tag turtle-v1.1; outputs renamed Full_Turtle_v1.2.scad, scads_v1.2/, stls_v1.2/. Major bump for the planned interface break (control cage retired, sail frame reworked, Hugger added, from sandbox/control_tower_sail_sandbox.scad). This entry is the rename only: geometry unchanged. Then the cage-less top, ported from the sandbox: control cage retired (files still build, not used or exported); master cap disk 93 (4 mm lip) and roof 7 (plug keeps 5), shaft gland for a bought NBR 5 x 1.5 O-ring; 100 mm Ø5 axle with a bought flange coupling under the crossbar connector, PTFE washer on the cap face and a lower collar under the roof; sail frame reworked (connector on top bridging the cap, halves below, sail battens at r 74.5, rails run in to the Hugger, two 45 deg braces, screw eyes + tie cord at the tips, all-M3 joints with a pairwise screw-clash assert); new printed Hugger (Ø90 bore lined with UHMW tape in a 10 x 0.2 groove, four lugs, M3 + captive nut each); the frame's low end follows p_ctrl_cap_face_above_eco() (188) and the full turtle asserts it. Mold no longer casts an axle O-ring. Inventory: NB/ST/CE retired, SF-BX (brace) added. Not built, fitted or tested."
     },
@@ -1476,7 +1525,7 @@
         "tests/expected_bounds.json",
         "tests/baseline/*.json"
       ],
-      "note": "MASTER BOTTLE INTERFACE BREAK: p_bottle_d() 86 -> 84 mm (every other bottle dimension -- height, dome heights, cap/collar diameters, wall thickness -- held). Every value that cascades from bottle diameter moved accordingly: p_insert_shaft_d(), p_seal_groove_root_d(), p_port_height() / p_port_length() (== bottle diameter + taper/allowance terms), Ecojoiner john_height/john_length/rectangle_y, top_crossbar_len, bottom_rail_len, ballast core_w/slat_gap/slat_spacing/board_len/fin_len, rear-fin shaft_length, and the cage/cap/sail-frame radial-clearance chain (cage_notch_root_radius, bottom_sail_bar_inner_radius, etc.) that all key off the shared insert/cap-diameter derivation. build/build.py + build/lint.py run clean (0 problem groups). SHARED-CONTRACT CHANGE per CLAUDE.md s15 step 5: build/test.py and build/baseline.py were explicitly requested and run in this same pass, not just recommended. First full run: 7/30 passed, 23 bounds-moved failures -- all reviewed and confirmed as either (a) the intended bottle-diameter cascade above, (b) two items of PRE-EXISTING un-recorded drift unrelated to this change (control_cap's Z-max 40->68 from v2.2.0's side_tabs, never baselined; several wooden-part lengths that were still baselined against the even older 82 mm bottle from before the 86 mm change), or (c) one REAL BUG this run caught: src/components/Silicone_Ring_Mold.scad's flat_ring_inner_d/outer_d customizer literals (59.25/79.25) were hardcoded at build time for the 86 mm bottle in v2.3.1 and do not auto-track lib/params.scad -- corrected to 57.75/77.75 (matches p_seal_groove_root_d() x 0.75 stretch-fit + 10 mm radial width at 84 mm). No new ERROR or unexpected WARNING anywhere. Re-ran build/baseline.py (full set, all 30 renders) with review notes added to every changed tests/expected_bounds.json entry explaining its cause; deleted the orphaned hex_shaft__default entry (target renamed to sail_shaft in the TB-08 pass). Final confirmation run: build/test.py 30/30 renders passed clean against the new baseline. HopeTurtles.org generator propagation (CLAUDE.md s19) done in the same pass: fixed generator/sync_from_turtle_body.py (it was still looking for the pre-v1.7.1 'v1.0 SCADs/*_v1.scad' paths turtle_body renamed to 'scads_v1/*.scad' releases ago -- silently freezing the vendored snapshot at turtle_body ~1.8.3/bottle-82 this whole time), re-ran it, then generator/check_params_sync.py, which for the first time in a long while actually caught real drift (bottle_diameter 82 in the 6fc/fin/ballast/sails generator defaults, never actually updated for either the 86 or 84 mm bottle changes) -- fixed all four to 84; all 39 shared inputs now genuinely match. Also synced the sail-shaft (TB-08) design into generate_sails.py's embedded SCAD_TEMPLATE and objects/sails.py's 2D carpenter-sheet derivation (round shaft, Ø8.2 mm cage-hub/sail-bar hole, no hex, simplified joint strengthener) -- verified by generating and OpenSCAD-parsing all 8 sail-apparatus parts plus a rendered PDF carpenter sheet, no errors. See that repo's own SYNC_LOG.md entry for full detail.",
+      "note": "MASTER BOTTLE INTERFACE BREAK: p_bottle_d() 86 -> 84 mm (every other bottle dimension -- height, dome heights, cap/collar diameters, wall thickness -- held). Every value that cascades from bottle diameter moved accordingly: p_insert_shaft_d(), p_seal_groove_root_d(), p_port_height() / p_port_length() (== bottle diameter + taper/allowance terms), Ecojoiner john_height/john_length/rectangle_y, top_crossbar_len, bottom_rail_len, ballast core_w/slat_gap/slat_spacing/board_len/fin_len, rear-fin shaft_length, and the cage/cap/sail-frame radial-clearance chain (cage_notch_root_radius, bottom_sail_bar_inner_radius, etc.) that all key off the shared insert/cap-diameter derivation. build/build.py + build/lint.py run clean (0 problem groups). SHARED-CONTRACT CHANGE per CLAUDE.md s15 step 5: build/test.py and build/baseline.py were explicitly requested and run in this same pass, not just recommended. First full run: 7/30 passed, 23 bounds-moved failures -- all reviewed and confirmed as either (a) the intended bottle-diameter cascade above, (b) two items of PRE-EXISTING un-recorded drift unrelated to this change (control_cap's Z-max 40->68 from v2.2.0's side_tabs, never baselined; several wooden-part lengths that were still baselined against the even older 82 mm bottle from before the 86 mm change), or (c) one REAL BUG this run caught: src/components/Silicone_Ring_Mold.scad's flat_ring_inner_d/outer_d customizer literals (59.25/79.25) were hardcoded at build time for the 86 mm bottle in v2.3.1 and do not auto-track lib/params.scad -- corrected to 57.75/77.75 (matches p_seal_groove_root_d() x 0.75 stretch-fit + 10 mm radial width at 84 mm). No new ERROR or unexpected WARNING anywhere. Re-ran build/baseline.py (full set, all 30 renders) with review notes added to every changed tests/expected_bounds.json entry explaining its cause; deleted the orphaned hex_shaft__default entry (target renamed to sail_shaft in the TB-08 pass). Final confirmation run: build/test.py 30/30 renders passed clean against the new baseline. HopeTurtles.org generator propagation (CLAUDE.md s19) done in the same pass: fixed generator/sync_from_turtle_sim.py (it was still looking for the pre-v1.7.1 'v1.0 SCADs/*_v1.scad' paths turtle_sim renamed to 'scads_v1/*.scad' releases ago -- silently freezing the vendored snapshot at turtle_sim ~1.8.3/bottle-82 this whole time), re-ran it, then generator/check_params_sync.py, which for the first time in a long while actually caught real drift (bottle_diameter 82 in the 6fc/fin/ballast/sails generator defaults, never actually updated for either the 86 or 84 mm bottle changes) -- fixed all four to 84; all 39 shared inputs now genuinely match. Also synced the sail-shaft (TB-08) design into generate_sails.py's embedded SCAD_TEMPLATE and objects/sails.py's 2D carpenter-sheet derivation (round shaft, Ø8.2 mm cage-hub/sail-bar hole, no hex, simplified joint strengthener) -- verified by generating and OpenSCAD-parsing all 8 sail-apparatus parts plus a rendered PDF carpenter sheet, no errors. See that repo's own SYNC_LOG.md entry for full detail.",
       "component_bump": false
     },
     {

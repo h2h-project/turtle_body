@@ -31,6 +31,12 @@ echo("FULL_TURTLE_V11_SELF_CONTAINED", assembly_view);
 // Wooden parts only; bottles, hardware, sails and printed parts keep their colors.
 enable_color_coding = true;
 
+// v8.9.0: engraved turtle_labels artwork (lib/labels/, vendored by
+// build/sync_labels.py): the HopeTurtles.org logo on the upper head-fin slat
+// (v8.11.0) and the aid label on two Ecojoiner Long John ends (v8.10.0, v8.11.0).
+// Drawn dark grey in F5. Turn off for a faster F6 render; never drawn for the sim export.
+show_labels = true;
+
 // EXPERIMENTAL (v6.7.0): printed U-shaped sand box under the bottom bottle,
 // around the yellow ballast fin (lib/sand_ballast.scad). Not seen by the sim.
 show_sand_ballast = true;   // sim: rendered alone as sim_component "sand_ballast" / "sand_ballast_fill"
@@ -1824,7 +1830,8 @@ module installed_head_fin_on_9oclock_port() {
             head_slat(hf_upper_slat_z0(), colored=enable_color_coding);
             head_slat(hf_lower_slat_z0(), colored=enable_color_coding);
         } else head_fin_assembly(half_lap = rear_half_lap_clearance,
-                          colored = enable_color_coding);
+                          colored = enable_color_coding,
+                          logo = show_labels);
 }
 
 echo("Head fin: rear edge abuts the -X bottle base; slat length = ",
@@ -1973,7 +1980,10 @@ module ecojoiner_and_bottles() {
     // Frame 1: through-bolt (no acorns) the two clamp pairs on the physical 3-o'clock port
     // (pre-orientation +X) for the rear-fin green shafts, and the two on the physical
     // 9-o'clock port (pre-orientation -X) for the head-fin slats (v5.8.0).
-    eco_centered_rectangle([0, 0, 0], true, true, ecc);
+    // v8.11.0: the aid label on the front Long John's upper end, facing the bow.
+    eco_centered_rectangle([0, 0, 0], true, true, ecc,
+                           aid_label = show_labels && sim_component == "",
+                           aid_flip = true);
 
     eco_centered_rectangle([0, frame_step_tilt, frame_step_spin],
                            false, false, ecc);
@@ -1981,7 +1991,8 @@ module ecojoiner_and_bottles() {
     // Frame 3: through-bolt only the physical DOWN ballast-port clamp pairs
     // (pre-orientation +Y).
     eco_centered_rectangle([frame_step_tilt, 0, frame_step_spin],
-                           true, false, ecc);
+                           true, false, ecc,
+                           aid_label = show_labels && sim_component == "");
 
     // Four Final Keys.
     eco_inserted_final_key(-final_key_x_offset,  final_key_z_offset, ecc);

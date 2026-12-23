@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- lightweight bottle mock-up  (lib module)
+//  Turtle Sim -- lightweight bottle mock-up  (lib module)
 // --------------------------------------------------------------------------
 //  A translucent visual reference for the full assembly only. The standalone
 //  components never emit a bottle. Dedupes the two parallel bottle models

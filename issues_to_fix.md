@@ -1,4 +1,4 @@
-# Turtle Body — open issues
+# Turtle Sim — open issues
 
 Last updated **2026-09-07**. Read `CLAUDE.md` for design rationale, the build
 workflow (§15) and current dimensions. Resolved items have been removed; their
@@ -63,7 +63,7 @@ transmits torque but does not stop the cage/axle separating.
 
 Every recorded drift item is fixed as of 2026-09-08 (list below, for the record). What
 remains is S-5 only: the automatic sync mechanism, deliberately deferred in favor of
-hand-fixing directly. Without it, the next turtle_body release needs this same manual
+hand-fixing directly. Without it, the next turtle_sim release needs this same manual
 comparison redone by hand — see the closing paragraph below.
 
 The generators live in `../hopeTurtles.org/generator/` (`objects/ecojoiner_6fc.py`,
@@ -91,7 +91,7 @@ that repository's `CLAUDE.md`; the ordered work plan is
 This repository's share (S-5, the automatic sync mechanism): still open, deliberately
 deferred in favor of hand-fixing the drift directly (2026-09-08). Would add
 `build/export_params.py` writing `build/params.json` from every `p_*()`, hooked into
-`build/build.py`, so the next turtle_body release doesn't need this comparison redone
+`build/build.py`, so the next turtle_sim release doesn't need this comparison redone
 by hand.
 
 ---

@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- pressor: bottle clamp block for an Ecojoiner port
+//  Turtle Sim -- pressor: bottle clamp block for an Ecojoiner port
 //  (lib module, EXPERIMENTAL, v6.6.1)
 // --------------------------------------------------------------------------
 //  A flat block cut from 15 mm board (p_pressor_t(); the Johns stay 12 mm)

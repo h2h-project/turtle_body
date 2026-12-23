@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- wooden control cap  (lib module, v7.14.8)
+//  Turtle Sim -- wooden control cap  (lib module, v7.14.8)
 // --------------------------------------------------------------------------
 //  A plain, turned-wood alternative to the printed control_cap_master().
 //  One lathe profile (disk, insert, one O-ring groove, hollow) plus three

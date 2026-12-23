@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CERN-OHL-S-2.0
 // ==========================================================================
-//  Turtle Body -- cage-less sail frame  (lib module, turtle v1.2, v8.0.0)
+//  Turtle Sim -- cage-less sail frame  (lib module, turtle v1.2, v8.0.0)
 // --------------------------------------------------------------------------
 //  The wooden sail frame on the control tower, with no rotating cage
 //  (from sandbox/control_tower_sail_sandbox.scad, 2026-12-09):

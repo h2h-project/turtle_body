@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- control board spacer  (lib module, v7.12.1)
+//  Turtle Sim -- control board spacer  (lib module, v7.12.1)
 // --------------------------------------------------------------------------
 //  The wooden block between the two control tower circuit boards
 //  (v7.6.0, "Turtle Board Design" v2.3 drawing). Moved here from

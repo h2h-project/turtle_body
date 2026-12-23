@@ -13,9 +13,12 @@
 */
 
 enable_color_coding = true;
+// v8.10.0: turtle_labels aid label engraved 0.3 mm in the upper flat Long John
+// (third frame), over the port-side bottle. Drawn dark grey in F5.
+engrave_labels = true;
 
 use <../../lib/ecojoiner.scad>
 
 // Same physical orientation as the full Turtle assembly.
 rotate([-90, 0, 0])
-    eco_ecojoiner_only(colored = enable_color_coding);
+    eco_ecojoiner_only(colored = enable_color_coding, labels = engrave_labels);

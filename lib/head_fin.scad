@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- head fin: front fin  (lib module)
+//  Turtle Sim -- head fin: front fin  (lib module)
 // --------------------------------------------------------------------------
 //  The rear fin's counterpart on the front (-X) port. Three wooden pieces:
 //  one vertical triangular fin and two flat bottle-holder slats, one above
@@ -35,6 +35,7 @@
 use <params.scad>
 use <util.scad>
 use <fin_ruler.scad>
+use <labels/hopeturtles_org.scad>   // GENERATED from turtle_labels by build/sync_labels.py
 
 function hf_t()            = p_wood_t();
 function hf_fin_width()    = p_head_fin_w();          // 93
@@ -60,6 +61,28 @@ function hf_slat_front_x() = hf_slat_rear_x() - hf_slat_length();   // -298
 function hf_upper_slat_z0() = p_port_height() / 2;                  // 42
 function hf_lower_slat_z0() = -p_port_height() / 2 - hf_t();        // -54
 
+// ---- HopeTurtles.org logo on the upper slat's top face (v8.11.0) ----
+// The open stretch from where the slat leaves the Ecojoiner (its first
+// p_eco_slat_depth()) to the fin's rear edge (X = 0), p_head_logo_end_gap()
+// short of each. Turned 180 deg so it reads for someone on the port side
+// (head-local +Y): it runs toward the stern with its top toward starboard.
+function hf_logo_x0() = hf_slat_front_x() + p_eco_slat_depth() + p_head_logo_end_gap();  // -200
+function hf_logo_x1() = -p_head_logo_end_gap();                                          // -4
+function hf_logo_aspect() = lbl_hopeturtles_org_size()[1] / lbl_hopeturtles_org_size()[0];
+function hf_logo_w() = min(hf_logo_x1() - hf_logo_x0(),
+                           (hf_slat_width() - 2 * p_label_margin()) / hf_logo_aspect()); // 196
+function hf_logo_cx() = (hf_logo_x0() + hf_logo_x1()) / 2;
+
+// Cutter for head_slat(z0, logo = true): sunk p_label_engrave_depth() into the
+// face at Z = z_top, dark grey in F5.
+module hf_logo_recess(z_top) {
+    s = hf_logo_w() / lbl_hopeturtles_org_size()[0];
+    color(p_label_color())
+        translate([hf_logo_cx(), 0, z_top - p_label_engrave_depth()])
+            linear_extrude(height = p_label_engrave_depth() + p_eps())
+                rotate(180) scale(s) lbl_hopeturtles_org();
+}
+
 module hf_assert_valid(half_lap, hole_from_front, hole_d) {
     t = hf_t();
     assert(t > 0 && p_bottle_d() > 0 && p_fin_board_w() > 2 * t);
@@ -83,6 +106,11 @@ module hf_assert_valid(half_lap, hole_from_front, hole_d) {
     assert(hf_slat_width() > t + half_lap);
     assert(hole_d > 0 && hole_d < hf_slat_width(),
            "head_fin: M5 hole wider than the slat.");
+    assert(hf_logo_w() >= p_head_logo_min_w(),
+           str("head_fin: only ", hf_logo_w(), " mm of upper slat is open between the ",
+               "Ecojoiner and the fin for the logo (min ", p_head_logo_min_w(), ")."));
+    assert(hf_logo_x1() < hf_joint_meet_x() - half_lap / 2,
+           "head_fin: the logo would run into the slat's half-lap slot.");
     assert(hole_from_front - p_eco_lock_from_clamp() > hole_d / 2
            && hf_slat_front_x() + hole_from_front + hole_d / 2 < 0,
            "head_fin: slat hole must stay in the unjointed portion, behind the bottle base.");
@@ -113,10 +141,14 @@ module head_fin(half_lap = p_fit_clearance(), fn = undef, colored = true) {
 }
 
 module head_slat(z0 = 0, half_lap = p_fit_clearance(),
-                 hole_from_front = undef, hole_d = undef, colored = true) {
+                 hole_from_front = undef, hole_d = undef, colored = true,
+                 logo = false) {
     t = hf_t(); eps = p_eps();
     hff = hole_from_front == undef ? p_head_slat_hole_from_front() : hole_from_front;
     hd  = hole_d == undef ? p_m5_hole_d() : hole_d;
+    // v8.11.0: the logo cutter sits outside wood_color() so its dark grey shows
+    // in F5 (an outer color() overrides an inner one).
+    difference() {
     wood_color([0.55, 0.2, 0.7], colored, p_wood_shade_rear_fin()) difference() {
         translate([hf_slat_front_x(), -hf_slat_width() / 2, z0])
             cube([hf_slat_length(), hf_slat_width(), t]);
@@ -129,13 +161,16 @@ module head_slat(z0 = 0, half_lap = p_fit_clearance(),
             cube([hf_slat_rear_x() - hf_joint_meet_x() + half_lap / 2 + eps,
                   t + half_lap, t + 2 * eps]);
     }
+        if (logo) hf_logo_recess(z0 + t);
+    }
 }
 
 module head_fin_assembly(half_lap = p_fit_clearance(), exploded = 0,
-                         fn = undef, colored = true) {
+                         fn = undef, colored = true, logo = true) {
     hf_assert_valid(half_lap, p_head_slat_hole_from_front(), p_m5_hole_d());
     translate([exploded, 0, 0]) head_fin(half_lap, fn, colored);
-    translate([0, 0,  exploded]) head_slat(hf_upper_slat_z0(), half_lap, colored = colored);
+    translate([0, 0,  exploded]) head_slat(hf_upper_slat_z0(), half_lap, colored = colored,
+                                           logo = logo);
     translate([0, 0, -exploded]) head_slat(hf_lower_slat_z0(), half_lap, colored = colored);
 
     echo("HEAD FIN: fin = ", hf_fin_width(), " x ", hf_fin_height() + hf_drop(),
@@ -143,4 +178,7 @@ module head_fin_assembly(half_lap = p_fit_clearance(), exploded = 0,
          " | hole from front = ", p_head_slat_hole_from_front(),
          " | half-lap engagement = ", p_head_half_lap_engagement(),
          " | slot opening = ", hf_t() + half_lap);
+    echo("HEAD FIN: logo on the upper slat = ", hf_logo_w(), " x ",
+         hf_logo_w() * hf_logo_aspect(), " centred at X = ", hf_logo_cx(),
+         " (open stretch ", hf_logo_x0(), " .. ", hf_logo_x1(), ")");
 }

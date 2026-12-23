@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- shaft magnet holder  (gear-housing part, standalone)
+//  Turtle Sim -- shaft magnet holder  (gear-housing part, standalone)
 // --------------------------------------------------------------------------
 //  Tiny printed plug that joins the hollow Ø5 aluminium sail shaft to the
 //  Ø4 × 2 mm diametric (dipole) magnet read by the AS5600.

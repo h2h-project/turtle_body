@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast static checks for the Turtle Body sources and bundles.
+"""Fast static checks for the Turtle Sim sources and bundles.
 
   1. bundle freshness  -- every committed .scad matches `bundle.py` of its src
   2. git whitespace    -- `git diff --check`
@@ -71,7 +71,7 @@ def main() -> int:
 
     # 3. lib hygiene ----------------------------------------------------
     print("\n== lib/ hygiene (no top-level side effects) ==")
-    lib_files = sorted((root / "lib").glob("*.scad"))
+    lib_files = sorted((root / "lib").rglob("*.scad"))   # incl. lib/labels/
     if not lib_files:
         print("(no lib/*.scad yet)")
     for f in lib_files:
@@ -91,7 +91,7 @@ def main() -> int:
         return 1 if fails else 0
 
     scads = []
-    scads += sorted((root / "lib").glob("*.scad"))
+    scads += sorted((root / "lib").rglob("*.scad"))
     scads += sorted((root / "src").rglob("*.scad"))
     for t in load_manifest()["targets"]:
         p = root / t["out"]

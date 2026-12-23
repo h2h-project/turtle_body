@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- control tower circuit board  (lib module, v7.12.1)
+//  Turtle Sim -- control tower circuit board  (lib module, v7.12.1)
 // --------------------------------------------------------------------------
 //  One of the two circuit boards ("Turtle Board Design" v2.3) that stand in
 //  the control tower's PVC pipe, either side of the master cap's two legs.

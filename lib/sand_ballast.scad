@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- sand ballast container  (lib module)  EXPERIMENTAL
+//  Turtle Sim -- sand ballast container  (lib module)  EXPERIMENTAL
 // --------------------------------------------------------------------------
 //  A 3D-printed U-shaped box (bottom tray + snap-on lid) that the builder
 //  fills with sand, clicks shut and slides into the gap between the bottom

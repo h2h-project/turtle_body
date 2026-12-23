@@ -1,10 +1,10 @@
 # Website generator synchronization — completed
 
-Status: SYNCED (uncommitted), 2026-11-12, turtle_body v6.6.0.
+Status: SYNCED (uncommitted), 2026-11-12, turtle_sim v6.6.0.
 
-The website checkout is `/home/russs/WebstormProjects/hopeTurtles.org`, rather than
+The website checkout is `/home/russs/Repositories/WebstormProjects/hopeTurtles.org`, rather than
 beside this PyCharm checkout. Its generator has now been synchronized from
-`/home/russs/PycharmProjects/turtle_body` using the explicit upstream path.
+`/home/russs/Repositories/PycharmProjects/turtle_sim` using the explicit upstream path.
 
 Delivered downstream:
 
@@ -31,18 +31,18 @@ physical calibration or manufacturing validation.
 
 ## Two local upstream checkouts
 
-The older checkout was renamed `/home/russs/WebstormProjects/turtle_body_OLD- nov11`
+The older checkout was renamed `/home/russs/Repositories/WebstormProjects/turtle_body_OLD- nov11`
 (2026-11-12) and must not be used. This repo now lives in PycharmProjects, so the
-website's `../turtle_body` default finds nothing; website sync commands must name
+website's `../turtle_sim` default finds nothing; website sync commands must name
 the upstream explicitly:
 
 ```bash
-cd /home/russs/WebstormProjects/hopeTurtles.org
-python3 generator/sync_from_turtle_body.py --turtle-body /home/russs/PycharmProjects/turtle_body
-python3 generator/sync_from_turtle_body.py --check --turtle-body /home/russs/PycharmProjects/turtle_body
+cd /home/russs/Repositories/WebstormProjects/hopeTurtles.org
+python3 generator/sync_from_turtle_sim.py --turtle-sim /home/russs/Repositories/PycharmProjects/turtle_sim
+python3 generator/sync_from_turtle_sim.py --check --turtle-sim /home/russs/Repositories/PycharmProjects/turtle_sim
 python3 generator/check_params_sync.py
 generator/.venv/bin/python generator/verify_fin_rulers.py
 ```
 
-Alternatively set `TURTLE_BODY_DIR` before `npm run generator:sync`. No commits,
+Alternatively set `TURTLE_SIM_DIR` before `npm run generator:sync`. No commits,
 pushes, production deployment or unrelated working-tree edits were performed.

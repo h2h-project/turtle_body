@@ -1,5 +1,5 @@
 // ==========================================================================
-//  FROZEN at Turtle Body 8.3.0 (2026-12-16) -- NOT generated any more.
+//  FROZEN at Turtle Sim 8.3.0 (2026-12-16) -- NOT generated any more.
 //  The wooden bottom plug is parked while the 3D-printed one
 //  (bottom_plug.scad) is developed. build/build.py does not touch this file,
 //  and changes in lib/ do not reach it. Edit it here directly if needed.
@@ -45,7 +45,7 @@ fn = 120; // [48:8:240]
 
 // [bundle] begin use <../../lib/wood_bottom_plug.scad>
 // ==========================================================================
-//  Turtle Body -- wooden bottom plug  (lib module, v7.14.9)
+//  Turtle Sim -- wooden bottom plug  (lib module, v7.14.9)
 // --------------------------------------------------------------------------
 //  Carpentry version of the printed control plug. It IS control_plug()
 //  (lib/control_tower.scad) with the wooden insert diameter, a square O-ring
@@ -67,7 +67,7 @@ fn = 120; // [48:8:240]
 
 // [bundle] begin use <params.scad>
 // ==========================================================================
-//  Turtle Body -- shared dimension contract
+//  Turtle Sim -- shared dimension contract
 // --------------------------------------------------------------------------
 //  The single source of truth for every dimension that more than one
 //  subsystem depends on. Values are exposed as zero-argument functions so
@@ -744,7 +744,7 @@ function p_wood_shade_fin()      = [0.40, 0.26, 0.17]; // rear fin + ballast fin
 // [bundle] end   <params.scad>
 // [bundle] begin use <control_board.scad>
 // ==========================================================================
-//  Turtle Body -- control tower circuit board  (lib module, v7.12.1)
+//  Turtle Sim -- control tower circuit board  (lib module, v7.12.1)
 // --------------------------------------------------------------------------
 //  One of the two circuit boards ("Turtle Board Design" v2.3) that stand in
 //  the control tower's PVC pipe, either side of the master cap's two legs.
@@ -910,7 +910,7 @@ module ct_board_pair(gap = ct_board_gap(), w = ct_board_w(), h = ct_board_h(),
 // [bundle] end   <control_board.scad>
 // [bundle] begin use <control_board_spacer.scad>
 // ==========================================================================
-//  Turtle Body -- control board spacer  (lib module, v7.12.1)
+//  Turtle Sim -- control board spacer  (lib module, v7.12.1)
 // --------------------------------------------------------------------------
 //  The wooden block between the two control tower circuit boards
 //  (v7.6.0, "Turtle Board Design" v2.3 drawing). Moved here from
@@ -972,7 +972,7 @@ module ct_wood_spacer(len = ct_wood_spacer_len(), h = ct_wood_spacer_h(),
 // [bundle] end   <control_board_spacer.scad>
 // [bundle] begin use <control_tower.scad>
 // ==========================================================================
-//  Turtle Body -- control tower  (lib module)
+//  Turtle Sim -- control tower  (lib module)
 // --------------------------------------------------------------------------
 //  The control unit (v7.1.0; was the cut 1.5 L control bottle): a length of
 //  transparent PVC pipe (p_ctrl_pipe_*(), Ø85 / Ø81 nominal) holding the
@@ -1006,7 +1006,7 @@ module ct_wood_spacer(len = ct_wood_spacer_len(), h = ct_wood_spacer_h(),
 // [bundle] end   <params.scad>
 // [bundle] begin use <control_cap.scad>
 // ==========================================================================
-//  Turtle Body -- control cap  (lib module)
+//  Turtle Sim -- control cap  (lib module)
 // --------------------------------------------------------------------------
 //  The large stationary disk. Its insert enters the cut bottle body; the
 //  rotating cage sits above its flat outer face. NOT the bottle's Ø31 screw
@@ -1072,7 +1072,7 @@ module ct_wood_spacer(len = ct_wood_spacer_len(), h = ct_wood_spacer_h(),
 // [bundle] end   <params.scad>
 // [bundle] begin use <util.scad>
 // ==========================================================================
-//  Turtle Body -- shared helper modules and functions
+//  Turtle Sim -- shared helper modules and functions
 // --------------------------------------------------------------------------
 //  Small pieces that were copy-pasted across the standalone files. Geometry
 //  lives in the per-subsystem lib/ modules; this file is only glue.
@@ -1917,7 +1917,7 @@ module control_cap_master(disk_od          = p_cap_master_disk_d(),   // 93 (v8.
 // [bundle] end   <control_cap.scad>
 // [bundle] begin use <control_cage.scad>
 // ==========================================================================
-//  Turtle Body -- rotating control cage  (lib module)
+//  Turtle Sim -- rotating control cage  (lib module)
 // --------------------------------------------------------------------------
 //  An inverted open-bottom cup. One continuous sinusoidal annular wall
 //  forms four rounded crests; each batten groove and its two M3 holes are
@@ -2202,7 +2202,7 @@ module control_cage(inner_d       = p_cage_inner_d(),
 // [bundle] begin use <sail_shaft.scad>
 // SPDX-License-Identifier: CERN-OHL-S-2.0
 // ==========================================================================
-//  Turtle Body -- sail shaft (axle) and its bought hardware  (lib module)
+//  Turtle Sim -- sail shaft (axle) and its bought hardware  (lib module)
 // --------------------------------------------------------------------------
 //  v8.0.0 (turtle v1.2, cage-less tower): one 100 mm Ø5 steel rod
 //  (p_axle_len()) through the master cap's bore. A bought rigid FLANGE
@@ -2681,7 +2681,7 @@ module control_tower_plug(pipe_od     = p_ctrl_pipe_od(),
 // [bundle] end   <control_tower.scad>
 // [bundle] begin use <wood_control_cap.scad>
 // ==========================================================================
-//  Turtle Body -- wooden control cap  (lib module, v7.14.8)
+//  Turtle Sim -- wooden control cap  (lib module, v7.14.8)
 // --------------------------------------------------------------------------
 //  A plain, turned-wood alternative to the printed control_cap_master().
 //  One lathe profile (disk, insert, one O-ring groove, hollow) plus three

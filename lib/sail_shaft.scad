@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: CERN-OHL-S-2.0
 // ==========================================================================
-//  Turtle Body -- sail shaft (axle) and its bought hardware  (lib module)
+//  Turtle Sim -- sail shaft (axle) and its bought hardware  (lib module)
 // --------------------------------------------------------------------------
 //  v8.0.0 (turtle v1.2, cage-less tower): one 100 mm Ø5 steel rod
 //  (p_axle_len()) through the master cap's bore. A bought rigid FLANGE

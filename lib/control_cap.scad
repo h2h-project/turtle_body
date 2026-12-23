@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- control cap  (lib module)
+//  Turtle Sim -- control cap  (lib module)
 // --------------------------------------------------------------------------
 //  The large stationary disk. Its insert enters the cut bottle body; the
 //  rotating cage sits above its flat outer face. NOT the bottle's Ø31 screw

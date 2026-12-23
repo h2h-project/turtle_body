@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- bottom ballast attachment  (lib module)
+//  Turtle Sim -- bottom ballast attachment  (lib module)
 // --------------------------------------------------------------------------
 //  Two green core slats, one orange bottom board, two red lock feet, one
 //  yellow ballast fin. No bottle. See CLAUDE.md s12.

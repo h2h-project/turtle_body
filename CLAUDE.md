@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository...
 
 
-# Turtle Body — project instructions and mechanical design context
+# Turtle Sim — project instructions and mechanical design context
 
 This repository contains the parametric mechanical designs for Hope Turtle. Read this file before changing geometry, dimensions, generators, or fabrication outputs. It records design decisions from the development conversation and the repository state inspected on **2026-09-06**.
 
@@ -35,7 +35,7 @@ See `issues_to_fix.md` for the accompanying prioritized repair and verification 
 > `turtle_version` names the generation, and `version` keeps counting per the bump
 > rules. Output paths in this file use the v1.1 names; at tag `turtle-v1`
 > they are `Full_Turtle_v1.scad`, `scads_v1/`, `stls_v1/`. **Since 2026-12-02 the
-> HopeTurtles.org website serves v1.1:** its sync (`generator/sync_from_turtle_body.py`,
+> HopeTurtles.org website serves v1.1:** its sync (`generator/sync_from_turtle_sim.py`,
 > `BUNDLE_SRC_DIR = "scads_v1.1"`) vendors from this repo's `main`/v1.1 tree, and the
 > rear-fin generator now writes the vendored `Turtle_Rear_Fin.scad` bundle (no hand
 > template). Older entries below describe v1.
@@ -73,7 +73,7 @@ See `issues_to_fix.md` for the accompanying prioritized repair and verification 
 >
 > **2026-09-08 — downstream bridge to the HopeTurtles.org generators.** The
 > Python generators that turn a builder's measurements into cutting files live
-> in the HopeTurtles.org repository `/home/russs/WebstormProjects/hopeTurtles.org/generator/`. **`lib/params.scad`
+> in the HopeTurtles.org repository `/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/`. **`lib/params.scad`
 > is authoritative; they follow it.** Any change to a shared value or a wooden
 > component must be propagated (or logged) there — see **section 19** and step 8
 > of the section 15 workflow.
@@ -93,18 +93,18 @@ See `issues_to_fix.md` for the accompanying prioritized repair and verification 
 
 ## 2. Project purpose and related systems
 
-Hope Turtle is a wind-powered marine vessel built around ordinary bottles, locally available wooden stock, and accessible fabrication. Turtle Body provides the bottle interfaces, Ecojoiner frame, control cap, rotating cage, magnetic sensing axle, sail frame, rear solar-panel support/fin, and ballast attachment.
+Hope Turtle is a wind-powered marine vessel built around ordinary bottles, locally available wooden stock, and accessible fabrication. Turtle Sim provides the bottle interfaces, Ecojoiner frame, control cap, rotating cage, magnetic sensing axle, sail frame, rear solar-panel support/fin, and ballast attachment.
 
 Related projects:
 
 | Project | Responsibility |
 | --- | --- |
-| [Turtle Body](https://github.com/h2h-project/turtle_body) | Mechanical source models and fabrication files |
-| [TurtleOS](https://github.com/h2h-project/turtleOS) | Sensing, actuation and navigation software. Local checkout: `/home/russs/PycharmProjects/turtleOS` (`../turtleOS`) |
-| [TurtleShell PCB](https://github.com/h2h-project/turtle_Shells) | Electronics interconnection and power hardware. Local checkout: `/home/russs/PycharmProjects/turtle_Shells` (`../turtle_Shells`) |
-| [Turtle Wrangler](https://github.com/h2h-project/turtle_wrangler) | Android app (Kotlin/Compose) that talks to a turtle over Bluetooth LE from a few metres away. Planned field-trial recorder for the sim (roadmap stage 4) and home of the luff tests. See **Turtle Wrangler** below. Local checkout: `/home/russs/PycharmProjects/turtle_wrangler` (`../turtle_wrangler`) |
-| [Turtle Labels](https://github.com/h2h-project/turtle_labels) | Multilingual SVG labels/iconography printed or laser-engraved on turtles. Receives `turtle_body_full_inventory_<version>.svg` from this repo (section 21). Local checkout: `/home/russs/WebstormProjects/turtle_labels` |
-| [HopeTurtles.org source](https://github.com/h2h-project/hopeTurtles.org) | Builder-facing website; hosts the Python turtle generators in `generator/` that are downstream of this repository's `lib/` (section 19). Local checkout: `/home/russs/WebstormProjects/hopeTurtles.org`. |
+| [Turtle Sim](https://github.com/h2h-project/turtle_sim) | Mechanical source models and fabrication files |
+| [TurtleOS](https://github.com/h2h-project/turtleOS) | Sensing, actuation and navigation software. Local checkout: `/home/russs/Repositories/PycharmProjects/turtleOS` (`../turtleOS`) |
+| [TurtleShell PCB](https://github.com/h2h-project/turtle_Shells) | Electronics interconnection and power hardware. Local checkout: `/home/russs/Repositories/PycharmProjects/turtle_Shells` (`../turtle_Shells`) |
+| [Turtle Wrangler](https://github.com/h2h-project/turtle_wrangler) | Android app (Kotlin/Compose) that talks to a turtle over Bluetooth LE from a few metres away. Planned field-trial recorder for the sim (roadmap stage 4) and home of the luff tests. See **Turtle Wrangler** below. Local checkout: `/home/russs/Repositories/PycharmProjects/turtle_wrangler` (`../turtle_wrangler`) |
+| [Turtle Labels](https://github.com/h2h-project/turtle_labels) | Multilingual SVG labels/iconography printed or laser-engraved on turtles. Receives `turtle_sim_full_inventory_<version>.svg` from this repo (section 21). Local checkout: `/home/russs/Repositories/WebstormProjects/turtle_labels` |
+| [HopeTurtles.org source](https://github.com/h2h-project/hopeTurtles.org) | Builder-facing website; hosts the Python turtle generators in `generator/` that are downstream of this repository's `lib/` (section 19). Local checkout: `/home/russs/Repositories/WebstormProjects/hopeTurtles.org`. |
 | [HopeTurtles.org](https://hopeturtles.org) | Public project website; `/ecojoiners/generate` is the live generator form |
 
 The generator accepts a builder's bottle, board and solar-panel dimensions and produces cutting files (SCAD, SVG, DXF, PDF) for the wooden components. It runs as Python inside the HopeTurtles.org Node app, not as a service this repository calls. Do not invent a deployed geometry API, CI workflow, package manager, or frontend build process here.
@@ -158,12 +158,13 @@ Paths below were verified in the inspected GitHub tree.
 | `Full_Turtle_v1.2.scad` | **GENERATED** by `build/build.py` from `src/Full_Turtle.scad`. Self-contained, committed, downloadable. Do not hand-edit (a banner says so). |
 | `scads_v1.2/*.scad` | **GENERATED** bundles from `src/components/*.scad` + `lib/`. Eight files named after their `src/components/` wrapper (no `_v1` suffix — the folder carries it); each is a self-contained single-file download. |
 | `build/` | `scad_lib.py` (helpers), `bundle.py` (inline `use`/`include`), `build.py` (regenerate all bundles = the sync step), `lint.py`, `test.py`, `baseline.py`, `export_stl.py`, `manifest.json`, `README.md` — Python 3 stdlib only. Exceptions (need the sim venv, section 20): `export_sim.py` (installed meshes + ruler datums → `sim/generated/`) and `export_fin_dxf.py` (fin CUT/ENGRAVE DXFs → `fabrication/fins/`). |
+| `lib/labels/*.scad` | **GENERATED** by `build/sync_labels.py` from turtle_labels master SVGs (section 21a): outline functions + one module per label. Do not hand-edit; `build/build.py` refreshes them. |
 | `lib/fin_ruler.scad` | **Editable.** Shared 0.3 mm-deep vector ruler engraving (font-free digits) used by `lib/head_fin.scad` and `lib/rear_fin.scad`, and by `src/Full_Turtle.scad` for ruler datums (v6.6.0). |
 | `sim/`, `physics/`, `run_sim.sh` | Turtle_Sim buoyancy workbench (v6.6.0) — see **section 20**. `physics/components.yaml` is the distributed measurement template (unknowns null). |
 | `docs/` | `sim_roadmap.md` (Turtle_Sim plan), `buoyancy_measurements.md` (physical survey), `generator_sync_pending.md` (record of the v6.6.0 website sync). |
 | `tests/expected_bounds.json` | Regression baseline (per-render bounding box + tris + known warnings) checked by `build/test.py`. `tests/baseline/` holds the full per-render dumps. |
 | `VERSION.json` | Single set-level version + bump rules + changelog. STL exports carry this version in their filename. |
-| `turtle_body_full_inventory_<version>.svg` | **GENERATED** by `build/export_inventory.py`: every wooden piece in one Turtle, 1:1, labelled. Only the current version is kept here; a copy goes to turtle_labels (section 21). Do not hand-edit. |
+| `turtle_sim_full_inventory_<version>.svg` | **GENERATED** by `build/export_inventory.py`: every wooden piece in one Turtle, 1:1, labelled. Only the current version is kept here; a copy goes to turtle_labels (section 21). Do not hand-edit. |
 | `stls_v1.2/` | Fabrication exports, written on demand by `build/export_stl.py` as `<name>_v<version>.stl`. The pre-refactor un-versioned STLs were deleted at v1.6.0; the v1.7.0/v1.7.1 set was cleared at v1.10.0 so only the current version's files remain. Current printable set (all `_v8.0.0`): `Control_Tower_Cap`, `Hugger` (v8.0.0), `Bottom_Plug` (v8.4.0, was `Control_Plug`), the combined mold layout (`Silicone_Ring_Mold`) and its two plates (`Silicone_Ring_Mold_bottom` / `_top`), `Sand_Ballast_Container_Bottom` / `_Lid`, plus the experimental `Turtle_Pressor` (printed prototype of a part meant to be cut from board, section 13a). No sail shaft STL — the shaft is an Ø5 steel rod since v6.4.0 (manifest `export_stl: false`). No cage STL since v8.0.0 (retired). `stls_v1.2/gear_housing/` holds gear-housing STLs that the build scripts do not generate or manage. F6-verified, not physically validated. |
 | `fixed_components/` | **Editable, outside the build system.** Standalone parts whose geometry does not change when the turtle's design changes (bought-in hardware interfaces): `8. Shaft-Magnet-Holder.scad`, `oled_bezel_v1.1/` (current OLED bezel: foundation + facade), `oled_bezel_v1/` and `OLED_bezel_beta/` (superseded). Edit the `.scad` directly; see **section 22**. |
 | `README.md` | Project overview and generator intent |
@@ -174,7 +175,7 @@ OpenSCAD is required for `build/lint.py`, `build/test.py`, `build/baseline.py` a
 `$OPENSCAD` → `PATH` → `~/.local/bin/openscad` → the macOS app bundle. `build/build.py`
 and `build/bundle.py` are pure Python. There is no CI service — everything runs locally.
 The Python geometry generators described in section 14 live in the HopeTurtles.org
-repository (`/home/russs/WebstormProjects/hopeTurtles.org/generator/`), not here; section 19 is the contract between
+repository (`/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/`), not here; section 19 is the contract between
 the two.
 
 ## 4. Important differences to reconcile
@@ -189,7 +190,7 @@ These are observations, not permission to overwrite the repository with older ve
 | Full assembly axle | Standalone shortened to 58 mm and has magnet pocket | Embedded full-model axle still uses the older roof-based length and lacks the standalone magnet recess |
 | Sail attachment details | No C-piece bores, no non-sail-batten bottom bores, brown bottom rails | Standalone sail file incorporates these changes; full assembly still has old bores and orange bottom rails |
 | Seal ring | Implemented 5 mm radial width; 3.5 mm later suggested | Mold still uses **5 mm radial width**; the narrower suggestion was not implemented |
-| Python generators | Delivered for rear fin, ballast and sails | Present in `/home/russs/WebstormProjects/hopeTurtles.org/generator/` (plus a 6FC Ecojoiner generator), but drifted from `lib/params.scad` — see section 19 |
+| Python generators | Delivered for rear fin, ballast and sails | Present in `/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/` (plus a 6FC Ecojoiner generator), but drifted from `lib/params.scad` — see section 19 |
 
 The repository's 5 mm roof/2 mm boss appears to be a later edit outside the conversation. Preserve it unless the user requests otherwise. It changes the cap-to-axle relationship: the 58 mm axle's round end is 34 mm below the bearing face, so it extends 29 mm beyond a 5 mm roof, rather than the 30 mm assumed by its parameter comments. This is a dimension mismatch to evaluate, not proof that it cannot assemble.
 
@@ -674,6 +675,8 @@ Standalone rear shafts use a 50 mm mounting-hole offset from their front. The fu
 
 **Shaft gap follows the port height (v7.11.1).** `rf_lower_shaft_z0()` and `rf_ruler_zero()` use `p_port_height()` (bottle + the builder's connection fit), not `p_bottle_d()`, so the shafts stay flush with the Little Johns. This was the website's rule, lifted upstream; the two are equal at defaults.
 
+**HopeTurtles.org logo (v8.9.0 – v8.10.0 only):** it was engraved on the upper green shaft; v8.11.0 moved it to the upper head-fin slat (section 11a). Both shafts are plain and identical again.
+
 **Solar slot moved forward (v8.6.0, user, 2026-12-18; supersedes the slot, crossbar and fin-top figures below).** The yellow fin keeps **2t = 24** of wood behind the red crossbar's slot (`p_solar_slot_rear_wood()`; it was t = 12, a thin tab), so the slot is at X = 59..71 and no longer shares its position with the shafts' rear end (71, unchanged). The crossbar now stands **on the upper green shaft's top face** (`rf_solar_holder_z0()` = 228, was 216) and is t shorter: `p_solar_holder_h()` = board width − 10 − t = **73**. Its slot is 36.5 deep (`rf_solar_slot_depth()`, kept ≥ t/2 below the band for thick stock). The panel pivot height stays 301, but the panel moves 12 forward (pivot X = 65); the fin top runs 318.4 → 293.0. Not built or tested.
 
 **Panel tilt reversed: rear edge lowest (v7.13.0, user, 2026-12-02).** Tilted front-down, the panel faced the body, where the sails shade it, so it now tilts the other way. `p_solar_panel_tilt_dir()` = −1 sets the direction (+1 = the v7.10.0 front-down tilt); `rf_panel_tilt()` is now the **signed** slope (−15, positive rising aft). The yellow fin's top runs **321.6 at its front edge down to 296.2 at its rear**; the crossbar's bevel and the pilots follow (hole line 78.6, ~1.6 mm aft of the crossbar centre). The panel's low edge is its rear edge, 272.1 (`rf_panel_low_z()`, asserted clear of the upper shaft); plan extent X −27.7..184.8. The fin's solar slot is cut up to `rf_fin_top_at_slot()`. Asserts use the tilt's magnitude. The paragraphs below give the front-down numbers of v7.10.0–v7.12.2; their rules (pivot, square screws, bevel) still hold. Not tested: runoff and the sun angle on the real panel.
@@ -703,6 +706,8 @@ In the full Turtle, the rear assembly belongs at the physical 3-o'clock/back por
 | Slat run into the fin / half-lap engagement | 48 (4t) / 24 |
 | Fin width (forward) × height | 95 (= `p_fin_board_w()`, cut across one board; 93 before v7.8.0) × 192: 156 (bottle_d + 6t, 2t beyond each slat) + a 36 mm (3t, `p_head_fin_drop()`) extension below, v6.3.2 |
 | Profile (v6.3.1) | top edge runs out to X = 48 (`p_head_fin_heel_x()`, the slat ends); the leading edge slopes down and **forward** to a 36 mm (3t, `p_head_fin_toe_h()`, v6.3.4; 2t before) vertical flat nose at the full width; full-width bottom edge; below the toe the fin drops a further 36 mm with a 45° cut at the bottom front, 36 × 36 mm (`p_head_fin_forefoot_setback()` = `p_head_fin_drop()`, v6.3.3; 18 mm setback in v6.3.2). Superseded: v5.8.0 symmetric spear head, v6.3.0 the mirror slope (full width on top) — do not restore either |
+
+**HopeTurtles.org logo on the upper slat (v8.11.0, user, 2026-12-22).** `head_slat(logo = true)` engraves the turtle_labels logo `p_label_engrave_depth()` (0.3) deep in the **upper** slat's top face, which faces the sky over the bow bottle. It fills the whole open stretch from where the slat leaves the Ecojoiner (`p_eco_slat_depth()` from its front end) to the fin's rear edge (X = 0), `p_head_logo_end_gap()` (4) short of each: **196 × 22.9**, X −200..−4, length-limited (asserted ≥ `p_head_logo_min_w()` 100 and clear of the half-lap). Turned 180° so it reads for someone on the port side (head-local +Y): runs toward the stern, top toward starboard. Wrapper `part="upper_slat"` (logo) vs `"slat"` (plain); `head_fin_assembly(logo =)`; full turtle `show_labels`. Upper slat F6 ~2.4 s. Not engraved.
 
 Head-local frame: X = 0 is the fin's rear edge = the bottle base (abutting, like the rear fin since v5.3.0), +X outward; bottle axis at Y = Z = 0; **+Z is physically up** (v6.3.0 — the fin is no longer up/down symmetric, so the full-turtle install maps local +Z to pre −Y). Fin slots open from its rear edge, slat slots from their outer ends, meeting at X = 24; 0.2 mm total clearance as the rear fin. In the full turtle, frame 1 now through-bolts (no acorn) its −X clamp pairs as well as +X, and asserts check the slat clamp hole coincides with the −X John clamp hole (the lock hole follows at the shared `p_eco_lock_from_clamp()` offset, 60 mm since v7.12.0) and that each slat sits flush against its Little John.
 
@@ -749,6 +754,8 @@ Print the tray floor-down (its end cuts rise off the bed at 45°) and the flat l
 
 The standalone extraction (`eco_ecojoiner_only()`) contains six Long Johns, six Little Johns — one of which is the **Master John** — four Final Keys and the visual M5 clamp hardware (see below). The Master John is a Little John whose two top slots are cut to `eco_master_slot_depth()` (34 mm at reference params) rather than the standard `eco_slot_depth()` (29 mm); everything else — outline, collar hole, M5 holes, placement — is identical. It is the piece fitted last, and the deeper slots are what let it drop past the already-seated Johns into the almost-closed frame. Restored in v1.8.1 (it had been flattened to a plain Little John in the v1.7.1 generator sync). The full-Turtle assembly (`ecojoiner_and_bottles()` in `src/Full_Turtle.scad`) does not flag a Master John, so its six Little Johns stay uniform; only the standalone artifact carries one. Talk of additional Saddlers still refers to other revisions, not this file.
 
+**Aid label on the upper flat Long John (v8.10.0, user, 2026-12-22).** The third frame's two Long Johns lie flat and run port to starboard; the upper one (`eco_little_slot_1_x()`) has its local z = 0 face to the sky, and its x = L end span (past the slot at `eco_long_slot_2_x()`) lies over the port-side (pre −Z) bottle. `eco_long_john(aid_label = true)` engraves turtle_labels `aid.svg` there (section 21a), `p_label_engrave_depth()` deep, centred in that span `p_label_margin()` clear: **44 × 57** (scale 0.91, never enlarged; asserted ≥ `p_eco_aid_min_scale()` 0.6), top toward the turtle's centre, mirrored so it reads from the −z side. **v8.11.0 (user): a second copy on the first frame's front Long John** (`eco_little_slot_1_x()`, pre X 94..106), same face (local z = 0, facing the bow) and same end span, which there is its **upper** end, beside the control-tower pipe above the front bottle. `aid_flip = true` turns it 180° so its top points up. Threaded as `aid_label` / `aid_flip` through `eco_standing_flipped_long_john()` / `eco_john_rectangle()` / `eco_centered_rectangle()`; `eco_ecojoiner_only(labels =)`, wrapper `engrave_labels`, full turtle `show_labels`. The six Long Johns are no longer identical. The website's 6FC generator writes its own SCAD and does not show it. Not engraved.
+
 **Collar lock moved to a slot-referenced, rounded-up position (v7.12.0, user, 2026-12-02).** `p_eco_lock_x()` is now set from the Little John's top slot: lock centre → near slot edge = `p_eco_lock_slot_clear()` = t + `p_eco_lock_collar_allow()` (2, the 1 mm collar rounded up) + `p_m5_hole_d()`/2 (2.6) = 16.6, **rounded up to a whole millimetre (17) as a rule** (`ceil()`), so the lock is 77 from the John end (was 78.5) and `p_eco_lock_from_clamp()` is 60. Every step is rounded up deliberately, the terms and the total: the screw may sit slightly high, toward the dome, and the bottle's natural slope guides it onto the neck as it is turned in, but it must never land on the support ring. `eco_assert_valid()` checks only the ring side now. This answers the zero-axial-margin concern in the next paragraph; the 78.5 figure there is the superseded v7.0.0 value.
 
 **Collar lock + single clamp (v7.0.0, 2026-11-22) — supersedes the pair described in the next paragraph.** User design. Each Little/Master John port end now carries **one** clamp screw, **M5 × 25** (`p_m5_bolt_len()`), **centred** across the John height at `p_screw_side_offset()` (17 mm), with the acorn on open ports (reach = the 12 mm port gap, head ~4 mm off the face). On the four slat-filled ports the slat fills the whole gap on the centreline, so the tip sits flush with the slat face (head ~1 mm off) and the screw only fastens the slat. A second, bare **M5 × 55 collar-lock screw** (`p_eco_lock_bolt_len()`), also centred, sits at `p_eco_lock_x()` = `p_port_length()` − collar h − neck h/2 (78.5 mm) from the John end, on the bottle's neck between the dome and the Ø34 support ring. The ring rests on the outer face of the crossing Little John, which is exactly `p_port_length()` in (asserted). The tip stops `p_eco_lock_tip_gap()` (0.5) short of the neck, and its shank overlaps the ring 2.5 mm, so with a lock on each side the ring cannot pass back out. This is a positive stop, not friction. **No acorn on the lock screw**: an 8 mm acorn cannot enter the 5 mm neck gap, and the bare shank is the pin. It is the same screw on every port, passing through the fin/ballast slat where there is one. Four Ø5.2 holes per John (2 clamp + 2 lock), 12 + 12 screws. `p_eco_screw_pair_offset()` survives **only** for the experimental pressor, which follows later. **Unverified:** the nominal neck gap (5) equals the M5 diameter, so there is zero axial margin; measure a real bottle (ring underside to where the shoulder exceeds Ø34). The shank's bending under a pull-out load (cantilever ~40 mm on open ports, ~28 mm through a slat) and the bite in 12 mm wood are also untested. **Open question:** `src/Full_Turtle.scad` seats its bottle mock-ups one `port_height` deep, not on the ring stop (`port_length`). They match only at an 82 mm bottle, so at the 84 default the rendered neck sits 2 mm deeper than the lock (reported by an echo).
@@ -779,9 +786,9 @@ How it works: each screw bites into the John and pushes on the floor of its Ø6 
 
 ## 14. Python generation logic
 
-The generators live in the HopeTurtles.org repository at `/home/russs/WebstormProjects/hopeTurtles.org/generator/` (renamed from `ecojoiner/` on 2026-09-08). There is no `generators/` directory in this repository. Section 19 holds the component-to-generator map and the propagation rule; this section records how the scripts themselves behave.
+The generators live in the HopeTurtles.org repository at `/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/` (renamed from `ecojoiner/` on 2026-09-08). There is no `generators/` directory in this repository. Section 19 holds the component-to-generator map and the propagation rule; this section records how the scripts themselves behave.
 
-| File in `/home/russs/WebstormProjects/hopeTurtles.org/generator/` | Geometry |
+| File in `/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/` | Geometry |
 | --- | --- |
 | `generate_exports.py` | CLI dispatcher the website runs; no geometry; `OBJECT_MODULES` maps `object_type` → module |
 | `objects/ecojoiner_6fc.py` | 6FC Ecojoiner core — self-contained SCAD f-string plus SVG/DXF/PDF writers (renamed from `six_fc.py` 2026-09-08) |
@@ -878,12 +885,12 @@ On **any** geometry change:
    `lib/rear_fin.scad`, `lib/ballast_fin.scad`, `lib/sail_frame.scad`, a wooden
    component's wrapper customizer / `part` surface, or bumped `VERSION.json` by
    a minor or major step: `build/build.py` has already refreshed `build/params.json`;
-   in `/home/russs/WebstormProjects/hopeTurtles.org` run `python3 generator/sync_from_turtle_body.py --turtle-body /home/russs/PycharmProjects/turtle_body &&
+   in `/home/russs/Repositories/WebstormProjects/hopeTurtles.org` run `python3 generator/sync_from_turtle_sim.py --turtle-sim /home/russs/Repositories/PycharmProjects/turtle_sim &&
    python3 generator/check_params_sync.py`, fix any default the checker flags, and
    eyeball each affected `derive_dimensions()` against the vendored bundle (the
    checker does not cover the formula layer).
    If that is out of the task's scope, append an `open` entry to
-   `/home/russs/WebstormProjects/hopeTurtles.org/generator/SYNC_LOG.md` and say so in the report. PLA-only
+   `/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/SYNC_LOG.md` and say so in the report. PLA-only
    changes (cap, cage, axle, mold) need neither.
 
 9. **Refresh the label inventory (section 21).** If the change touched any wooden
@@ -892,7 +899,7 @@ On **any** geometry change:
    feeds them, or `INVENTORY` in `build/export_inventory.py`), **or** `VERSION.json` was
    bumped and the change is being released/committed, run
    `python3 build/export_inventory.py`. It renders every wooden part (~20 s) and
-   writes `turtle_body_full_inventory_<version>.svg` here and in turtle_labels. If it is out
+   writes `turtle_sim_full_inventory_<version>.svg` here and in turtle_labels. If it is out
    of the task's scope, say in the report that the inventory is still at the old version.
 
 Commands from the repository root:
@@ -906,6 +913,7 @@ python3 build/test.py                  # cross-subsystem mesh regression — mai
 python3 build/baseline.py <target>     # re-record baseline (intentional changes only; maintainer-run)
 python3 build/export_stl.py            # versioned PLA-part STLs
 python3 build/export_inventory.py      # versioned wooden-slat inventory SVG -> here + turtle_labels (~20 s)
+python3 build/sync_labels.py           # re-vendor changed turtle_labels artwork -> lib/labels/ (build.py runs it)
 python3 build/export_ruler_svg.py      # printable 1:1 fin ruler scale -> scads_v1.2/fin_ruler_scale_v<version>.svg
 openscad -D 'part="braces"' -o /tmp/x.stl 'scads_v1.2/Turtle_Sail_Apparatus.scad'
 git diff --stat && git diff --check
@@ -1018,7 +1026,7 @@ Remaining scoped clean-ups:
   `fixed_control_tower_unit()` + `rotating_cage_sail_unit()` around lib calls.
 - Add a GitHub Actions job that runs `build/lint.py` + `build/test.py` if the
   project ever wants CI (currently local-only by design).
-- The generator sync plan in `/home/russs/WebstormProjects/hopeTurtles.org/generator/SYNC_PLAN.md`
+- The generator sync plan in `/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/SYNC_PLAN.md`
   (items S-1…S-6) is done through S-5. This repo's part: `build/export_params.py`
   → `build/params.json` (every `p_*()` + version), regenerated by `build/build.py`
   and gated by `build/lint.py`. S-5b (generators loading from that snapshot rather
@@ -1034,20 +1042,20 @@ When updating it, change the inspection date/revision, close resolved discrepanc
 
 ## 19. Downstream: the HopeTurtles.org generator bridge
 
-> **Checkout locations (2026-11-12).** This repo lives at `/home/russs/PycharmProjects/turtle_body`; the
-> website at `/home/russs/WebstormProjects/hopeTurtles.org`. They are **not siblings**, so the
-> website's `sync_from_turtle_body.py` default (`../turtle_body`) does not find this repo. Always pass
-> `--turtle-body /home/russs/PycharmProjects/turtle_body` or set `TURTLE_BODY_DIR`.
-> `/home/russs/WebstormProjects/turtle_body_OLD- nov11` is a stale older clone. Never sync from it or edit it.
+> **Checkout locations (2026-11-12).** This repo lives at `/home/russs/Repositories/PycharmProjects/turtle_sim`; the
+> website at `/home/russs/Repositories/WebstormProjects/hopeTurtles.org`. They are **not siblings**, so the
+> website's `sync_from_turtle_sim.py` default (`../turtle_sim`) does not find this repo. Always pass
+> `--turtle-sim /home/russs/Repositories/PycharmProjects/turtle_sim` or set `TURTLE_SIM_DIR`.
+> `/home/russs/Repositories/WebstormProjects/turtle_body_OLD- nov11` is a stale older clone. Never sync from it or edit it.
 
-HopeTurtles.org (`/home/russs/WebstormProjects/hopeTurtles.org`, a different parent folder from this repo; note the capital T) lets a
+HopeTurtles.org (`/home/russs/Repositories/WebstormProjects/hopeTurtles.org`, a different parent folder from this repo; note the capital T) lets a
 builder enter bottle, board and solar-panel measurements at `/ecojoiners/generate` and
 download cutting files. Those files come from Python generators in
-`/home/russs/WebstormProjects/hopeTurtles.org/generator/` (renamed from `ecojoiner/` on 2026-09-08, because the
+`/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/` (renamed from `ecojoiner/` on 2026-09-08, because the
 directory generates the wooden parts of a whole turtle, of which the Ecojoiner is the
 central part). The generators were written against the old monolithic `Full_Turtle`
 SCAD and **drifted** once geometry moved into `lib/`. This section is the contract that
-keeps them in step. The mirror of it lives in `/home/russs/WebstormProjects/hopeTurtles.org/CLAUDE.md` →
+keeps them in step. The mirror of it lives in `/home/russs/Repositories/WebstormProjects/hopeTurtles.org/CLAUDE.md` →
 "Turtle Generator".
 
 **Direction of truth: `lib/params.scad` (and the wooden `lib/*.scad` modules) win.**
@@ -1089,7 +1097,7 @@ same task, or explicitly logged if it cannot be:
 To carry it: open the generator named in the map, update `DEFAULTS` / `TUNING` /
 formula / template, keep the upstream `p_*()` name cited in the comment beside each
 constant, and re-run the generator's dry run (section 14). If the task cannot include
-that, append an `open` line to `/home/russs/WebstormProjects/hopeTurtles.org/generator/SYNC_LOG.md` (format is at
+that, append an `open` line to `/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/SYNC_LOG.md` (format is at
 the top of that file) and state it in the report. Never let a `lib/` change go
 unrecorded on the generator side.
 
@@ -1131,16 +1139,16 @@ flattened into a constant, lift the rule into `lib/params.scad` rather than hard
 the generator.
 
 The assessment and ordered work items (S-1 rear fin, S-2 ballast, S-3 sails, S-4 6FC,
-S-5 the sync mechanism, S-6 hygiene) are in `/home/russs/WebstormProjects/hopeTurtles.org/generator/SYNC_PLAN.md`.
+S-5 the sync mechanism, S-6 hygiene) are in `/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/SYNC_PLAN.md`.
 **S-1…S-5 are done (2026-09-08).** This repo's part of S-5: `build/export_params.py`
 renders every `p_*()` and writes `build/params.json` (values + version); `build/build.py`
 regenerates it with the bundles and `build/lint.py` fails on a stale one. The generator
 side vendors that file plus the four `scads_v1.2/` bundles into
-`/home/russs/WebstormProjects/hopeTurtles.org/generator/turtle_body/` (`sync_from_turtle_body.py`) and
+`/home/russs/Repositories/WebstormProjects/hopeTurtles.org/generator/turtle_sim/` (`sync_from_turtle_sim.py`) and
 `check_params_sync.py` asserts every generator's shared-input default against it in
 `npm run lint`. So a release here is propagated by: `python3 build/build.py`, then in
-hopeTurtles.org `python3 generator/sync_from_turtle_body.py --turtle-body
-/home/russs/PycharmProjects/turtle_body && python3
+hopeTurtles.org `python3 generator/sync_from_turtle_sim.py --turtle-sim
+/home/russs/Repositories/PycharmProjects/turtle_sim && python3
 generator/check_params_sync.py`, then a human review of `derive_dimensions()` against the
 vendored bundles. S-5b (generators loading defaults from the snapshot) and S-6 remain.
 
@@ -1221,7 +1229,7 @@ Rules:
 ## 21. Downstream: the turtle_labels inventory bridge
 
 [turtle_labels](https://github.com/h2h-project/turtle_labels), checked out at
-`/home/russs/WebstormProjects/turtle_labels`, is the design source for the printed and
+`/home/russs/Repositories/WebstormProjects/turtle_labels`, is the design source for the printed and
 laser-engraved turtle labels. Label artwork for the wooden parts is laid out on the
 **full slat inventory** generated here. The direction of truth is the same as for the
 website: `lib/` wins, and the labels repo receives a generated copy.
@@ -1230,15 +1238,15 @@ website: `lib/` wins, and the labels repo receives a generated copy.
   piece codes (`EJ-LJ1`, `RF-FIN` …) and fills are in its `INVENTORY` table. Each
   wooden part is rendered from `lib/`, laid flat, projected top-down at 1:1 (mm), and every
   physical copy is drawn and captioned. Only through-face holes show. Sails are excluded.
-- **Output name carries the master version:** `turtle_body_full_inventory_<VERSION.json
-  version>.svg` (e.g. `turtle_body_full_inventory_6.6.0.svg`). The version also appears in
+- **Output name carries the master version:** `turtle_sim_full_inventory_<VERSION.json
+  version>.svg` (e.g. `turtle_sim_full_inventory_6.6.0.svg`). The version also appears in
   the SVG title, header line and generated-file comment.
-- **Here:** written to the repo root. Older `turtle_body_full_inventory*.svg` files are deleted
+- **Here:** written to the repo root. Older `turtle_sim_full_inventory*.svg` files are deleted
   so only the current version remains, as in `stls_v1.2/`.
 - **turtle_labels:** the same file is copied to that repo's root. **Older versions there are
   never deleted.** Label artwork may have been built on them, so pruning is the labels
   maintainer's decision. The checkout is found from `--labels-dir`, else `$TURTLE_LABELS_DIR`,
-  else `~/WebstormProjects/turtle_labels`, else `../turtle_labels`. If none is found, the
+  else `~/Repositories/WebstormProjects/turtle_labels`, else `../turtle_labels`. If none is found, the
   script warns and writes only the local copy. `--no-labels` skips the copy deliberately.
 - **Sail frame codes since v8.0.0:** SF-CH, SF-CC, SF-SB, SF-BR keep their codes (new sizes); SF-NB,
   SF-ST and SF-CE are retired (the parts are gone) and **SF-BX** (brace, ×2) is new. Do not reuse
@@ -1251,6 +1259,44 @@ website: `lib/` wins, and the labels repo receives a generated copy.
 - Nothing is committed in turtle_labels by this repo's tooling. The new file shows up there as
   untracked for its maintainer to commit.
 - When to run it: workflow step 9 (section 15).
+
+## 21a. Upstream: turtle_labels artwork engraved on wooden parts (v8.9.0)
+
+The reverse direction of section 21: label artwork owned by turtle_labels is engraved on
+turtle_sim parts. turtle_labels wins for the artwork; `lib/` decides where it goes.
+
+- **`build/sync_labels.py`** (stdlib + Inkscape + OpenSCAD). Its `LABELS` table maps an id to
+  a master (`hopeturtles_org` → `master/hopeturtles-org.svg`). For each it runs Inkscape
+  `--export-text-to-path --export-plain-svg` (masters keep live text, which OpenSCAD's
+  `import()` drops; the label fonts must be installed), lets OpenSCAD import and re-export it
+  (transforms applied, curves flattened, glyphs unioned), thins points to 0.01 mm and writes
+  `lib/labels/<id>.scad`: `lbl_<id>_size()`, `_points()`, `_paths()` and module `lbl_<id>()`,
+  in mm at the master's size, centred. Being plain functions, the bundler inlines it, so every
+  `scads_v1.2/` download and the website's vendored bundles stay single files.
+- **The link:** the generated file records the master's SHA-256 and the script's `FORMAT`.
+  `build/build.py` runs the sync first (a hash check when nothing changed), so an edited master
+  reaches the slat on the next build; `build.py --check` and `lint.py` fail on a stale label.
+  The checkout is found like section 21's (`--labels-dir`, `$TURTLE_LABELS_DIR`,
+  `~/Repositories/WebstormProjects/turtle_labels`, `../turtle_labels`). Without one, or without Inkscape,
+  the vendored file is used as is.
+- Snap Inkscape cannot write to `/tmp` or hidden folders, so the script works in a
+  `tmp-labels-*` folder in the repo root and removes it.
+- **Touching contours:** glyph outlines touch at single points (serif joins, variable-font
+  overlaps). Extruded raw they make a non-closed mesh, and CGAL **silently drops** it from a
+  `difference()` (an ERROR line, no cut). The generated module applies `offset(delta = 0.001)`;
+  keep it.
+- Engraved labels do not change the inventory projection (section 21) or the sim export
+  (`show_labels` is ignored when `sim_component` is set).
+- **Licence:** the artwork is CC BY-SA 4.0, glyphs from OFL fonts; the generated header says so.
+- **Strokes:** OpenSCAD's `import()` ignores `fill:none` and fills a stroked outline solid
+  (aid.svg's border swallowed its text). Inkscape's `object-stroke-to-path` runs first
+  (`FORMAT` 3), so strokes become filled outlines.
+- **Colour:** label cutters are wrapped in `color(p_label_color())` (dark grey) and must sit
+  **outside** the part's `wood_color()`: an outer `color()` overrides an inner one, so a cutter
+  inside it previews in wood colour. F6/STL carry no colour.
+- Current users: the upper head-fin slat (`hopeturtles_org`, section 11a; F6 ~2.4 s) and two
+  Ecojoiner Long John ends (`aid`, section 13: the upper flat one over the port bottle, the front
+  one facing the bow; F6 0.04 → 0.8 s each).
 
 ## 22. Fixed components (`fixed_components/`)
 

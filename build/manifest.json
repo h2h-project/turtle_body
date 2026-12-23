@@ -1,5 +1,5 @@
 {
-  "_comment": "Renderable targets for the Turtle Body build system. 'src' is the editable source (lib/ + src/); 'out' is the generated, committed, self-contained bundle. Until the src/ layer exists for a target, build.py skips it and lint/test/baseline operate on 'out'. Each render lists the -D defines to pass; 'export_stl' marks the PLA parts that build/export_stl.py writes by default (matches the historical stls_v1.2/ set).",
+  "_comment": "Renderable targets for the Turtle Sim build system. 'src' is the editable source (lib/ + src/); 'out' is the generated, committed, self-contained bundle. Until the src/ layer exists for a target, build.py skips it and lint/test/baseline operate on 'out'. Each render lists the -D defines to pass; 'export_stl' marks the PLA parts that build/export_stl.py writes by default (matches the historical stls_v1.2/ set).",
   "targets": [
     {
       "id": "control_cap",
@@ -113,7 +113,8 @@
       "renders": [
         { "name": "assembly", "defines": { "part": "assembly", "show_bottle_mockup": false } },
         { "name": "fin", "defines": { "part": "fin" } },
-        { "name": "slat", "defines": { "part": "slat" } }
+        { "name": "slat", "defines": { "part": "slat" } },
+        { "name": "upper_slat", "defines": { "part": "upper_slat" } }
       ]
     },
     {

@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- OLED bezel v1.1  (fixed component, standalone)
+//  Turtle Sim -- OLED bezel v1.1  (fixed component, standalone)
 // --------------------------------------------------------------------------
 //  v1.1 (2026-11-26): the foundation sits OVER the OLED with a flat top;
 //  the solid facade prints flat-side down with a curved top and clicks onto

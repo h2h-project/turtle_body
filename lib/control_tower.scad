@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- control tower  (lib module)
+//  Turtle Sim -- control tower  (lib module)
 // --------------------------------------------------------------------------
 //  The control unit (v7.1.0; was the cut 1.5 L control bottle): a length of
 //  transparent PVC pipe (p_ctrl_pipe_*(), Ø85 / Ø81 nominal) holding the

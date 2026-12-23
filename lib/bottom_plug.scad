@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- bottom plug, 3D PRINTED  (lib module, v8.4.0)
+//  Turtle Sim -- bottom plug, 3D PRINTED  (lib module, v8.4.0)
 // --------------------------------------------------------------------------
 //  Closes the BOTTOM end of the control tower's PVC pipe and slides into an
 //  Ecojoiner port like a bottle mouth. Split out of lib/control_tower.scad.

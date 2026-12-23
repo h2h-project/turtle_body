@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inline `use <>` / `include <>` directives into one self-contained .scad file.
 
-The Turtle Body editable sources live in lib/ (parametric modules + the
+The Turtle Sim editable sources live in lib/ (parametric modules + the
 parameter contract) and src/ (thin wrappers). The committed, downloadable,
 STL-ready files (Full_Turtle_v1.2.scad, scads_v1.2/*.scad) are produced from
 those by pasting every referenced lib file in place.
@@ -37,7 +37,7 @@ BANNER = """\
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from {src}
-//  Turtle Body version {version}
+//  Turtle Sim version {version}
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 """

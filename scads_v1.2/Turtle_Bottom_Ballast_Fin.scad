@@ -1,7 +1,7 @@
 // ==========================================================================
 //  GENERATED FILE -- DO NOT EDIT.
 //  Produced by build/build.py from components/Turtle_Bottom_Ballast_Fin.scad
-//  Turtle Body version 8.8.0
+//  Turtle Sim version 8.11.0
 //  Edit lib/ and src/ instead, then run: python3 build/build.py
 // ==========================================================================
 /*
@@ -21,7 +21,7 @@ ballast_fin_inspection_pullout = 0; // mm; 0 seats the fin
 
 // [bundle] begin use <../../lib/ballast_fin.scad>
 // ==========================================================================
-//  Turtle Body -- bottom ballast attachment  (lib module)
+//  Turtle Sim -- bottom ballast attachment  (lib module)
 // --------------------------------------------------------------------------
 //  Two green core slats, one orange bottom board, two red lock feet, one
 //  yellow ballast fin. No bottle. See CLAUDE.md s12.
@@ -38,7 +38,7 @@ ballast_fin_inspection_pullout = 0; // mm; 0 seats the fin
 
 // [bundle] begin use <params.scad>
 // ==========================================================================
-//  Turtle Body -- shared dimension contract
+//  Turtle Sim -- shared dimension contract
 // --------------------------------------------------------------------------
 //  The single source of truth for every dimension that more than one
 //  subsystem depends on. Values are exposed as zero-argument functions so
@@ -666,6 +666,25 @@ function p_rear_shaft_width()   = p_port_height() - 2 * p_wood_t();            /
 function p_rear_shaft_hole_from_front() =
     p_rear_shaft_len() - p_rear_shaft_rear_x() - p_screw_side_offset()
     - p_bottle_h() + p_bottle_cap_h() + p_port_height();
+// v8.9.0 / v8.11.0 (user): engraved turtle_labels artwork (vendored by
+// build/sync_labels.py into lib/labels/). v8.11.0 moved the HopeTurtles.org
+// logo from the rear upper shaft to the UPPER HEAD-FIN SLAT's top face (sky
+// facing, over the bow bottle): it runs the full open stretch from the end of
+// the Ecojoiner (the slat's first p_eco_slat_depth()) to the fin's rear edge,
+// p_head_logo_end_gap() short of each, and stays p_label_margin() off the edges.
+function p_label_engrave_depth() = 0.3;   // same as the fin rulers' fr_depth()
+function p_label_margin()        = 8;
+function p_head_logo_end_gap()   = 4;     // 204 open -> logo 196 x 22.9
+function p_head_logo_min_w()     = 100;   // below this the 2 mm tagline is unreadable: assert
+// v8.10.0 (user): engraved labels are drawn dark grey (display only; F5 colours
+// the recess faces with it, F6/STL carry no colour).
+function p_label_color()         = [0.22, 0.22, 0.22];
+// v8.10.0 (user): turtle_labels master/aid.svg on the upper flat Long John of the
+// third Ecojoiner frame, on its sky-facing face over the port-side (-Z) bottle,
+// in the end span outside its slot. v8.11.0: and on the same face / end of the
+// first frame's front Long John (its upper end, facing the bow). Scaled to fit p_label_margin() clear,
+// never enlarged; an assert fails below p_eco_aid_min_scale().
+function p_eco_aid_min_scale()   = 0.6;
 
 // ---- solar holder + panel mount (v7.3.0; full board tall v7.8.0; centre-mount v7.9.0)
 // The red solar crossbar is one full board tall, p_solar_holder_h() =
@@ -772,7 +791,7 @@ function p_wood_shade_fin()      = [0.40, 0.26, 0.17]; // rear fin + ballast fin
 // [bundle] end   <params.scad>
 // [bundle] begin use <util.scad>
 // ==========================================================================
-//  Turtle Body -- shared helper modules and functions
+//  Turtle Sim -- shared helper modules and functions
 // --------------------------------------------------------------------------
 //  Small pieces that were copy-pasted across the standalone files. Geometry
 //  lives in the per-subsystem lib/ modules; this file is only glue.

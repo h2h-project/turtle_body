@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- OLED bezel v1  (fixed component, standalone)
+//  Turtle Sim -- OLED bezel v1  (fixed component, standalone)
 // --------------------------------------------------------------------------
 //  SUPERSEDED by ../oled_bezel_v1.1 (foundation over the OLED, solid curved
 //  facade on pegs). Kept for reference.

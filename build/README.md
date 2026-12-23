@@ -1,4 +1,4 @@
-# Turtle Body build system
+# Turtle Sim build system
 
 Local, no network, no CI service. Python 3 standard library + OpenSCAD only.
 

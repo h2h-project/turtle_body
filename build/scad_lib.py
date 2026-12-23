@@ -1,4 +1,4 @@
-"""Shared helpers for the Turtle Body build/lint/test scripts.
+"""Shared helpers for the Turtle Sim build/lint/test scripts.
 
 Standard library only. No third-party dependencies.
 

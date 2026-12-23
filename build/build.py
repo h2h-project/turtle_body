@@ -8,6 +8,9 @@ lib references and the result is written to the target's `out` path
 
 This is the sync step: editing lib/ or src/ on either the master or a
 component side and re-running this propagates the change to every bundle.
+It first runs build/sync_labels.py, so artwork changed in the turtle_labels
+repo is re-vendored into lib/labels/ and reaches the bundles in the same run
+(--check only reports a stale label).
 
 Usage:
     build/build.py            # rebuild all; nonzero exit if any bundle changed
@@ -25,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from scad_lib import load_manifest, repo_root  # noqa: E402
 from bundle import bundle, BundleError, BANNER  # noqa: E402
 import export_params  # noqa: E402
+import sync_labels  # noqa: E402
 
 _BANNER_MARK = "// ====="
 
@@ -56,6 +60,11 @@ def main(argv=None) -> int:
         if missing:
             print(f"unknown target id(s): {', '.join(sorted(missing))}", file=sys.stderr)
             return 2
+
+    # turtle_labels artwork -> lib/labels/*.scad (a hash check when nothing changed)
+    print("== turtle_labels artwork ==")
+    labels_rc = sync_labels.main(["--check"] if args.check else [])
+    print()
 
     changed, skipped, errors = [], [], []
     for t in targets:
@@ -103,12 +112,12 @@ def main(argv=None) -> int:
     if args.check:
         if changed:
             print(f"\n{len(changed)} bundle(s) stale -- run: python3 build/build.py")
-        if changed or params_rc:
+        if changed or params_rc or labels_rc:
             return 1
         print("all bundles up to date")
         return 0
-    if params_rc:
-        return params_rc
+    if params_rc or labels_rc:
+        return params_rc or labels_rc
     print(f"\n{len(changed)} bundle(s) written" if changed else "\nno changes")
     return 0
 

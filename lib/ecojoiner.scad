@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- Ecojoiner core frame  (lib module)
+//  Turtle Sim -- Ecojoiner core frame  (lib module)
 // --------------------------------------------------------------------------
 //  Three interlocked rectangles of Long + Little Johns, four Final Keys and
 //  the M5 bottle hardware. v7.0.0: at each Little/Master John port end, ONE
@@ -29,6 +29,7 @@
 
 use <params.scad>
 use <util.scad>
+use <labels/aid.scad>   // GENERATED from turtle_labels by build/sync_labels.py
 
 // ---- derived dimensions (shared contract in, one definition each) -------
 function eco_slat_t()        = p_wood_t();
@@ -189,10 +190,40 @@ module eco_master_john_2d()
         eco_screw_holes_2d();
     }
 
+// ---- the aid label (v8.10.0) ------------------------------------------
+// turtle_labels master/aid.svg (vendored by build/sync_labels.py), engraved in
+// a Long John's local z = 0 face, centred in the end span past its x = L slot.
+// On the upper flat Long John of the third frame that face points at the sky
+// and that end lies over the port-side (pre -Z) bottle. The label's top points
+// toward the Long John's middle (the turtle's centre) and it is mirrored so it
+// reads correctly seen from the -z side. v8.11.0: the first frame's front Long
+// John carries it on the same face and end, which there is its upper end facing
+// the bow; flip = true turns it 180 deg so its top points up (toward x = L).
+function eco_aid_x0() = eco_long_slot_2_x() + eco_slot_width() / 2;       // 214.1
+function eco_aid_scale() = min(1,
+    (eco_john_height() - 2 * p_label_margin()) / lbl_aid_size()[0],
+    (eco_john_length() - eco_aid_x0() - 2 * p_label_margin()) / lbl_aid_size()[1]);
+
+module eco_aid_recess(flip = false) {
+    assert(eco_aid_scale() >= p_eco_aid_min_scale(),
+           str("ecojoiner: the aid label would be shrunk to ", eco_aid_scale(),
+               " (min ", p_eco_aid_min_scale(), ") to fit the Long John end."));
+    color(p_label_color())
+        translate([(eco_aid_x0() + eco_john_length()) / 2, eco_john_height() / 2,
+                   -p_eps()])
+            linear_extrude(height = p_label_engrave_depth() + p_eps())
+                mirror([0, 1, 0]) rotate(flip ? -90 : 90) scale(eco_aid_scale()) lbl_aid();
+}
+
 // ---- 3D parts -------------------------------------------------------
-module eco_long_john(colored = true)
-    wood_color("yellow", colored, p_wood_shade_eco())
-        linear_extrude(height = eco_slat_t()) eco_long_john_2d();
+// The label cutter stays outside wood_color(): an outer color() overrides the
+// cutter's own, and the recess would preview in wood colour, not dark grey.
+module eco_long_john(colored = true, aid_label = false, aid_flip = false)
+    difference() {
+        wood_color("yellow", colored, p_wood_shade_eco())
+            linear_extrude(height = eco_slat_t()) eco_long_john_2d();
+        if (aid_label) eco_aid_recess(aid_flip);
+    }
 
 module eco_little_john(colored = true)
     wood_color("seagreen", colored, p_wood_shade_eco())
@@ -280,12 +311,13 @@ module eco_standing_little_john(target_y = 0, inside_sign = 1,
                 eco_m5_collar_lock();
 }
 
-module eco_standing_flipped_long_john(target_x = 0, colored = true)
+module eco_standing_flipped_long_john(target_x = 0, colored = true, aid_label = false,
+                                      aid_flip = false)
     multmatrix([[0, 0, 1, target_x - eco_slat_t() / 2],
                 [-1, 0, 0, eco_long_slot_2_x()],
                 [0, -1, 0, eco_john_height()],
                 [0, 0, 0, 1]])
-        eco_long_john(colored);
+        eco_long_john(colored, aid_label, aid_flip);
 
 // master_first_john turns this rectangle's first standing Little John (the one
 // at target_y = 0) into the deeper-slotted Master John. Exactly one of the
@@ -293,13 +325,16 @@ module eco_standing_flipped_long_john(target_x = 0, colored = true)
 module eco_john_rectangle(suppress_positive_port_pressers = false,
                           suppress_negative_port_pressers = false,
                           colored = true,
-                          master_first_john = false) {
+                          master_first_john = false,
+                          aid_label = false, aid_flip = false) {
     eco_standing_little_john(0, +1, suppress_positive_port_pressers,
                              suppress_negative_port_pressers, colored,
                              is_master = master_first_john);
     eco_standing_little_john(eco_rectangle_y(), -1, suppress_positive_port_pressers,
                              suppress_negative_port_pressers, colored);
-    eco_standing_flipped_long_john(eco_little_slot_1_x(), colored);
+    // aid_label (v8.10.0): on the first Long John -- the upper flat one in the
+    // third frame, the front one in the first frame (v8.11.0, aid_flip)
+    eco_standing_flipped_long_john(eco_little_slot_1_x(), colored, aid_label, aid_flip);
     eco_standing_flipped_long_john(eco_little_slot_2_x(), colored);
 }
 
@@ -309,12 +344,14 @@ module eco_centered_rectangle(rot = [0, 0, 0],
                               suppress_positive_port_pressers = false,
                               suppress_negative_port_pressers = false,
                               colored = true,
-                              master_first_john = false) {
+                              master_first_john = false,
+                              aid_label = false, aid_flip = false) {
     fc = eco_frame_center();
     translate(fc) rotate(rot) translate([-fc[0], -fc[1], -fc[2]])
         eco_john_rectangle(suppress_positive_port_pressers,
                            suppress_negative_port_pressers, colored,
-                           master_first_john = master_first_john);
+                           master_first_john = master_first_john,
+                           aid_label = aid_label, aid_flip = aid_flip);
 }
 
 module eco_inserted_final_key(x_offset, z_offset, colored = true) {
@@ -327,12 +364,14 @@ module eco_inserted_final_key(x_offset, z_offset, colored = true) {
 }
 
 // ---- the standalone artifact --------------------------------------
-module eco_ecojoiner_only(colored = true) {
+module eco_ecojoiner_only(colored = true, labels = true) {
     eco_assert_valid();
-    eco_centered_rectangle([0, 0, 0], colored = colored);
+    eco_centered_rectangle([0, 0, 0], colored = colored,
+                           aid_label = labels, aid_flip = true);   // front, faces the bow
     eco_centered_rectangle([0, 90, 90], colored = colored);
     // Third (last-seated) rectangle: its first standing John is the Master John.
-    eco_centered_rectangle([90, 0, 90], colored = colored, master_first_john = true);
+    eco_centered_rectangle([90, 0, 90], colored = colored, master_first_john = true,
+                           aid_label = labels);
     for (x = [-eco_final_key_x_offset(), eco_final_key_x_offset()])
         for (z = [-eco_final_key_z_offset(), eco_final_key_z_offset()])
             eco_inserted_final_key(x, z, colored);

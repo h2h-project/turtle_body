@@ -218,7 +218,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # ---------------------------------------------------------------------------
-# Turtle Body source tree. The generic Python template above ignores build/
+# Turtle Sim source tree. The generic Python template above ignores build/
 # and lib/; those are first-class source directories in this hardware repo.
 # ---------------------------------------------------------------------------
 !/build/
@@ -248,3 +248,6 @@ build/__pycache__/
 
 # Personal experiment files (not part of the build)
 /sandbox/
+
+# build/sync_labels.py scratch (snap Inkscape cannot write to /tmp)
+/tmp-labels-*/

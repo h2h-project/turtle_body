@@ -16,7 +16,10 @@ half_lap_clearance = 0.2; // TOTAL extra slot width, centred on the board
 exploded = 0;
 
 /* [Display] */
-part = "assembly"; // [assembly,fin,slat]
+part = "assembly"; // [assembly,fin,slat,upper_slat]
+// v8.11.0: HopeTurtles.org logo (turtle_labels) engraved 0.3 mm in the upper
+// slat's sky-facing face. "slat" = the plain lower slat, "upper_slat" = with logo.
+engrave_logo = true;
 show_bottle_mockup = true;  // F5 reference only, excluded from F6/STL
 enable_color_coding = true; // wooden parts; false = neutral shades of brown
 
@@ -34,12 +37,15 @@ module _bottle_reference() {
 
 if (part == "assembly") {
     head_fin_assembly(half_lap = half_lap_clearance, exploded = exploded,
-                      fn = fn, colored = enable_color_coding);
+                      fn = fn, colored = enable_color_coding, logo = engrave_logo);
     if (show_bottle_mockup && exploded == 0) %_bottle_reference();
 } else if (part == "fin") {
     head_fin(half_lap = half_lap_clearance, fn = fn, colored = enable_color_coding);
 } else if (part == "slat") {
     head_slat(half_lap = half_lap_clearance, colored = enable_color_coding);
+} else if (part == "upper_slat") {
+    head_slat(half_lap = half_lap_clearance, colored = enable_color_coding,
+              logo = engrave_logo);
 } else {
     assert(false, str("Unknown part: ", part));
 }

@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- rear fin + solar-panel support  (lib module)
+//  Turtle Sim -- rear fin + solar-panel support  (lib module)
 // --------------------------------------------------------------------------
 //  One yellow vertical fin, two green bottle-holder shafts and one red solar
 //  crossbar. v7.9.0: the panel is centred on the crossbar and screwed down

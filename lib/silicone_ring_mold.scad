@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- silicone O-ring mold  (lib module)
+//  Turtle Sim -- silicone O-ring mold  (lib module)
 // --------------------------------------------------------------------------
 //  ONE two-part pressed mold that casts, in a single session, `ring_count`
 //  STATIONS. Each station casts one round-section pipe-seal O-ring:

@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Turtle Body -- rotating control cage  (lib module)
+//  Turtle Sim -- rotating control cage  (lib module)
 // --------------------------------------------------------------------------
 //  An inverted open-bottom cup. One continuous sinusoidal annular wall
 //  forms four rounded crests; each batten groove and its two M3 holes are
